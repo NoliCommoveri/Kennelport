@@ -3395,4 +3395,4 @@ entered the emailed code, asked for in a small "Check your email" part under the
   form with the answers kept.
 - KennelOS's own `/apply` page has the same pop-up (its build log, the same day).
 - Family-facing wording, so not in `manage/wording.js`. Checked at 390px. Template files
-  changed: `versions.test.js` fails until `ASSET_VERSION` is bumped (owner asked).
+  changed: `ASSET_VERSION` 33 → 34 (owner, 2026-11-29). 561 pass.
