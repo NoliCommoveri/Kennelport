@@ -90,12 +90,19 @@ export function kennelosForm(snap, ctx) {
       <div><button class="btn solid" type="submit">Send application</button></div>
       <p class="muted small">Your answers are locked in this browser before they're sent, so only ${esc(snap.site.kennel_name)} can read them. They go to our waitlist in KennelOS, not to this website. You'll get an email with a code to confirm it's you.</p>
     </form>
+    <dialog class="kos-code" data-kos-dialog aria-labelledby="k-code-title">
     <form data-kos-step="confirm" hidden>
-      <div><h3>Check your email</h3><p class="small">We sent a 6-digit code to <b data-kos-email></b>. Enter it here to send your application. It works for 15 minutes.</p></div>
-      <div class="row"><label for="k-code">Code<input id="k-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label><div class="kos-confirm"><button class="btn solid" type="submit">Confirm</button></div></div>
+      <h3 id="k-code-title">Do not exit this screen until complete</h3>
+      <p>In order to complete your application, a six-digit code has been sent to the email you listed: <b data-kos-email></b></p>
+      <p class="kos-must">Input the code below. Your application is not sent until the code has been verified.</p>
+      <label for="k-code" class="kos-code-box">Six-digit code<input id="k-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" required></label>
+      <button class="btn solid" type="submit">Verify code</button>
       <p class="small" data-kos-result role="status"></p>
-      <p class="muted small">No email after a few minutes? Check your spam folder, or <button type="button" class="linkish" data-kos-resend>send a new code</button>.</p>
+      <p class="kos-spam">No code? Check your spam and junk folders.</p>
+      <button type="button" class="btn line" data-kos-resend>Resend code</button>
+      <p class="muted small"><button type="button" class="linkish" data-kos-change>Wrong address? Change it</button></p>
     </form>
+    </dialog>
     <div data-kos-step="done" hidden><h3>Your application is in</h3><p class="small">${esc(snap.site.kennel_name)} will review it. To see your place in line and anything waiting for you, sign in on our KennelOS waitlist page with the email you applied with.</p>
       <p><a class="btn solid" href="${attr(`${origin}${feed.links?.signin ?? `/list/${encodeURIComponent(publicId)}#signin`}`)}" rel="noopener noreferrer" target="_blank">See my details</a></p></div>
   </div>`;
