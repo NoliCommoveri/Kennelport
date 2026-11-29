@@ -3380,3 +3380,19 @@ every site showed them.
   these, A-K included, until its wording is set.
 - Stored in the site's rules, so no migration. No version bump (no cached files changed).
 - Test in `kennelosform.test.js`. 561 pass.
+
+## 2026-11-29: The application's code step as a big pop-up
+
+Applicants on a breeder's site said they'd applied but nothing reached her: they never
+entered the emailed code, asked for in a small "Check your email" part under the form.
+- `render/pages/applicationForm.js`, `public/_kp/t/ak/site.js`, `site.css`: the code step
+  is a modal `<dialog class="kos-code">` (the template's card, buttons and fonts; no
+  prototype screen for it): "Do not exit this screen until complete", the six-digit code
+  sent to the address they listed, "Your application is not sent until the code has been
+  verified", a large code box, **Verify code**, "No code? Check your spam and junk
+  folders." and a **Resend code** button (was a link). Escape doesn't close it, and leaving
+  the page while it's open asks first. New: **Wrong address? Change it** goes back to the
+  form with the answers kept.
+- KennelOS's own `/apply` page has the same pop-up (its build log, the same day).
+- Family-facing wording, so not in `manage/wording.js`. Checked at 390px. Template files
+  changed: `ASSET_VERSION` 33 → 34 (owner, 2026-11-29). 561 pass.

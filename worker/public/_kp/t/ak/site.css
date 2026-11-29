@@ -567,6 +567,18 @@ footer.site .fine a { text-decoration: underline; }
 .apply-form [hidden] { display: none !important; }
 .apply-form.kos { scroll-margin-top: 90px; }
 .apply-form [data-kos-step="done"] { display: grid; gap: 10px; justify-items: start; }
+/* The application's code step: a big pop-up (site.js step('confirm')), built from the
+   template's card and button pieces, the code box large and centered. */
+dialog.kos-code { border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: var(--r); background: var(--surface); color: var(--ink); padding: clamp(20px, 4vw, 30px); width: min(92vw, 480px); max-height: 92dvh; overflow-y: auto; box-shadow: var(--shadow); }
+dialog.kos-code::backdrop { background: rgba(0, 0, 0, .6); }
+dialog.kos-code form { display: grid; gap: 12px; text-align: center; }
+dialog.kos-code h3 { font-size: clamp(1.4rem, 4.5vw, 1.7rem); }
+dialog.kos-code p { margin: 0; }
+dialog.kos-code [data-kos-email] { overflow-wrap: anywhere; }
+dialog.kos-code .kos-must, dialog.kos-code .kos-spam { font-weight: 700; }
+dialog.kos-code .kos-code-box { justify-items: center; }
+dialog.kos-code .kos-code-box input { font-size: 1.9rem; letter-spacing: .3em; text-align: center; padding: 10px 8px; width: 100%; font-variant-numeric: tabular-nums; }
+dialog.kos-code .btn { width: 100%; }
 .apply-form.kos form { display: grid; gap: 16px; min-width: 0; }
 .apply-form .q-hint { display: block; margin-top: 2px; }
 .apply-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }

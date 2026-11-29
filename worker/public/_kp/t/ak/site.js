@@ -377,11 +377,18 @@
   const kos = $('[data-kos-form]');
   if (kos && window.crypto?.subtle && window.fetch) {
     const d = kos.dataset;
+    // The code step is a pop-up (a modal <dialog>) that can't be missed or closed by
+    // accident: the application isn't sent until the code is in. Leaving the page
+    // while it's open asks first.
+    const dialog = $('[data-kos-dialog]', kos);
     const step = (name) => {
       for (const el of $$('[data-kos-step]', kos)) el.hidden = el.dataset.kosStep !== name;
       const faq = $('.kos-faq', kos);
       if (faq) faq.hidden = name !== 'form';
+      if (name === 'confirm') { if (!dialog.open) dialog.showModal(); } else if (dialog.open) dialog.close();
     };
+    dialog.addEventListener('cancel', (e) => e.preventDefault());
+    window.addEventListener('beforeunload', (e) => { if (dialog.open) { e.preventDefault(); e.returnValue = ''; } });
     const form = $('[data-kos-step="form"]', kos);
     const problems = $('[data-kos-problems]', kos);
     const send = async (path, body) => {
@@ -452,9 +459,10 @@
         if (r.ok) {
           email = a.email;
           $('[data-kos-email]', kos).textContent = email;
+          $('#k-code', kos).value = '';
+          $('[data-kos-result]', kos).textContent = '';
           step('confirm');
           $('#k-code', kos).focus();
-          kos.scrollIntoView({ block: 'start' });
           return;
         }
         const code = r.body.error;
@@ -489,11 +497,20 @@
         return;
       }
       const code = r.body.error;
-      result.textContent = code === 'invalid_code' || code === 'bad_code' ? "That code didn't work. Check it, or send a new one below." : trouble(r);
+      result.textContent = code === 'invalid_code' || code === 'bad_code' ? "That code didn't work. Check it, or tap Resend code." : trouble(r);
     });
-    $('[data-kos-resend]', kos).addEventListener('click', async () => {
+    $('[data-kos-resend]', kos).addEventListener('click', async (e) => {
+      const button = e.currentTarget;
+      button.disabled = true;
       const r = await send('/f/code', { public_id: d.publicId, email });
+      button.disabled = false;
       result.textContent = r.ok ? `A new code is on its way to ${email}.` : trouble(r);
+    });
+    // Back to the form, every answer still in it, to fix the address and send again.
+    $('[data-kos-change]', kos).addEventListener('click', () => {
+      step('form');
+      const field = $('[data-key="email"] input', kos) || $('input[type=email]', kos);
+      if (field) { field.focus(); field.select?.(); field.scrollIntoView?.({ block: 'center' }); }
     });
   }
 })();
