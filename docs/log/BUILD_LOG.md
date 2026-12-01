@@ -3396,3 +3396,14 @@ entered the emailed code, asked for in a small "Check your email" part under the
 - KennelOS's own `/apply` page has the same pop-up (its build log, the same day).
 - Family-facing wording, so not in `manage/wording.js`. Checked at 390px. Template files
   changed: `ASSET_VERSION` 33 → 34 (owner, 2026-11-29). 561 pass.
+
+## 2026-12-01: The catch-all route for breeders' domains at their own registrar
+
+Setting up Cloudflare for SaaS (Setup, "Custom domains", way B): the fallback origin
+showed **Pending Deployment (Error)** because `sites.kennelport.com` had no DNS record of
+its own (the wildcard doesn't count), and the `*/*` Worker route was meant to be added in
+the dashboard, where the next deploy would remove it.
+- `worker/wrangler.toml`: `{ pattern = "*/*", zone_name = "kennelport.com" }` in the
+  production routes. It takes effect on the merge to `main`. No migration, no version bump.
+- `docs/plans/setup.md`, way B: numbered steps; the `sites` record (AAAA `100::`,
+  proxied); the route lives in `wrangler.toml`.

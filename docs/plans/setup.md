@@ -144,11 +144,29 @@ moved it there for the breeder):
 3. **Make it the main address**: `theirsite.kennelport.com` now redirects there.
 
 **B. The domain is somewhere else** (the breeder's own registrar or Cloudflare account):
-Cloudflare for SaaS, once, on the `kennelport.com` zone: a proxied DNS record for
-`sites.kennelport.com`, set as the fallback origin, and a Worker route `*/*` on the
-zone. Then per breeder: add `www.theirdomain.com` as a custom hostname; at their
-registrar a CNAME `www` → `sites.kennelport.com` plus any TXT record Cloudflare asks
-for, and forwarding of the bare domain to `www`; when it shows active, steps 2–3 above.
+Cloudflare for SaaS on the `kennelport.com` zone, once:
+
+1. **DNS → Records → Add record**: type `AAAA`, name `sites`, IPv6 address `100::`,
+   **Proxied** (orange cloud). The address is a placeholder; the Worker answers first.
+   It needs its own record: the `*.kennelport.com` wildcard doesn't count, and without
+   it the fallback origin shows **Pending Deployment (Error)**.
+2. **SSL/TLS → Custom Hostnames**: set `sites.kennelport.com` as the **Fallback
+   Origin** and wait for it to show **Active** (**Refresh**). Custom hostnames don't
+   verify until it is.
+3. The Worker route `*/*` on the zone is in `worker/wrangler.toml` (production
+   `routes`), not the dashboard: a deploy sets the Worker's routes from that file, so
+   one added by hand disappears at the next merge to `main`.
+
+Then per breeder:
+
+4. **SSL/TLS → Custom Hostnames → Add Custom Hostname**: `www.theirdomain.com`. Note
+   any TXT record it asks for.
+5. At their registrar: a CNAME `www` → `sites.kennelport.com` (delete an old `www`
+   record first), the TXT record from step 4, and forwarding of the bare domain to
+   `https://www.theirdomain.com`. Don't change nameservers or delete other records:
+   that's where their email lives.
+6. When the custom hostname shows **Active**, do steps 2–3 of A above in the ops
+   console.
 
 **C. If the breeder takes applications online in KennelOS** (her waitlist page shows
 KennelOS's application form), two more steps, for either A or B. Without them the form

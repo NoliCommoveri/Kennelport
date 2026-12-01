@@ -90,6 +90,11 @@ workers_dev = false
 routes = [
   { pattern = "*.kennelport.com/*", zone_name = "kennelport.com" },
   { pattern = "kennelport.com/*", zone_name = "kennelport.com" },
+  # Breeders' own domains at their own registrar: Cloudflare for SaaS custom
+  # hostnames on this zone (Setup, "Custom domains", way B). Their requests arrive
+  # through the fallback origin sites.kennelport.com and only reach the Worker
+  # through this catch-all route; the Worker finds the site from the hostname.
+  { pattern = "*/*", zone_name = "kennelport.com" },
   # Breeders' own domains that are zones in this Cloudflare account, as Workers
   # Custom Domains (Setup, "Custom domains", way A). Each also needs its row in
   # the ops console. A deploy fails if the zone already has an A, AAAA or CNAME

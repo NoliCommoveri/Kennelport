@@ -15,7 +15,7 @@ template (`ASSET_VERSION`) 34 (the application's code pop-up, 2026-11-29).
   applies itself (2026-11-12); `/ops` is needed only if one fails. Setup steps, for a rebuild: [`plans/setup.md`](plans/setup.md).
 - **Staging** (`kennelport-staging.kennelport.workers.dev`) still deploys from `main` but
   isn't used regularly.
-- Custom domains are connected by hand ([`plans/setup.md`](plans/setup.md), Custom domains).
+- Custom domains are connected by hand ([`plans/setup.md`](plans/setup.md), Custom domains); the `*/*` route for domains at a breeder's own registrar is in `wrangler.toml` (2026-12-01).
 - **Full backup and restore** in `/ops` (2026-11-10): every row and file of a site in one
   zip, and back in ([`plans/backup-format.md`](plans/backup-format.md)). Back up each
   site before any change that could lose data.
