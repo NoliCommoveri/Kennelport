@@ -3417,5 +3417,5 @@ look's page colour) outweighs `.mkp`'s light `--bg`. Fields inside the prototype
 cards have their own rule, so only those outside them (the potty form, in a `.card`) showed it.
 - `public/_kp/f/looks/mockup.css`: `body[data-look].mkp :is(input, select, textarea)` on the
   look's light card shade (`--lk-card-2`). Checked at 390px in Forest, Cream and Classic,
-  light and dark (Classic unchanged). No migration. Needs a `PORTAL_VERSION` bump (11 has
-  gone out): asked the owner.
+  light and dark (Classic unchanged). No migration. `PORTAL_VERSION` 12 (the
+  owner's yes).
