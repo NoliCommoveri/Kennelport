@@ -3429,4 +3429,4 @@ grew with them, so every box ran past the card's right edge.
   (`appearance: none`, `min-width: 0`, block), their value left like other fields; the
   `.numsteps` and `.two` columns `minmax(0, 1fr)`. Chromium draws them as before (checked in
   Forest, Cream and Classic at 390px, potty and vet pages); Safari not available here, to be
-  confirmed on a phone. Needs `PORTAL_VERSION` 13 (12 has gone out): asked the owner.
+  confirmed on a phone. `PORTAL_VERSION` 13 (the owner's yes).

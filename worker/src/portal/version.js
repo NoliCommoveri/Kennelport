@@ -3,5 +3,5 @@
 // portal.js with ?v=<it>. PORTAL_FILES is their fingerprint at this version
 // (tests/versions.test.js; `node worker/scripts/fingerprint.mjs` prints it).
 // Ask the owner before bumping once a version has gone out (CLAUDE.md).
-export const PORTAL_VERSION = '12';
-export const PORTAL_FILES = '4799cb7f3c44af55';
+export const PORTAL_VERSION = '13';
+export const PORTAL_FILES = 'a2b7d491341282f5';
