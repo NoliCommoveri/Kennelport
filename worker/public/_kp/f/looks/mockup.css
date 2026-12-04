@@ -424,6 +424,9 @@ body[data-look="forest"].mkp .only-cream, body:not([data-look="forest"]).mkp .on
 /* What the live pages add to the prototype's drawing: a file input that sends itself,
    forms that don't break the layout, the tick list's bar, a task's words, programs. */
 .mkp :is(.upf, .tickf) { display: contents; }
+/* The page's --bg is the look's dark page (body[data-look] outweighs .mkp), so a field
+   would take it and read dark on dark: fields sit on the look's own light card shade. */
+body[data-look].mkp :is(input, select, textarea) { background: var(--lk-card-2); }
 .mkp .self-start { justify-self: start; }
 .mkp .mk-b.pt { padding-top: .9rem; }
 .mkp .stack.cl { display: grid; gap: .45rem; }
