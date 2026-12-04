@@ -3419,3 +3419,14 @@ cards have their own rule, so only those outside them (the potty form, in a `.ca
   look's light card shade (`--lk-card-2`). Checked at 390px in Forest, Cream and Classic,
   light and dark (Classic unchanged). No migration. `PORTAL_VERSION` 12 (the
   owner's yes).
+
+## 2026-12-04: The potty schedule's time boxes ran past the card on iPhones
+
+Seen on a family's iPhone: Safari gives `type=time` (and `date`) boxes a width of their own,
+which outgrew the card; the `1fr` grid columns around them (`.numsteps li`, `.two`) then
+grew with them, so every box ran past the card's right edge.
+- `public/_kp/f/portal.css` and `looks/mockup.css`: time and date boxes drawn plainly
+  (`appearance: none`, `min-width: 0`, block), their value left like other fields; the
+  `.numsteps` and `.two` columns `minmax(0, 1fr)`. Chromium draws them as before (checked in
+  Forest, Cream and Classic at 390px, potty and vet pages); Safari not available here, to be
+  confirmed on a phone. `PORTAL_VERSION` 13 (the owner's yes).

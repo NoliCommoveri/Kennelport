@@ -46,7 +46,7 @@ svg.i { width: 1.3rem; height: 1.3rem; flex: none; fill: none; stroke: currentCo
 .script { font-family: var(--f-script); font-weight: 400; font-size: 2.2rem; line-height: 1.05; }
 .muted { color: var(--muted); } .small { font-size: .84rem; }
 .stack { display: grid; gap: .7rem; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .6rem var(--gut); padding-top: calc(.6rem + env(safe-area-inset-top)); background: var(--head); color: var(--head-ink); }
 .brand { display: flex; align-items: center; gap: .6rem; min-width: 0; color: inherit; text-decoration: none; }
@@ -70,6 +70,10 @@ main { max-width: 64rem; margin: 0 auto; padding: var(--gut); display: grid; gap
 
 label { display: grid; gap: .25rem; font-weight: 700; font-size: .86rem; }
 input { font: 400 1rem var(--f-body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r); padding: .55rem .65rem; min-height: 2.6rem; width: 100%; }
+/* iPhone Safari gives date and time boxes a width of their own that outgrows the card:
+   drawn plainly, they take the width they're given; their value sits left like other fields. */
+input:is([type="time"], [type="date"]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; }
+input::-webkit-date-and-time-value { text-align: left; }
 input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.6rem; padding: .5rem 1rem; border-radius: var(--r); font: 700 .86rem/1.1 var(--f-body); letter-spacing: .02em; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; text-decoration: none; }
 .btn.solid { background: var(--accent); color: var(--accent-ink); }
@@ -175,7 +179,7 @@ a.tile:hover { box-shadow: var(--shadow); }
 .sec.paper { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 @media (min-width: 720px) { .sec.paper { border: 1px solid var(--line); } }
 .numsteps { list-style: none; margin: 0; padding: 0; display: grid; }
-.numsteps li { display: grid; grid-template-columns: 3.1rem 1fr; gap: .8rem; position: relative; padding-bottom: 1.1rem; }
+.numsteps li { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: .8rem; position: relative; padding-bottom: 1.1rem; }
 .numsteps li:last-child { padding-bottom: 0; }
 .numsteps li:not(:last-child)::before { content: ""; position: absolute; left: 1.5rem; top: 3.2rem; bottom: .25rem; width: 2px; background: var(--accent); opacity: .45; }
 .numsteps .num { width: 3rem; height: 3rem; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font: 700 1.45rem/1 var(--f-display); border-radius: 48% 52% 46% 54% / 55% 45% 55% 45%; transform: rotate(-4deg); }
