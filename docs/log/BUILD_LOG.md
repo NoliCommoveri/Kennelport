@@ -3407,3 +3407,15 @@ the dashboard, where the next deploy would remove it.
   production routes. It takes effect on the merge to `main`. No migration, no version bump.
 - `docs/plans/setup.md`, way B: numbered steps; the `sites` record (AAAA `100::`,
   proxied); the route lives in `wrangler.toml`.
+
+## 2026-12-04: Forest and Cream, the potty schedule's time boxes read dark on dark
+
+A family reported it: in the Forest and Cream looks, the potty schedule's time fields were
+filled with the look's dark-green page colour, with dark text on top. On the mockup pages
+(`body.mkp`) the fields take `var(--bg)`, and `body[data-look]` (which sets `--bg` to the
+look's page colour) outweighs `.mkp`'s light `--bg`. Fields inside the prototype's `.mk`
+cards have their own rule, so only those outside them (the potty form, in a `.card`) showed it.
+- `public/_kp/f/looks/mockup.css`: `body[data-look].mkp :is(input, select, textarea)` on the
+  look's light card shade (`--lk-card-2`). Checked at 390px in Forest, Cream and Classic,
+  light and dark (Classic unchanged). No migration. `PORTAL_VERSION` 12 (the
+  owner's yes).
