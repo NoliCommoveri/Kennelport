@@ -3447,4 +3447,4 @@ website").
   included; a hidden question is neither required nor sent.
 - Test in `kennelosform.test.js`. Checked in Chromium at 390px with site.js: the breeding box
   and a yes/no chain open and close; a shown required one blocks sending, a hidden one
-  doesn't; no errors. No migration. `ASSET_VERSION` bump waiting on the owner's yes.
+  doesn't; no errors. No migration. `ASSET_VERSION` 35 (the owner's yes).
