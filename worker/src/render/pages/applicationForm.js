@@ -34,16 +34,26 @@ export function kosPreference(q, form) {
   }
 }
 
+// A question KennelOS asks only for some answers carries `show_if: { question,
+// any_of }` (an earlier question's id, `pref_purposes` for Looking for) and comes
+// as `required: false` with `required_when_shown`. It starts hidden; site.js opens
+// it while the earlier answer is one of `any_of`, requires it only then, and sends
+// nothing for it while hidden.
+const showIf = (q) => (q.show_if && typeof q.show_if === 'object' && q.show_if.question && Array.isArray(q.show_if.any_of) ? q.show_if : null);
+const isRequired = (q) => (showIf(q) ? Boolean(q.required_when_shown) : Boolean(q.required));
+
 export function kosQuestion(q, form, policiesHref = null) {
   const id = kosId(q);
-  const data = `data-q="${attr(q.id)}" data-type="${attr(q.type)}"${q.key ? ` data-key="${attr(q.key)}"` : ''}${q.required ? ' data-required' : ''} data-label="${attr(q.label)}"`;
+  const cond = showIf(q);
+  const data = `data-q="${attr(q.id)}" data-type="${attr(q.type)}"${q.key ? ` data-key="${attr(q.key)}"` : ''}${isRequired(q) ? ' data-required' : ''} data-label="${attr(q.label)}"`
+    + (cond ? ` data-showif-on="${attr(cond.question)}" data-showif-any="${attr(JSON.stringify(cond.any_of.map(String)))}" hidden` : '');
   // "I've read the policies" (KennelOS): the word "policies" links to them.
   let text = esc(q.label);
   if (q.link === 'policies' && policiesHref) {
     const a = (w) => `<a href="${attr(policiesHref)}"${/^https?:/.test(policiesHref) ? ' rel="noopener" target="_blank"' : ''}>${w}</a>`;
     text = /\bpolicies\b/i.test(text) ? text.replace(/\bpolicies\b/i, (w) => a(w)) : `${text} ${a('Read our policies')}`;
   }
-  const label = `<span>${text}${kosReq(q)}</span>${kosHelp(q)}`;
+  const label = `<span>${text}${kosReq({ required: isRequired(q) })}</span>${kosHelp(q)}`;
   switch (q.type) {
     case 'notice':
       return `<div class="kq notice-q" ${data}><b>${esc(q.label)}</b><div class="small">${paras(q.help)}</div>

@@ -426,3 +426,18 @@ test('her KennelOS waitlist policies: on her Policies page under their own headi
   b.env.DB.raw.prepare("UPDATE feed_cache SET checked_at = '2000-01-01T00:00:00Z'").run();
   assert.doesNotMatch(await (await call(b.env, SITE, '/policies')).text(), /id="waitlist-policies"/);
 });
+
+test('a question KennelOS asks only for some answers starts hidden, required only when shown', async () => {
+  const { kosQuestion } = await import('../src/render/pages/applicationForm.js');
+  const agree = kosQuestion({ id: 'q_agree', label: 'Breeding rights', type: 'checkboxes', required: false, required_when_shown: true, options: ['I understand'], show_if: { question: 'pref_purposes', any_of: ['breeding'] } }, {});
+  assert.match(agree, /data-showif-on="pref_purposes"/);
+  assert.match(agree, /data-showif-any="\[&quot;breeding&quot;\]"/);
+  assert.match(agree, / hidden>/);
+  assert.match(agree, /data-required/);
+  assert.match(agree, /class="req"/);
+  const plain = kosQuestion({ id: 'q_home', label: 'Own your home?', type: 'yes_no', required: false }, {});
+  assert.doesNotMatch(plain, /data-showif|data-required| hidden>/);
+  // Optional when shown: no star, not required.
+  const opt = kosQuestion({ id: 'q_yard', label: 'Yard?', type: 'yes_no', required: false, required_when_shown: false, show_if: { question: 'q_home', any_of: ['Yes'] } }, {});
+  assert.doesNotMatch(opt, /data-required|class="req"/);
+});
