@@ -3430,3 +3430,21 @@ grew with them, so every box ran past the card's right edge.
   `.numsteps` and `.two` columns `minmax(0, 1fr)`. Chromium draws them as before (checked in
   Forest, Cream and Classic at 390px, potty and vet pages); Safari not available here, to be
   confirmed on a phone. `PORTAL_VERSION` 13 (the owner's yes).
+
+## 2026-12-14: KennelOS's form, questions asked only for some answers
+
+KennelOS's application form can now ask one of the breeder's questions only when an earlier
+answer is a certain one (a breeding-rights agreement only for families who tick Breeding under
+Looking for; "Is your yard fenced?" only after "Do you own your home?" Yes). The feed sends
+such a question with `show_if: { question, any_of }` and as `required: false` with
+`required_when_shown` (KennelOS's Website Contract plan, "Her application form on her
+website").
+- `render/pages/applicationForm.js` (`kosQuestion`): a conditional question carries
+  `data-showif-on` / `data-showif-any` and starts hidden; its star and `data-required` follow
+  `required_when_shown`.
+- `public/_kp/t/ak/site.js`: opens it while the earlier question is shown and its answer is
+  one of `any_of` (Looking for's values, a yes/no's Yes / No, a choice's option text), chains
+  included; a hidden question is neither required nor sent.
+- Test in `kennelosform.test.js`. Checked in Chromium at 390px with site.js: the breeding box
+  and a yes/no chain open and close; a shown required one blocks sending, a hidden one
+  doesn't; no errors. No migration. `ASSET_VERSION` bump waiting on the owner's yes.

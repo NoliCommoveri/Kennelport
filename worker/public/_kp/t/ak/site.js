@@ -405,11 +405,31 @@
     step('form');
 
     const checked = (q) => [...q.querySelectorAll('input:checked')].map((el) => el.value);
+    // Her questions asked only for some answers (data-showif-on / -any, from
+    // applicationForm.js): shown while the earlier question is shown and its answer
+    // is one of them (Looking for's values, a yes/no's Yes / No, or option text).
+    function given(on) {
+      if (on === 'pref_purposes') { const p = $('[data-pref="pref_purposes"]', form); return p ? checked(p) : []; }
+      const q = $$('[data-q]', form).find((el) => el.dataset.q === on);
+      if (!q || q.hidden) return null;
+      const v = checked(q);
+      return q.dataset.type === 'yes_no' ? v.map((x) => (x === 'yes' ? 'Yes' : x === 'no' ? 'No' : x)) : v;
+    }
+    function showConditional() {
+      for (const q of $$('[data-showif-on]', form)) {
+        let any = [];
+        try { any = JSON.parse(q.dataset.showifAny || '[]'); } catch { any = []; }
+        const g = given(q.dataset.showifOn);
+        q.hidden = !(g && g.some((v) => any.includes(v)));
+      }
+    }
+    if ($('[data-showif-on]', form)) { form.addEventListener('change', showConditional); showConditional(); }
     function read() {
       const answers = {};
       const missing = [];
       let privateRequest = false;
       for (const q of $$('[data-q]', form)) {
+        if (q.hidden) continue;
         const type = q.dataset.type;
         if (type === 'notice') {
           if (!$('[data-notice]', q).checked) missing.push(q.dataset.label);
