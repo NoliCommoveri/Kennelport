@@ -3459,3 +3459,6 @@ website").
   menu checks and waitlist litter question leave outside litters out. Questions for the
   owner: the name, where an outside litter's waitlist buttons go, its breadcrumb, full
   registration. No code yet.
+- Same day, the owner: the card line is "Bred by {kennel}" (she raises them), its kennel
+  website link stays, and each outside litter gets its own KennelOS waitlist link
+  (`outside_waitlist_url`) that its waitlist buttons open in a new tab, not embedded.

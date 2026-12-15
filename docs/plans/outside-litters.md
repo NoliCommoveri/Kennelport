@@ -18,12 +18,17 @@ only in a Dog cards block whose conditions ask for it (`residence` = Not my dog)
 ## Decisions to confirm with the owner
 
 1. **Name.** "Outside litter" in the Site Manager, matching "Outside dog". Its kennel is
-   typed as words plus an optional link, like an outside dog's owner.
-2. **Where an outside litter's buttons go.** Her waitlist links (the card's See the
-   waitlist, a puppy's Ask about this puppy, a planned litter's deposit row) would sell
-   the foster pups into *her* waitlist. Proposed: on an outside litter and its pups they
-   go to the litter's own link (`outside_url`, the foster kennel's waitlist or form), or
-   are left off when it has none. Alternative: leave them as they are.
+   typed as words plus an optional link to the kennel's website, like an outside dog's
+   owner. The card's line is **Bred by {kennel}** (the owner, 2026-12-15: she raises
+   them; the other kennel bred them).
+2. **Where an outside litter's waitlist buttons go** (decided, the owner, 2026-12-15):
+   each outside litter has its own **waitlist link**, a specific KennelOS waitlist
+   address, separate from the kennel's website. Her waitlist links on that litter and its
+   pups (the card's See the waitlist, a puppy's Ask about this puppy, a planned litter's
+   deposit row) open it in a new tab instead of her own `/waitlist`. Not embedded. With
+   no waitlist link they're left off, never sent to her own waitlist. On her foster page
+   she can also add an ordinary Button block to the same address (a Button to an outside
+   site works today).
 3. **Breadcrumb.** A litter's page links back to the Puppies page, where an outside
    litter isn't listed. Proposed: back to the page that lists it (the first page whose
    litter block asks for outside litters), else no breadcrumb.
@@ -42,14 +47,18 @@ already has one (CLAUDE.md, "Migrations: one per merge"):
 ALTER TABLE litters ADD COLUMN outside INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE litters ADD COLUMN outside_name TEXT;
 ALTER TABLE litters ADD COLUMN outside_url TEXT;
+ALTER TABLE litters ADD COLUMN outside_waitlist_url TEXT;
 ```
 
+`outside_url` is the other kennel's website (the Bred by line's link);
+`outside_waitlist_url` is the litter's own KennelOS waitlist (its waitlist buttons).
+
 - `content/model.js` `LITTER_FIELDS`: `outside: BOOL`, `outside_name: S(80)`,
-  `outside_url: URL_` (the import, export and backup follow the model).
+  `outside_url: URL_`, `outside_waitlist_url: URL_` (the import, export and backup follow the model).
 - `content/records.js`: a `litterOutsideRules(l)` beside `outsideRules`: not outside →
-  `outside_name`, `outside_url` cleared. Called where litters are saved and imported
+  `outside_name`, `outside_url`, `outside_waitlist_url` cleared. Called where litters are saved and imported
   (`saveRecord`, `io.js`), as `outsideRules` is for dogs.
-- `content/fields.js` `NOT_FOR_BLOCKS.litter`: add `outside_name`, `outside_url`.
+- `content/fields.js` `NOT_FOR_BLOCKS.litter`: add `outside_name`, `outside_url`, `outside_waitlist_url`.
 - KennelOS: hand-made only. In `kennelos/bundle.js` a KennelOS litter never takes over
   an outside one with the same name (leave outside litters out of `candidate`'s list),
   and the sync never sets `outside`.
@@ -97,13 +106,18 @@ sitemap, its albums, Featured and embeds that name it.
 ## What the cards and pages show
 
 - **Litter card** (`litterCard`, `render/parts.js`): on an outside litter with a name, a
-  line "Raised by {kennel}" (linked to `outside_url` when set), in the eyebrow's place or
+  line "Bred by {kennel}" (linked to `outside_url` when set), in the eyebrow's place or
   under the pair, as the card's `where` line does for outside dogs. The words come from
-  `content/rules.js` (`outside_litter`: 'Raised by {kennel}', the breeder can reword),
+  `content/rules.js` (`outside_litter`: 'Bred by {kennel}', the breeder can reword),
   next to `outside_owner`.
-- **Its page**: the same line in the facts (`outside_litter_fact`: 'Raised by'), as an
+- **Its page**: the same line in the facts (`outside_litter_fact`: 'Bred by'), as an
   outside dog's page has Owned by.
-- Buttons and breadcrumb per decisions 2–4.
+- **Waitlist buttons** (decision 2): one helper, `waitlistHref(snap, ctx, l)` in
+  `render/parts.js`, used by the litter card (`see_waitlist`), the puppy card
+  (`ask_puppy`) and the litter page: her own `/waitlist` (or contact) for her litters;
+  `outside_waitlist_url` with `target="_blank" rel="noopener"` for an outside one; none
+  when an outside litter has no waitlist link.
+- Breadcrumb and full registration per decisions 3–4.
 - No new CSS: the line reuses the card's existing `where` styling. Check each changed
   card at 390px and on a computer against `docs/reference/ak-sample.html` (litter cards).
 
@@ -111,11 +125,14 @@ sitemap, its albums, Featured and embeds that name it.
 
 - Litter form (`manage/forms.js` LABELS `litters`, and its groups at the
   `litters: [['The litter', ...` line): an **Outside litter** tick in The litter, with its
-  kennel's name and link shown only when ticked (the dogs form's pattern).
+  kennel's name, website and waitlist link shown only when ticked (the dogs form's
+  pattern).
   - Label: 'Outside litter'. Hint (owner's wording, to confirm): 'Not one of your
     litters: another kennel's, like foster puppies with their own waitlist. It shows
     only where a block asks for outside litters.'
-  - 'Kennel name' / 'Its link (their waitlist or website)'.
+  - 'Bred by (kennel name)' / 'Their website' / 'Waitlist link' (hint: 'The KennelOS
+    waitlist for this litter. Its waitlist buttons open it.'). Both links must start
+    https://, checked as a button's outside link is.
 - Litters list (`manage/screens.js`): its sub line says 'Outside litter', from
   `say('litterlist.outside')` in `manage/wording.js`, as `doglist.outside` does.
 - The condition's field and values show in the block editor's condition picker by
@@ -130,7 +147,10 @@ sitemap, its albums, Featured and embeds that name it.
   The same for Pup cards and `litter.kennel`.
 - The Puppies page, Home's default litters block, the menu checks and `litterChoices`
   leave an outside litter out.
-- `litterOutsideRules` clears the name and link when not outside.
+- `litterOutsideRules` clears the name and both links when not outside.
+- An outside litter's card, pup cards and page send their waitlist buttons to its
+  waitlist link in a new tab, and show none without one; her own litters' still go to
+  `/waitlist`.
 - A KennelOS litter with an outside litter's name doesn't take it over.
 - The import/export round trip keeps the three fields.
 - `versions.test.js` will fail for the template and manage files: the cue to ask.
@@ -140,7 +160,8 @@ sitemap, its albums, Featured and embeds that name it.
 1. Migration, model, rules, import/export, KennelOS guard, with tests.
 2. The `kennel` fields and the block rule, with tests.
 3. `ownLitters` in every place listed above, with tests.
-4. Card and page line, buttons, breadcrumb (after the owner's answers to 2–4).
+4. Bred by line, waitlist buttons, then breadcrumb and full registration (after the
+   owner's answers to 3–4).
 5. Site Manager form, list line, Add-a-block shortcut, wording.
 6. Check at 390px and desktop; log, STATUS, CODE_MAP if a file is added; ask about
    both version bumps.
