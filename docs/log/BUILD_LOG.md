@@ -3464,3 +3464,5 @@ website").
   (`outside_waitlist_url`) that its waitlist buttons open in a new tab, not embedded.
 - And: she sells full rights on these pups. Full-registration prices stay as on her own
   litters; an outside litter's Ask about full registration goes to its waitlist link.
+- And: full rights are an upgrade on the limited price, as on her own litters; an
+  outside litter's and its pups' pages link back to her foster page. Plan ready to build.

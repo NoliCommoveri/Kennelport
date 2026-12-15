@@ -1,6 +1,6 @@
 # Outside litters
 
-Status: planned 2026-12-15, not started. One migration (additive). Touches the site
+Status: planned 2026-12-15, every question answered; ready to build. One migration (additive). Touches the site
 template (`ASSET_VERSION`) and the Site Manager (`APP_VERSION`): ask before bumping.
 
 ## Why
@@ -15,7 +15,7 @@ Litters have no way to say "not mine" today. Dogs do: an **outside dog** (migrat
 only in a Dog cards block whose conditions ask for it (`residence` = Not my dog), with
 "Owned by {kennel}" on its card. This plan does the same for litters.
 
-## Decisions to confirm with the owner
+## Decisions (all settled with the owner, 2026-12-15)
 
 1. **Name.** "Outside litter" in the Site Manager, matching "Outside dog". Its kennel is
    typed as words plus an optional link to the kennel's website, like an outside dog's
@@ -29,18 +29,20 @@ only in a Dog cards block whose conditions ask for it (`residence` = Not my dog)
    no waitlist link they're left off, never sent to her own waitlist. On her foster page
    she can also add an ordinary Button block to the same address (a Button to an outside
    site works today).
-3. **Breadcrumb.** A litter's page links back to the Puppies page, where an outside
-   litter isn't listed. Proposed: back to the page that lists it (the first page whose
-   litter block asks for outside litters), else no breadcrumb.
+3. **Breadcrumb** (decided, the owner, 2026-12-15). A litter's page links back to the
+   Puppies page, where an outside litter isn't listed. An outside litter's page, and its
+   pups' pages, link back to her foster page instead: the first page (in menu order)
+   with a Litter cards or Pup cards block whose conditions ask for outside litters,
+   by that page's name. No such page: no breadcrumb.
 4. **Prices and full registration** (decided, the owner, 2026-12-15: she sells full
    rights on these pups). Kept as for any litter: the full-registration prices
    (`full_reg_female`, `full_reg_male`) under her Show prices switch, and the litter's
    Ask about full registration switch (`ask_full_reg`). On an outside litter its Ask
    about full registration button (`fullRegHref`) goes, like the waitlist buttons, to the
    litter's waitlist link in a new tab, not to her own contact form; with no waitlist
-   link it's left off. Still to confirm: are the pups sold *only* with full rights (then
-   the price is the full-rights price and no separate "ask" button is needed), or is it
-   an option on top of the limited price, as on her own litters?
+   link it's left off. Full rights are an upgrade on top of the limited price, as on her
+   own litters (the owner, 2026-12-15), so the price, the surcharge line and the ask
+   button all stay.
 
 ## The data (one migration)
 
@@ -124,7 +126,9 @@ sitemap, its albums, Featured and embeds that name it.
   (`ask_puppy`) and the litter page: her own `/waitlist` (or contact) for her litters;
   `outside_waitlist_url` with `target="_blank" rel="noopener"` for an outside one; none
   when an outside litter has no waitlist link.
-- Breadcrumb and full registration per decisions 3–4.
+- **Breadcrumb** (decision 3): `outsideHome(snap)` in `render/parts.js` finds her
+  foster page; the litter page (`render/pages.js` `litter`) and the puppy page
+  (`render/pages/puppy.js`) link to it instead of the Puppies page.
 - No new CSS: the line reuses the card's existing `where` styling. Check each changed
   card at 390px and on a computer against `docs/reference/ak-sample.html` (litter cards).
 
@@ -155,6 +159,7 @@ sitemap, its albums, Featured and embeds that name it.
 - The Puppies page, Home's default litters block, the menu checks and `litterChoices`
   leave an outside litter out.
 - `litterOutsideRules` clears the name and both links when not outside.
+- An outside litter's and its pups' pages link back to the foster page; none without one.
 - An outside litter's full-registration prices show with Show prices on, and its Ask
   about full registration goes to its waitlist link (none without one).
 - An outside litter's card, pup cards and page send their waitlist buttons to its
@@ -169,8 +174,7 @@ sitemap, its albums, Featured and embeds that name it.
 1. Migration, model, rules, import/export, KennelOS guard, with tests.
 2. The `kennel` fields and the block rule, with tests.
 3. `ownLitters` in every place listed above, with tests.
-4. Bred by line, waitlist and full-registration buttons, then the breadcrumb (after the
-   owner's answer to 3).
+4. Bred by line, waitlist and full-registration buttons, breadcrumb.
 5. Site Manager form, list line, Add-a-block shortcut, wording.
 6. Check at 390px and desktop; log, STATUS, CODE_MAP if a file is added; ask about
    both version bumps.
