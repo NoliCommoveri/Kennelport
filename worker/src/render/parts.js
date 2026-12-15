@@ -1,7 +1,7 @@
 // Pieces of the "ak" template shared by its pages: formatting, photos, cards and
 // the menu. Every value from a snapshot passes through esc() (or attr()) here.
 import { SHOW_DEFAULT, isCustom, hersOn, BLOCK_TYPES, defaultMenu, MENU_PLACES, PAGE_DEFAULTS, recordsOf, pageBlocks, DOGS_ALL } from '../content/blocks.js';
-import { BLOCK_KIND, matches, ordered, grouped, GENERATIONS, tagsOf, originOf } from '../content/fields.js';
+import { BLOCK_KIND, matches, ordered, grouped, GENERATIONS, tagsOf, originOf, outsideAsked, isOutside } from '../content/fields.js';
 import { applyPicks } from '../content/picks.js';
 import { escapeHtml as esc } from '../lib/html.js';
 import { PAGES, pupStatus, slugify, pillKey } from '../content/model.js';
@@ -145,7 +145,7 @@ export function pageOn(snap, key, ctx) {
   switch (key) {
     case 'dogs': return snap.dogs.some((d) => d.status === 'active');
     case 'reviews': return true; // the page carries the Share your review form even before the first review
-    case 'litters': return snap.litters.length > 0;
+    case 'litters': return ownLitters(snap).length > 0;
     case 'older': return olderPuppies(snap, ctx.today).length > 0;
     case 'how_it_works': return snap.steps.length > 0;
     case 'extras': return snap.extras.length > 0;
@@ -298,7 +298,9 @@ export function matchingRows(snap, b, today = null) {
   if (!kind) return [];
   const r = recordsOf(b);
   const rc = recordCtx(snap, today);
-  return ordered(kind, recordsOfKind(snap, kind).filter((x) => matches(kind, x, r.where, rc)), r.order, rc);
+  // An outside litter and its pups only where the block asks for them (fields.js outsideAsked).
+  const outsideOk = outsideAsked(kind, r.where);
+  return ordered(kind, recordsOfKind(snap, kind).filter((x) => (outsideOk || !isOutside(kind, x, rc)) && matches(kind, x, r.where, rc)), r.order, rc);
 }
 
 // The rows in the block's groups ([{ heading, rows }]), or one group with no heading.
@@ -307,6 +309,19 @@ export function blockGroups(snap, b, rows, today = null) {
   const r = recordsOf(b);
   if (!kind || !r.group) return [{ key: '', heading: '', rows }];
   return grouped(kind, rows, r.group, r.gw, recordCtx(snap, today));
+}
+
+// The page an outside litter is listed on (docs/plans/done/outside-litters.md): the first
+// page she added, in her order, that's showing and has a Litter cards or Pup cards
+// block listing it or one of its pups. Its pages link back there, not to the Puppies
+// page, which never lists it. Null when none does.
+export function outsideHome(snap, l, ctx) {
+  for (const c of snap.layout?.custom ?? []) {
+    const blocks = (snap.layout?.[c.id] ?? []).filter((b) => (b.type === 'litters' || b.type === 'pups') && addedOn(snap, c.id, b));
+    const lists = blocks.some((b) => blockRows(snap, b, ctx.today, c.id).some((x) => x === l || (l.puppies ?? []).includes(x)));
+    if (lists && pageOn(snap, c.id, ctx)) return c.id;
+  }
+  return null;
 }
 
 // A page of hers shows while something on it does: a data block with records
@@ -331,9 +346,9 @@ export function menuGroups(snap, ctx) {
       const rows = b.limit ? blockRows(snap, b, ctx.today, 'dogs').slice(0, b.limit) : blockRows(snap, b, ctx.today, 'dogs');
       return rows.some((d) => d.sex === 'female') && rows.some((d) => d.sex === 'male');
     },
-    'litters#available': () => snap.litters.some((l) => l.stage === 'current' && !depositsAhead(snap, l, ctx.today)),
-    'litters#upcoming': () => snap.litters.some((l) => l.stage === 'planned' || (!soonSection(snap) && depositsAhead(snap, l, ctx.today))),
-    'litters#soon': () => soonSection(snap) && snap.litters.some((l) => depositsAhead(snap, l, ctx.today)),
+    'litters#available': () => ownLitters(snap).some((l) => l.stage === 'current' && !depositsAhead(snap, l, ctx.today)),
+    'litters#upcoming': () => ownLitters(snap).some((l) => l.stage === 'planned' || (!soonSection(snap) && depositsAhead(snap, l, ctx.today))),
+    'litters#soon': () => soonSection(snap) && ownLitters(snap).some((l) => depositsAhead(snap, l, ctx.today)),
     // Getting your pup home's sections: while each is on the page (render/pages.js pickup).
     'pickup#pickup': () => Boolean(snap.pages.pickup?.pickup_text),
     'pickup#transport': () => Boolean(snap.pages.pickup?.transport_text) || (snap.products ?? []).some((x) => x.transport),
@@ -366,6 +381,30 @@ export function menuGroups(snap, ctx) {
 }
 
 // ---------- litters and puppies ----------
+
+// Her own litters: all but outside ones (docs/plans/done/outside-litters.md), which show
+// only where a block asks for them, never in her own sections (the Puppies page, Older
+// puppies, the menu's Puppies links, her forms' litter questions).
+export const ownLitters = (snap) => snap.litters.filter((l) => !l.outside);
+// An outside litter's links open in a new tab: they leave her site.
+const NEW_TAB = ' target="_blank" rel="noopener"';
+// Where a pup's Ask about this puppy goes: her waitlist (or contact page); an outside
+// litter's own waitlist link, or nowhere without one.
+export const askHref = (snap, l, ctx) => (l.outside ? l.outside_waitlist_url || null
+  : pageOn(snap, 'waitlist', ctx) ? '/waitlist' : pagePath(snap, 'contact'));
+// An outside litter's "Bred by Oakridge", the kennel linked to its website when it has
+// one (link: false inside something that is itself a link). Nothing for hers.
+export function bredByLine(snap, l, link = true) {
+  if (!l.outside || !l.outside_name) return '';
+  return `<span class="cowith"><span>${bredByWords(snap, l, link)}</span></span>`;
+}
+const bredByName = (l, link) => (link && l.outside_url ? `<a href="${attr(l.outside_url)}" rel="noopener">${esc(l.outside_name)}</a>` : esc(l.outside_name));
+function bredByWords(snap, l, link) {
+  const [before, after = ''] = word(snap, 'outside_litter', { kennel: '\u0000' }).split('\u0000');
+  return `${esc(before)}${bredByName(l, link)}${esc(after)}`;
+}
+// Its page's facts row: Bred by, then the kennel.
+const bredByFact = (snap, l) => (l.outside && l.outside_name ? `<dt>${esc(word(snap, 'outside_litter_fact'))}</dt><dd>${bredByName(l, true)}</dd>` : '');
 
 // 'coming_soon' is stored, and reads "Still deciding" (plan 3.6, decision 32): she
 // may keep the puppy, place it privately or never offer it, so the site promises
@@ -472,7 +511,7 @@ export const partnerLink = (k) => (k.url ? `<a href="${attr(k.url)}" rel="noopen
 // whose rule lets them be older puppies (today Available only).
 export function olderPuppies(snap, today) {
   const out = [];
-  for (const l of snap.litters) {
+  for (const l of ownLitters(snap)) {
     if (!pastReady(snap, l, today)) continue;
     for (const p of l.puppies) if (statusRule(snap, p).older) out.push({ litter: l, puppy: p });
   }
@@ -566,7 +605,8 @@ export function litterFacts(snap, l, ctx) {
     const at = rows.findIndex(([k]) => k === P.price_label || k === P.deposit_label);
     rows.splice(at < 0 ? rows.length : at, 0, ['Puppies', counts(l.puppies)]);
   }
-  return rows.length ? `<div class="litter litter-facts">${kvList(rows)}</div>` : '';
+  const bred = bredByFact(snap, l);
+  return rows.length || bred ? `<div class="litter litter-facts">${kvList(rows).replace('<dl class="kv">', `<dl class="kv">${bred}`)}</div>` : '';
 }
 
 // show: what the card shows (content/blocks.js SHOW_DEFAULT.litters is today's).
@@ -581,11 +621,12 @@ export function litterCard(snap, l, ctx, { link = true, show = SHOW_DEFAULT.litt
   const eyebrow = l.stage === 'planned' ? (l.plan_label || kos || word(snap, 'litter_planned')) : l.stage === 'past' ? word(snap, 'litter_past')
     : kos || (ahead ? word(snap, 'litter_coming') : older ? word(snap, 'litter_older') : word(snap, 'litter_current'));
   const rows = litterRows(snap, l, ctx, { namesMax: show.names }).filter(([, , key]) => show.rows.includes(key));
+  const wait = l.outside ? l.outside_waitlist_url : pageOn(snap, 'waitlist', ctx) ? '/waitlist' : null;
   const more = !link ? '' : l.stage === 'planned'
-    ? (pageOn(snap, 'waitlist', ctx) ? `<a class="more" href="/waitlist">${esc(word(snap, 'see_waitlist'))}</a>` : '')
+    ? (wait ? `<a class="more" href="${attr(wait)}"${l.outside ? NEW_TAB : ''}>${esc(word(snap, 'see_waitlist'))}</a>` : '')
     : `<a class="more" href="/litters/${attr(l.slug)}">${esc(word(snap, 'meet_puppies'))}</a>`;
   const has = (k) => show.pair.includes(k);
-  const names = [has('name') ? `<b>${esc(l.name)}</b>` : '', has('parents') ? `<span class="small muted">${esc(pairNames(snap, l))}</span>` : ''].join('');
+  const names = [has('name') ? `<b>${esc(l.name)}</b>` : '', has('parents') ? `<span class="small muted">${esc(pairNames(snap, l))}</span>` : '', bredByLine(snap, l)].join('');
   const pair = (has('photos') || names) ? `<div class="pair">${has('photos') ? `${parent('dam')}<span class="x">×</span>${parent('sire')}` : ''}${names ? `<div class="names">${names}</div>` : ''}</div>` : '';
   const item = {
     eyebrow: () => (withLabel ? `<span class="eyebrow">${esc(eyebrow)}</span>\n    ` : ''),
@@ -757,8 +798,10 @@ export function regText(snap, p, l = null, today = null) {
   return undecided(snap, p, l, today) ? R.unset || null : null;
 }
 export function fullRegHref(snap, l, p, ctx) {
-  if (!l.ask_full_reg || !pageOn(snap, 'contact', ctx)) return null;
+  // An outside litter's is asked for on its own waitlist (docs/plans/done/outside-litters.md).
+  if (!l.ask_full_reg || !(l.outside ? l.outside_waitlist_url : pageOn(snap, 'contact', ctx))) return null;
   if (p ? !undecided(snap, p, l, ctx?.today) : !l.puppies.some((x) => undecided(snap, x, l, ctx?.today))) return null;
+  if (l.outside) return l.outside_waitlist_url;
   return `${pagePath(snap, 'contact')}?full-reg=${encodeURIComponent(l.slug)}${p ? `&puppy=${encodeURIComponent(p.slug)}` : ''}#message`;
 }
 // The litter's full-registration surcharge, shown under those links while its Show
@@ -784,13 +827,13 @@ export function fullRegSurchargeRow(snap, l, p, ctx, style = 'tests') {
 
 export function fullRegLink(snap, l, p, ctx, cls) {
   const href = fullRegHref(snap, l, p, ctx);
-  return href ? `<a class="${cls}" href="${attr(href)}">${esc(rulesOf(snap).reg.ask)}</a>` : '';
+  return href ? `<a class="${cls}" href="${attr(href)}"${l.outside ? NEW_TAB : ''}>${esc(rulesOf(snap).reg.ask)}</a>` : '';
 }
 
 // The contact form's About line from a full-registration link, made from the
 // snapshot (never from the address's own words): null when it names nothing shown.
 export function fullRegTopic(snap, ctx, params) {
-  const l = snap.litters.find((x) => x.slug === params.get('full-reg'));
+  const l = ownLitters(snap).find((x) => x.slug === params.get('full-reg'));
   if (!l || !fullRegHref(snap, l, null, ctx)) return null;
   const p = params.get('puppy') ? l.puppies.find((x) => x.slug === params.get('puppy')) : null;
   if (p && !fullRegHref(snap, l, p, ctx)) return null;
@@ -807,8 +850,9 @@ export function puppyCard(snap, l, p, ctx) {
   const priceLabel = rulesOf(snap).price.price_label;
   const reg = [l.name, p.collar].filter(Boolean).join(' · ');
   const regWord = regText(snap, p, l, ctx.today);
-  const action = (rule.ask
-    ? `<a class="more" href="${pageOn(snap, 'waitlist', ctx) ? '/waitlist' : pagePath(snap, 'contact')}">${esc(word(snap, 'ask_puppy'))}</a>`
+  const ask = askHref(snap, l, ctx);
+  const action = (rule.ask && ask
+    ? `<a class="more" href="${attr(ask)}"${l.outside ? NEW_TAB : ''}>${esc(word(snap, 'ask_puppy'))}</a>`
     : '') + fullRegLink(snap, l, p, ctx, 'more') + fullRegSurchargeRow(snap, l, p, ctx);
   // Its own page, whatever its status, the way a dog card links to its profile. Only
   // with the Puppies page on, which the puppy route needs (render/index.js): the
@@ -1027,6 +1071,6 @@ export function safeNotice(snap, ctx) {
 // The litter question offers these: litters still to come or with puppies now,
 // by name, then "Any litter". siteforms.js accepts only these.
 export const ANY_LITTER = 'Any litter';
-export const litterChoices = (snap) => [...snap.litters.filter((l) => l.stage === 'planned' || l.stage === 'current').map((l) => l.name), ANY_LITTER];
+export const litterChoices = (snap) => [...ownLitters(snap).filter((l) => l.stage === 'planned' || l.stage === 'current').map((l) => l.name), ANY_LITTER];
 // With no questions set up, the form asks this instead.
 export const ABOUT_LABEL = 'About your family and the puppy you hope for';

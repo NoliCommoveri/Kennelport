@@ -101,6 +101,8 @@ export const WORDS = [
     ['litter_older', 'Older puppies', 'Past its going-home date'], ['litter_planned', 'Planned litter', 'Planned, with no label'],
     ['litter_past', 'Past litter', 'A past litter'], ['meet_puppies', 'Meet the puppies', 'Its link'], ['see_waitlist', 'See the waitlist', 'A planned litter\'s link'],
     ['ready_now', 'Ready now', 'Going home, once it has passed'],
+    ['outside_litter', 'Bred by {kennel}', "On another kennel's litter (an outside litter): the kennel that bred it ({kennel})"],
+    ['outside_litter_fact', 'Bred by', "On an outside litter's page, in its facts"],
   ]],
   // A litter card's small line by the litter's status in KennelOS (contract C2), in
   // place of the lines above. Empty (the default): the lines above, as before.

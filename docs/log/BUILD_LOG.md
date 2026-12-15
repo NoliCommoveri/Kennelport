@@ -3448,3 +3448,50 @@ website").
 - Test in `kennelosform.test.js`. Checked in Chromium at 390px with site.js: the breeding box
   and a yes/no chain open and close; a shown required one blocks sending, a hidden one
   doesn't; no errors. No migration. `ASSET_VERSION` 35 (the owner's yes).
+
+## 2026-12-15: outside litters planned
+
+- Plan only: [`plans/outside-litters.md`](../plans/done/outside-litters.md). The breeder's foster
+  pups (a separate kennel upstairs, its own waitlist) go on a custom page of their own. A
+  litter gets `outside` (plus the kennel's name and link), mirroring outside dogs (0029):
+  a block field "Whose litter" (and "Litter's kennel" on pups), and any block whose
+  conditions don't name it reads as "Mine", so no stored block changes. Her Puppies page,
+  menu checks and waitlist litter question leave outside litters out. Questions for the
+  owner: the name, where an outside litter's waitlist buttons go, its breadcrumb, full
+  registration. No code yet.
+- Same day, the owner: the card line is "Bred by {kennel}" (she raises them), its kennel
+  website link stays, and each outside litter gets its own KennelOS waitlist link
+  (`outside_waitlist_url`) that its waitlist buttons open in a new tab, not embedded.
+- And: she sells full rights on these pups. Full-registration prices stay as on her own
+  litters; an outside litter's Ask about full registration goes to its waitlist link.
+- And: full rights are an upgrade on the limited price, as on her own litters; an
+  outside litter's and its pups' pages link back to her foster page. Plan ready to build.
+
+## 2026-12-15: outside litters built
+
+- Migration **0048** (`litters.outside`, `outside_name`, `outside_url`,
+  `outside_waitlist_url`), additive; it applies itself on the first request after the
+  merge deploys. Model, save rule (`records.js` `litterOutsideRules`: off clears the
+  kennel and links), import/export and the snapshot carry them.
+- Blocks: **Whose litter** (`kennel`: Mine / Another kennel) on litters, **Litter's
+  kennel** on pups (`content/fields.js`). `matchingRows` leaves outside litters and their
+  pups out of any block whose conditions don't name that field, so every stored block
+  shows what it did. The owner's Add a block has "Litter cards: other kennels' litters";
+  such a block has no View all puppies.
+- `render/parts.js` `ownLitters`: the Puppies page, Older puppies, the menu's Puppies
+  checks, the waitlist and contact forms' litter lists, a dog's page and the full-reg
+  contact topic use only hers.
+- Card and page: "Bred by {kennel}" (`rules.js` `outside_litter`, `outside_litter_fact`,
+  the breeder can reword), linked to the kennel's website, in the existing `.cowith`
+  style. See the waitlist, Ask about this puppy and Ask about full registration open the
+  litter's waitlist link in a new tab, and don't show without one. Its page's breadcrumb
+  goes to the page she added that lists it (`outsideHome`), none if none does.
+- KennelOS: a synced litter never takes over an outside one by name (`bundle.js`
+  `candidate`).
+- Site Manager: the litter form's Outside litter switch, with Bred by, Their website and
+  Waitlist link shown when it's on (labels and hints in `forms.js` LABELS, drafted here
+  for the owner to reword); the litters list says "Outside litter"
+  (`lists.sub.outside_litter` in `wording.js`).
+- Tests: `outside-litters.test.js` (7) and one in `kennelos.test.js`; 570 pass. Checked
+  the foster page and an outside litter's page at 390px and 1200px in Chromium. No
+  version bump: nothing under `public/_kp/` changed.

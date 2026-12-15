@@ -272,11 +272,25 @@ const PUPPY = {
   'litter.kennelos_status': f("Litter's status in KennelOS", 'enum', (p, rc) => rc.litterOf(p)?.kennelos_status ?? null, { values: KOS_LITTER_STATUS }),
 };
 
+// Whose litter it is (docs/plans/done/outside-litters.md): hers, or another kennel's (an
+// outside litter, migration 0048: foster puppies she raises). An outside litter, and
+// its pups, show only in a block whose conditions name this field (outsideAsked);
+// a block that doesn't reads as Mine, so blocks stored before it are unchanged.
+export const LITTER_KENNEL = { mine: 'Mine', outside: 'Another kennel' };
+const kennelOf = (l) => (l ? (l.outside ? 'outside' : 'mine') : null);
+PUPPY['litter.kennel'] = f("Litter's kennel", 'enum', (p, rc) => kennelOf(rc.litterOf(p)), { values: LITTER_KENNEL });
+// The field that asks for outside litters, by kind; whether a block's conditions name
+// it; and whether a record is (or belongs to) an outside litter.
+const KENNEL_FIELD = { litter: 'kennel', puppy: 'litter.kennel' };
+export const outsideAsked = (kind, where) => !KENNEL_FIELD[kind] || (where ?? []).some((c) => c.field === KENNEL_FIELD[kind]);
+export const isOutside = (kind, rec, rc) => (kind === 'litter' ? Boolean(rec.outside) : kind === 'puppy' ? Boolean(rc.litterOf(rec)?.outside) : false);
+
 // A litter's parent as a dog on the site, or UNKNOWN (an outside parent by name only).
 const parent = (l, role, rc) => rc.dogById(l[`${role}_id`]) ?? UNKNOWN;
 const LITTER = {
   name: f('Name', 'text', own('name')),
   stage: f('Stage', 'enum', (l, rc) => rc.litterStage(l), { values: LITTER_STAGE }),
+  kennel: f('Whose litter', 'enum', kennelOf, { values: LITTER_KENNEL, groups: { mine: 'Our litters', outside: "Other kennels' litters" } }),
   plan_label: f('Plan label', 'text', own('plan_label')),
   born_on: f('Born', 'date', own('born_on')),
   ready_on: f('Going home', 'date', own('ready_on')),
@@ -327,7 +341,9 @@ export const NOT_FOR_BLOCKS = Object.freeze({
     'imported', 'import_descended_off', 'champion_descended_off'],
   puppy: ['slug', 'bio', 'photo_id', 'more_photos_url'],
   litter: ['slug', 'dam', 'sire', 'dam_name', 'sire_name', 'expected_label', 'ready_label', 'summary', 'price_female', 'price_male',
-    'full_reg_female', 'full_reg_male', 'deposit_female', 'deposit_male', 'price_note', 'show_placed', 'ask_full_reg', 'show_puppy_photos', 'show_on_site'],
+    'full_reg_female', 'full_reg_male', 'deposit_female', 'deposit_male', 'price_note', 'show_placed', 'ask_full_reg', 'show_puppy_photos', 'show_on_site',
+    // outside is read as kennel; the kennel's name and links are its card's and page's.
+    'outside', 'outside_name', 'outside_url', 'outside_waitlist_url'],
   // price_from is read as price.
   extra: ['description', 'site_description', 'details', 'photo_id', 'price_from', 'price_to', 'lead_in', 'closing', 'show_on_site'],
 });

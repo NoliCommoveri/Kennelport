@@ -151,6 +151,14 @@ export const LITTER_FIELDS = {
   ask_full_reg: BOOL,
   show_puppy_photos: BOOL,
   show_on_site: BOOL,
+  // An outside litter (migration 0048, docs/plans/done/outside-litters.md): another
+  // kennel's, like foster puppies she raises. Only where a block asks for it; bred by
+  // outside_name (its website outside_url); its waitlist buttons open
+  // outside_waitlist_url.
+  outside: BOOL,
+  outside_name: S(80),
+  outside_url: URL_,
+  outside_waitlist_url: URL_,
 };
 // The litter's figures (plan 3.2): KennelOS's while Use my KennelOS prices is on.
 export const LITTER_PRICE_FIELDS = ['price_female', 'price_male', 'full_reg_female', 'full_reg_male', 'deposit_female', 'deposit_male'];

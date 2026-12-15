@@ -1455,3 +1455,16 @@ test('with no device left, another kennel linking unlinks the old one first (02-
   assert.equal(b.row("SELECT source FROM extras WHERE name = 'Puppy pack'").source, 'kennelport');
   assert.equal(b.row('SELECT COUNT(*) AS n FROM links WHERE revoked_at IS NULL').n, 1, 'the new device is linked');
 });
+
+test('a KennelOS litter never takes over an outside litter with its name (docs/plans/outside-litters.md)', async () => {
+  const send = async (outside) => {
+    const b = await breeder();
+    b.env.DB.raw.prepare("UPDATE litters SET outside = ? WHERE slug = 'gem-2026'").run(outside);
+    const token = await linked(b);
+    const res = await api(b.env, '/v1/bundle', { body: bundle({ litters: [{ id: 'l-gem', name: 'The Gem litter', born_on: '2026-10-28', puppies: [] }] }), token });
+    assert.equal(res.status, 200);
+    return b.row("SELECT COUNT(*) AS n FROM link_pending WHERE site_id = ? AND kind = 'litters'", b.site.id).n;
+  };
+  assert.equal(await send(0), 1, 'hers, by the same name: offered to match');
+  assert.equal(await send(1), 0, 'an outside one: never');
+});

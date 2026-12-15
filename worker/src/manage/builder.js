@@ -646,7 +646,7 @@ async function pageScreen(env, site, build, key, { open = null, error = null } =
       const b = { type: x.type, id: x.id };
       const T = BLOCK_TYPES[x.type];
       return `<li><span class="ico">${svg(T.ic)}</span><span class="grow"><b>${esc(blockName(key, b))}</b>${blockHint(key, b) ? `<br><span class="small muted">${esc(blockHint(key, b))}</span>` : ''}</span><button class="button small" name="act" value="add:${x.type}${x.id ? `:${esc(x.id)}` : ''}">Add</button></li>`;
-    }).join('')}</ul></div>` : '';
+    }).join('')}${data === true && rows.some((x) => x.type === 'litters') ? `<li><span class="ico">${svg(BLOCK_TYPES.litters.ic)}</span><span class="grow"><b>Litter cards: other kennels' litters</b><br><span class="small muted">Outside litters only, like foster puppies with their own waitlist. Its condition is Whose litter is Another kennel.</span></span><button class="button small" name="act" value="add:litters:outside">Add</button></li>` : ''}</ul></div>` : '';
   };
   return `<div class="stack">${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
     ${pageCard(snap, key, build)}
@@ -684,6 +684,8 @@ function pageFromForm(build, key, form) {
     let nid = BLOCK_TYPES[id].once && !taken.has(base) ? base : null;
     for (let n = 2; !nid; n++) if (!taken.has(`${id}-${n}`)) nid = `${id}-${n}`;
     const b = newBlock(id, nid);
+    // Litter cards for other kennels' litters (outside litters, docs/plans/done/outside-litters.md).
+    if (id === 'litters' && face === 'outside') b.where = [...b.where, { field: 'kennel', op: 'is', value: 'outside' }];
     if (fits(key, b) && !(BLOCK_TYPES[id].once && blocks.some((x) => x.type === id))) {
       blocks = [...blocks, b];
       if (BLOCK_TYPES[id].kind === 'data') open = nid;
