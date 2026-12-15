@@ -32,8 +32,15 @@ only in a Dog cards block whose conditions ask for it (`residence` = Not my dog)
 3. **Breadcrumb.** A litter's page links back to the Puppies page, where an outside
    litter isn't listed. Proposed: back to the page that lists it (the first page whose
    litter block asks for outside litters), else no breadcrumb.
-4. **Prices and full registration.** Kept as for any litter (her Show prices switch).
-   Full-registration requests go to her own form today; proposed off for outside litters.
+4. **Prices and full registration** (decided, the owner, 2026-12-15: she sells full
+   rights on these pups). Kept as for any litter: the full-registration prices
+   (`full_reg_female`, `full_reg_male`) under her Show prices switch, and the litter's
+   Ask about full registration switch (`ask_full_reg`). On an outside litter its Ask
+   about full registration button (`fullRegHref`) goes, like the waitlist buttons, to the
+   litter's waitlist link in a new tab, not to her own contact form; with no waitlist
+   link it's left off. Still to confirm: are the pups sold *only* with full rights (then
+   the price is the full-rights price and no separate "ask" button is needed), or is it
+   an option on top of the limited price, as on her own litters?
 
 ## The data (one migration)
 
@@ -148,6 +155,8 @@ sitemap, its albums, Featured and embeds that name it.
 - The Puppies page, Home's default litters block, the menu checks and `litterChoices`
   leave an outside litter out.
 - `litterOutsideRules` clears the name and both links when not outside.
+- An outside litter's full-registration prices show with Show prices on, and its Ask
+  about full registration goes to its waitlist link (none without one).
 - An outside litter's card, pup cards and page send their waitlist buttons to its
   waitlist link in a new tab, and show none without one; her own litters' still go to
   `/waitlist`.
@@ -160,8 +169,8 @@ sitemap, its albums, Featured and embeds that name it.
 1. Migration, model, rules, import/export, KennelOS guard, with tests.
 2. The `kennel` fields and the block rule, with tests.
 3. `ownLitters` in every place listed above, with tests.
-4. Bred by line, waitlist buttons, then breadcrumb and full registration (after the
-   owner's answers to 3–4).
+4. Bred by line, waitlist and full-registration buttons, then the breadcrumb (after the
+   owner's answer to 3).
 5. Site Manager form, list line, Add-a-block shortcut, wording.
 6. Check at 390px and desktop; log, STATUS, CODE_MAP if a file is added; ask about
    both version bumps.

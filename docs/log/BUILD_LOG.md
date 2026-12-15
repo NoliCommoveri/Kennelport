@@ -3462,3 +3462,5 @@ website").
 - Same day, the owner: the card line is "Bred by {kennel}" (she raises them), its kennel
   website link stays, and each outside litter gets its own KennelOS waitlist link
   (`outside_waitlist_url`) that its waitlist buttons open in a new tab, not embedded.
+- And: she sells full rights on these pups. Full-registration prices stay as on her own
+  litters; an outside litter's Ask about full registration goes to its waitlist link.
