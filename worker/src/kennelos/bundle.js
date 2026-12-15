@@ -787,7 +787,9 @@ export async function applyBundle(env, device, body) {
   const claimed = new Set();
   // A KennelOS record with no match, whose name matches a website one not yet
   // linked: wait for her to confirm or decline the pair (plan 5.2 step 4).
-  const candidate = (kind, rows, name, kos) => rows.find((r) => !r.kennelos_id && !claimed.has(r.id) && lower(r[kind === 'dogs' ? 'call_name' : 'name']) === lower(name) && !declined(kind, kos, r.id));
+  // An outside litter (another kennel's, made by hand: docs/plans/done/outside-litters.md)
+  // is never taken over by one of hers.
+  const candidate = (kind, rows, name, kos) => rows.find((r) => !r.kennelos_id && !r.outside && !claimed.has(r.id) && lower(r[kind === 'dogs' ? 'call_name' : 'name']) === lower(name) && !declined(kind, kos, r.id));
 
   // Partner kennels first: dogs name them.
   if (clean.partner_kennels) w.partners(clean.partner_kennels, st.partners);

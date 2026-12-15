@@ -11,7 +11,7 @@ import {
   partnerOf, coOwnedWith, partnerLogo, partnerLink, puppyCard, slider, expanders, pagehead, head, ICONS, paySection,
   payShown, litterChoices, ANY_LITTER, ABOUT_LABEL, dogGroups, descendantsOf, depositsAhead, soonSection, pricesOff, sitePrice, word, sexWord, fullRegLink,
   fullRegSurchargeRow, galleryHtml, faqBlock, addedOn, addedWords, addedRow, customPage, rulesOf, pillClass, snapCtx, healthGroups,
-  pagePath, zoomed, tagPills, originText,
+  pagePath, zoomed, tagPills, originText, ownLitters, outsideHome,
 } from './parts.js';
 import { pedigreeOf } from '../content/fields.js';
 import { HEALTH_KINDS } from '../content/rules.js';
@@ -522,7 +522,7 @@ export function dog(snap, ctx, slug) {
   if (origin) fact.origin = [word(snap, 'origin_label'), esc(origin)];
   const facts = pr.facts.map((k) => fact[k]).filter(Boolean);
   const tests = healthLists(snap, d.health);
-  const litters = snap.litters.filter((l) => l.dam_id === d.id || l.sire_id === d.id);
+  const litters = ownLitters(snap).filter((l) => l.dam_id === d.id || l.sire_id === d.id);
   // Offspring, grand offspring and on: light cards a generation at a time.
   const offspring = descendantsOf(snap, d).map((gen, i) => `<div class="mt-26">${head(word(snap, `offspring_${i + 1}`), null)}${slider(gen.map((x) => coCard(snap, x)), { cls: 'light' })}</div>`).join('');
   const sale = saleOf(snap, ctx, d);
@@ -555,12 +555,13 @@ export function dog(snap, ctx, slug) {
 export function litters(snap, ctx) {
   const p = snap.pages.litters;
   const older = new Set(olderPuppies(snap, ctx.today).map((o) => o.litter.id));
-  const current = snap.litters.filter((l) => l.stage === 'current' && !depositsAhead(snap, l, ctx.today) && !older.has(l.id) && l.puppies.length);
+  const own = ownLitters(snap);
+  const current = own.filter((l) => l.stage === 'current' && !depositsAhead(snap, l, ctx.today) && !older.has(l.id) && l.puppies.length);
   // Coming up: planned litters, and born ones whose deposits date is still ahead,
   // unless the page has Available soon: then those are there.
   const soonOn = soonSection(snap);
-  const soon = soonOn ? snap.litters.filter((l) => depositsAhead(snap, l, ctx.today)) : [];
-  const planned = snap.litters.filter((l) => l.stage === 'planned' || (!soonOn && depositsAhead(snap, l, ctx.today)));
+  const soon = soonOn ? own.filter((l) => depositsAhead(snap, l, ctx.today)) : [];
+  const planned = own.filter((l) => l.stage === 'planned' || (!soonOn && depositsAhead(snap, l, ctx.today)));
   const sections = [];
     current.forEach((l, i) => {
     const lede = [pairNames(snap, l) && `${pairNames(snap, l)}.`, l.summary, l.ready_on && `Ready to go home ${fmtDate(l.ready_on)}.`, l.show_prices && l.price_note].filter(Boolean).join(' ');
@@ -631,6 +632,8 @@ export function litter(snap, ctx, slug) {
   const lede = [pair !== l.name ? pair : null, l.summary].filter(Boolean).join('. ');
   const shown = [on('pair') && pair !== l.name ? pair : null, on('summary') ? l.summary : null].filter(Boolean).join('. ');
   const reg = fullRegLink(snap, l, null, ctx, 'btn line');
+  // Back to the Puppies page; an outside litter's to the page that lists it.
+  const crumbKey = l.outside ? outsideHome(snap, l, ctx) : 'litters';
   const pieces = {
     faq: faqBlock(snap, 'litter'),
     parents: parentCards(snap, l),
@@ -649,10 +652,10 @@ export function litter(snap, ctx, slug) {
   const body = pr.parts.body.map((x) => [x, pieces[x] ?? '']).filter(([, h]) => h)
     .map(([x, h], i) => (i && !spaced.has(x) ? `<div class="mt-26">${h}</div>` : h)).join('\n        ');
   return {
-    title: l.name, section: pagePath(snap, 'litters'), description: lede || l.name, image: pups.find((x) => x.photo_id)?.photo_id,
+    title: l.name, section: crumbKey ? pagePath(snap, crumbKey) : null, description: lede || l.name, image: pups.find((x) => x.photo_id)?.photo_id,
     body: `${pagehead({}, { eyebrow: l.stage === 'planned' ? (l.plan_label || word(snap, 'litter_planned')) : l.born_on ? `Born ${fmtDate(l.born_on)}` : 'Litter', heading: l.name, lede: shown })}
       <section class="section tight"><div class="wrap">
-        <p class="breadcrumb center"><a href="${attr(pagePath(snap, 'litters'))}">${esc(label(snap, 'litters'))}</a></p>
+        ${crumbKey ? `<p class="breadcrumb center"><a href="${attr(pagePath(snap, crumbKey))}">${esc(label(snap, crumbKey))}</a></p>` : ''}
         ${body}
       </div></section>`,
   };

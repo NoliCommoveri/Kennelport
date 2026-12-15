@@ -1,7 +1,8 @@
 # Outside litters
 
-Status: planned 2026-12-15, every question answered; ready to build. One migration (additive). Touches the site
-template (`ASSET_VERSION`) and the Site Manager (`APP_VERSION`): ask before bumping.
+Status: **built 2026-12-15** (build log, that day). Migration 0048. No version bump:
+nothing under `public/_kp/` changed (the card line reuses `.cowith`; the rest is
+rendered HTML and Site Manager screens drawn by the worker).
 
 ## Why
 
@@ -30,10 +31,12 @@ only in a Dog cards block whose conditions ask for it (`residence` = Not my dog)
    she can also add an ordinary Button block to the same address (a Button to an outside
    site works today).
 3. **Breadcrumb** (decided, the owner, 2026-12-15). A litter's page links back to the
-   Puppies page, where an outside litter isn't listed. An outside litter's page, and its
-   pups' pages, link back to her foster page instead: the first page (in menu order)
-   with a Litter cards or Pup cards block whose conditions ask for outside litters,
-   by that page's name. No such page: no breadcrumb.
+   Puppies page, where an outside litter isn't listed. An outside litter's page links
+   back to her foster page instead: the first page she added (in her pages' order)
+   that's showing and has a Litter cards or Pup cards block listing it or one of its
+   pups, by that page's name. No such page: no breadcrumb. Its pups' pages keep their
+   breadcrumb to the litter's page (as every pup's does); the menu marks the foster
+   page as the section for both.
 4. **Prices and full registration** (decided, the owner, 2026-12-15: she sells full
    rights on these pups). Kept as for any litter: the full-registration prices
    (`full_reg_female`, `full_reg_male`) under her Show prices switch, and the litter's
@@ -88,8 +91,9 @@ ALTER TABLE litters ADD COLUMN outside_waitlist_url TEXT;
 - Her foster page then holds a Litter cards block with **Whose litter is Another
   kennel** (and a Pup cards block with **Litter's kennel is Another kennel** if she wants
   the pups too). Stage conditions work as usual.
-- **Add a block** offers a shortcut, "Litter cards: another kennel's", that starts with
-  that condition set, so she doesn't have to know the field.
+- **Add a block** (the owner's page builder) offers "Litter cards: other kennels'
+  litters", which starts with that condition set. A block that asks for outside
+  litters has no View all puppies button (her Puppies page doesn't list them).
 
 ## Kept out of her own places
 

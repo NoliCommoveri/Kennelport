@@ -214,6 +214,7 @@ const LISTS = {
   'lists.sub.stage.planned': 'Planned',
   'lists.sub.stage.current': 'Born',
   'lists.sub.stage.past': 'Past',
+  'lists.sub.outside_litter': 'Outside litter',
   'lists.sub.package': '{weeks}-week package',
   'lists.sub.not_sent': 'Not sent by KennelOS · not shown',
   'lists.sub.not_sent_portal': 'Not sent by KennelOS · off your website, still in the portal',

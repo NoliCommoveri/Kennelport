@@ -1,7 +1,7 @@
 // The forms visitors send (siteforms.js receives them): what each field held when a
 // form comes back with an error, the honeypot, the Turnstile box, the sent or
 // not-sent message, and the review and contact forms themselves.
-import { attr, esc, pagePath, ANY_LITTER } from '../parts.js';
+import { attr, esc, pagePath, ANY_LITTER, ownLitters } from '../parts.js';
 import { formOf } from '../../content/forms.js';
 
 // What she typed, or (before any send) what a link filled in (ctx.prefill).
@@ -22,7 +22,7 @@ export const formResult = (ctx, page, thanks) => {
 // The pup or litter a message is about: her current and planned litters, each with
 // its pups, then "Any litter".
 export const aboutChoices = (snap) => [
-  ...snap.litters.filter((l) => l.stage === 'planned' || l.stage === 'current').flatMap((l) => [l.name, ...(l.puppies ?? []).map((p) => `${p.name} (${l.name})`)]),
+  ...ownLitters(snap).filter((l) => l.stage === 'planned' || l.stage === 'current').flatMap((l) => [l.name, ...(l.puppies ?? []).map((p) => `${p.name} (${l.name})`)]),
   ANY_LITTER,
 ];
 const IDS = {

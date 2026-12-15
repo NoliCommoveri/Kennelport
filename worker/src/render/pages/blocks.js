@@ -10,6 +10,7 @@ import {
 } from '../parts.js';
 import { hersOn, recordsOf } from '../../content/blocks.js';
 import { HOME_WORDS } from '../../content/model.js';
+import { BLOCK_KIND, outsideAsked } from '../../content/fields.js';
 import { featuredBlock } from './featured.js';
 import { extrasBlock } from './extras.js';
 
@@ -103,9 +104,12 @@ function littersBlock(snap, ctx, b, key = 'home') {
   return `<section class="section band"><div class="wrap">
       ${head(w.eyebrow ?? HOME_WORDS.litters.eyebrow, blockHead(key, b, w, HOME_WORDS.litters.heading))}
       ${inGroups(snap, ctx, b, list, (rows) => `<div class="litters">${rows.map((l) => litterCard(snap, l, ctx, { show: b.show })).join('')}</div>`)}
-      <p class="center mt-26"><a class="btn line" href="${attr(pagePath(snap, 'litters'))}">${esc(w.link_label || 'View all puppies')}</a></p>
+      ${asksOutside(b) ? '' : `<p class="center mt-26"><a class="btn line" href="${attr(pagePath(snap, 'litters'))}">${esc(w.link_label || 'View all puppies')}</a></p>`}
     </div></section>`;
 }
+// A block that asks for outside litters (content/fields.js outsideAsked) lists what
+// her Puppies page doesn't: it has no View all puppies.
+const asksOutside = (b) => outsideAsked(BLOCK_KIND[b.type], recordsOf(b).where);
 
 // Pup cards (the owner's, kennelos-contract.md step 2): the pups its conditions hold
 // for, as flip cards in a grid (the Puppies page's own cards), each with its litter.
@@ -115,7 +119,7 @@ function pupsBlock(snap, ctx, b, key = 'home') {
   const w = blockWords(snap, b, key);
   const rc = recordCtx(snap, ctx.today);
   const draw = (rows) => `<div class="grid${rows.length === 1 ? ' narrow-grid' : ''}">${rows.map((p) => puppyCard(snap, rc.litterOf(p), p, ctx)).join('')}</div>`;
-  const ctl = pageOn(snap, 'litters', ctx) ? `<p class="center mt-26"><a class="btn line" href="${attr(pagePath(snap, 'litters'))}">${esc(w.link_label || 'View all puppies')}</a></p>` : '';
+  const ctl = pageOn(snap, 'litters', ctx) && !asksOutside(b) ? `<p class="center mt-26"><a class="btn line" href="${attr(pagePath(snap, 'litters'))}">${esc(w.link_label || 'View all puppies')}</a></p>` : '';
   return `<section class="section"><div class="wrap">
       ${head(w.eyebrow ?? 'Puppies', blockHead(key, b, w, 'Available puppies'), w.lede)}
       ${inGroups(snap, ctx, b, list, draw)}

@@ -61,7 +61,7 @@ const fieldLabel = (say) => (name) => {
 // wording (wording.js, lists.sub.*), as are the lists' names.
 const LISTS = {
   dogs: { name: (r) => r.call_name, sub: (r, say) => [r.outside ? say('doglist.outside') : null, r.role, r.show_on_site ? null : say('lists.sub.hidden')].filter(Boolean).join(' · ') },
-  litters: { name: (r) => r.name, sub: (r, say) => (['planned', 'current', 'past'].includes(r.stage) ? say(`lists.sub.stage.${r.stage}`) : '') },
+  litters: { name: (r) => r.name, sub: (r, say) => [r.outside ? say('lists.sub.outside_litter') : null, ['planned', 'current', 'past'].includes(r.stage) ? say(`lists.sub.stage.${r.stage}`) : null].filter(Boolean).join(' · ') },
   puppies: { name: (r) => r.name, sub: (r, say) => statusText(r.status) ?? say('lists.sub.hidden_puppy') },
   health: { name: (r) => r.test, sub: (r, say) => `${r.result}${r.show ? '' : ` · ${say('lists.sub.not_shown')}`}` },
   reviews: { name: (r) => r.first_name, sub: (r, say) => (r.status === 'hidden' ? say('lists.sub.hidden') : r.quote.slice(0, 60)) },

@@ -72,6 +72,10 @@ export const LABELS = {
   health: { test: ['Test', 'For example "Patellas (OFA)".'], result: ['Result', null], normal: ['This is a normal result', null], date: ['Date', null], verify_url: ['Link to check it', 'For example the OFA page for this result.'], show: ['Show on my website', null] },
   litters: {
     name: ['Name', 'For example "The Gem litter" or "Willow × Boone".'], stage: ['Stage', null],
+    outside: ['Outside litter', 'Not one of your litters: another kennel\'s, like foster puppies you raise for them, with their own waitlist. It never shows on your Puppies page, on Home or in your forms; a Litter cards or Pup cards block shows it when you set "Whose litter" to Another kennel.'],
+    outside_name: ['Bred by', 'The kennel that bred them, for example "Oakridge Bostons". Shown as "Bred by" on the litter\'s card and page.'],
+    outside_url: ['Their website', 'Their name links here.'],
+    outside_waitlist_url: ['Waitlist link', 'The waitlist for this litter, for example its KennelOS waitlist. See the waitlist, Ask about this puppy and Ask about full registration open it. Empty: those buttons don\'t show.'],
     plan_label: ['Label for a planned litter', 'For example "Planned pairing" or "Upcoming heat".'],
     dam_id: ['Dam', null], sire_id: ['Sire', null], dam_name: ['Dam, if not one of your dogs', null], sire_name: ['Sire, if not one of your dogs', null],
     born_on: ['Born', null], ready_on: ['Ready to go home', null], expected_label: ['Expected (planned litters)', 'For example "Mid-February 2027".'],
@@ -433,7 +437,7 @@ export function photoSlot(name, label, hint, chosen, ctx, { multiple = false, ma
 const GROUPS = {
   dogs: [['About', ['call_name', 'sex', 'registered_name', 'date_of_birth', 'color', 'weight', 'role', 'registry', 'titles']], ['Parents', ['sire_id', 'dam_id', 'sire_name', 'dam_name']], ['Origin', ['country_of_origin', 'import_country', 'breed']], ['Photo and story', ['photo_id', 'bio']], ['Where they show', ['life_stage', 'health_display', 'price', 'died_on', 'tags']], ['Co-owned', ['lives_with_kennel_id', 'co_owned_with_ids'], (v) => Boolean(v?.co_owned)], ['Outside dog', ['owner_name', 'owner_url'], (v) => Boolean(v?.outside)]],
   partners: [['The kennel', ['name', 'url', 'photo_id']]],
-  litters: [['The litter', ['name', 'stage', 'summary']], ['Parents', ['dam_id', 'sire_id', 'dam', 'sire', 'dam_name', 'sire_name']], ['Dates', ['born_on', 'ready_on', 'deposits_on']], ['For a planned litter', ['plan_label', 'expected_label', 'ready_label'], (v) => v?.stage === 'planned'], ['Prices', ['price_female', 'price_male', 'full_reg_female', 'full_reg_male', 'deposit_female', 'deposit_male', 'price_note']]],
+  litters: [['The litter', ['name', 'stage', 'summary']], ['Parents', ['dam_id', 'sire_id', 'dam', 'sire', 'dam_name', 'sire_name']], ['Dates', ['born_on', 'ready_on', 'deposits_on']], ['For a planned litter', ['plan_label', 'expected_label', 'ready_label'], (v) => v?.stage === 'planned'], ['Prices', ['price_female', 'price_male', 'full_reg_female', 'full_reg_male', 'deposit_female', 'deposit_male', 'price_note']], ['Outside litter', ['outside_name', 'outside_url', 'outside_waitlist_url'], (v) => Boolean(v?.outside)]],
   puppies: [['The puppy', ['name', 'collar', 'sex', 'color', 'status', 'registration', 'registry', 'price']], ['Photo and story', ['photo_id', 'bio', 'more_photos_url']]],
   site: [['Your kennel', ['kennel_name', 'breed', 'tagline', 'monogram', 'blurb', 'logo_photo_id']], ['Where families find you', ['town', 'region', 'contact_email', 'contact_phone', 'facebook_url', 'facebook_label', 'instagram_url']], ['Look', ['scheme', 'dark_mode', 'pill_style']]],
   health: [['The result', ['test', 'result', 'date', 'verify_url']]],
