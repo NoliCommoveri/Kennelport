@@ -3448,3 +3448,14 @@ website").
 - Test in `kennelosform.test.js`. Checked in Chromium at 390px with site.js: the breeding box
   and a yes/no chain open and close; a shown required one blocks sending, a hidden one
   doesn't; no errors. No migration. `ASSET_VERSION` 35 (the owner's yes).
+
+## 2026-12-15: outside litters planned
+
+- Plan only: [`plans/outside-litters.md`](../plans/outside-litters.md). The breeder's foster
+  pups (a separate kennel upstairs, its own waitlist) go on a custom page of their own. A
+  litter gets `outside` (plus the kennel's name and link), mirroring outside dogs (0029):
+  a block field "Whose litter" (and "Litter's kennel" on pups), and any block whose
+  conditions don't name it reads as "Mine", so no stored block changes. Her Puppies page,
+  menu checks and waitlist litter question leave outside litters out. Questions for the
+  owner: the name, where an outside litter's waitlist buttons go, its breadcrumb, full
+  registration. No code yet.

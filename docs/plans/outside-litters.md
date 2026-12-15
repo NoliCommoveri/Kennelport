@@ -1,0 +1,146 @@
+# Outside litters
+
+Status: planned 2026-12-15, not started. One migration (additive). Touches the site
+template (`ASSET_VERSION`) and the Site Manager (`APP_VERSION`): ask before bumping.
+
+## Why
+
+The breeder sells foster pups. They're raised upstairs as a separate kennel with its own
+waitlist. She wants to add them by hand to her website, on a custom page of their own,
+without them turning up among her own litters (Home, the Puppies page, her waitlist's
+litter question, Pup cards, Featured pup).
+
+Litters have no way to say "not mine" today. Dogs do: an **outside dog** (migration 0029,
+`dogs.outside`, `owner_name`, `owner_url`) is kept out of every group of hers and shows
+only in a Dog cards block whose conditions ask for it (`residence` = Not my dog), with
+"Owned by {kennel}" on its card. This plan does the same for litters.
+
+## Decisions to confirm with the owner
+
+1. **Name.** "Outside litter" in the Site Manager, matching "Outside dog". Its kennel is
+   typed as words plus an optional link, like an outside dog's owner.
+2. **Where an outside litter's buttons go.** Her waitlist links (the card's See the
+   waitlist, a puppy's Ask about this puppy, a planned litter's deposit row) would sell
+   the foster pups into *her* waitlist. Proposed: on an outside litter and its pups they
+   go to the litter's own link (`outside_url`, the foster kennel's waitlist or form), or
+   are left off when it has none. Alternative: leave them as they are.
+3. **Breadcrumb.** A litter's page links back to the Puppies page, where an outside
+   litter isn't listed. Proposed: back to the page that lists it (the first page whose
+   litter block asks for outside litters), else no breadcrumb.
+4. **Prices and full registration.** Kept as for any litter (her Show prices switch).
+   Full-registration requests go to her own form today; proposed off for outside litters.
+
+## The data (one migration)
+
+`0048_outside_litters.sql`, or the statements added to the branch's migration if it
+already has one (CLAUDE.md, "Migrations: one per merge"):
+
+```sql
+-- Outside litters: litters she lists for another kennel (her foster pups, raised
+-- upstairs with their own waitlist). Kept out of her own litter sections unless a
+-- block's conditions ask for them, as outside dogs are (0029). Additive only.
+ALTER TABLE litters ADD COLUMN outside INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE litters ADD COLUMN outside_name TEXT;
+ALTER TABLE litters ADD COLUMN outside_url TEXT;
+```
+
+- `content/model.js` `LITTER_FIELDS`: `outside: BOOL`, `outside_name: S(80)`,
+  `outside_url: URL_` (the import, export and backup follow the model).
+- `content/records.js`: a `litterOutsideRules(l)` beside `outsideRules`: not outside →
+  `outside_name`, `outside_url` cleared. Called where litters are saved and imported
+  (`saveRecord`, `io.js`), as `outsideRules` is for dogs.
+- `content/fields.js` `NOT_FOR_BLOCKS.litter`: add `outside_name`, `outside_url`.
+- KennelOS: hand-made only. In `kennelos/bundle.js` a KennelOS litter never takes over
+  an outside one with the same name (leave outside litters out of `candidate`'s list),
+  and the sync never sets `outside`.
+
+## Choosing them in a block (the external-studs way)
+
+- `content/fields.js` `LITTER`: a field **Whose litter** (`kennel`), enum
+  `{ mine: 'Mine', outside: 'Another kennel' }`, read from `l.outside`. It groups too, so
+  one block could show both under two headings.
+- `PUPPY`: `litter.kennel`, the same, read through `rc.litterOf(p)`, so a Pup cards or
+  Featured pup block can show the foster pups.
+- **The rule that keeps every existing block as it is:** an outside litter (or its pups)
+  shows only in a block whose conditions name `kennel` / `litter.kennel`. A block that
+  doesn't mention it reads as `kennel is Mine`. Put this in `blockRows`
+  (`render/parts.js`) and in the Site Manager's preview list (`manage/builder/records.js`
+  `allOf`), not by rewriting stored blocks: no data change, today's blocks show exactly
+  what they do now.
+- Her foster page then holds a Litter cards block with **Whose litter is Another
+  kennel** (and a Pup cards block with **Litter's kennel is Another kennel** if she wants
+  the pups too). Stage conditions work as usual.
+- **Add a block** offers a shortcut, "Litter cards: another kennel's", that starts with
+  that condition set, so she doesn't have to know the field.
+
+## Kept out of her own places
+
+Each of these reads `snap.litters` directly and gets `!l.outside` (a helper,
+`ownLitters(snap)` in `render/parts.js`, used everywhere below):
+
+- The Puppies page's built-in sections, Available, Coming soon, Upcoming, Older
+  (`render/pages.js` `litters`, the older-pups set).
+- The menu's `litters#available`, `#upcoming`, `#soon` checks and `case 'litters'` "has
+  any" (`render/parts.js`), so her Puppies links don't appear for foster pups alone.
+- Her waitlist's litter question and the contact form's litter/puppy list
+  (`litterChoices`, `render/pages/formParts.js`): the foster pups have their own
+  waitlist.
+- A dog's page listing its litters (`render/pages.js`, `snap.litters.filter(... dam_id
+  ...)`): left out unless the owner wants them (unlikely to matter; foster parents will
+  normally be outside dogs or names only).
+- The Site Manager's Home tile counts and "leaving your site" note: counted with the
+  rest (they're hers to manage), no change.
+
+Still shown as for any litter: its own page and its pups' pages (`/litters/<slug>`), the
+sitemap, its albums, Featured and embeds that name it.
+
+## What the cards and pages show
+
+- **Litter card** (`litterCard`, `render/parts.js`): on an outside litter with a name, a
+  line "Raised by {kennel}" (linked to `outside_url` when set), in the eyebrow's place or
+  under the pair, as the card's `where` line does for outside dogs. The words come from
+  `content/rules.js` (`outside_litter`: 'Raised by {kennel}', the breeder can reword),
+  next to `outside_owner`.
+- **Its page**: the same line in the facts (`outside_litter_fact`: 'Raised by'), as an
+  outside dog's page has Owned by.
+- Buttons and breadcrumb per decisions 2–4.
+- No new CSS: the line reuses the card's existing `where` styling. Check each changed
+  card at 390px and on a computer against `docs/reference/ak-sample.html` (litter cards).
+
+## The Site Manager
+
+- Litter form (`manage/forms.js` LABELS `litters`, and its groups at the
+  `litters: [['The litter', ...` line): an **Outside litter** tick in The litter, with its
+  kennel's name and link shown only when ticked (the dogs form's pattern).
+  - Label: 'Outside litter'. Hint (owner's wording, to confirm): 'Not one of your
+    litters: another kennel's, like foster puppies with their own waitlist. It shows
+    only where a block asks for outside litters.'
+  - 'Kennel name' / 'Its link (their waitlist or website)'.
+- Litters list (`manage/screens.js`): its sub line says 'Outside litter', from
+  `say('litterlist.outside')` in `manage/wording.js`, as `doglist.outside` does.
+- The condition's field and values show in the block editor's condition picker by
+  themselves once they're in `FIELDS`.
+- New breeder-facing lines go in `manage/wording.js` (or `forms.js` LABELS for the
+  field labels); none mention how it's stored.
+
+## Tests
+
+- `blockRows`: a litter block with no `kennel` condition leaves an outside litter out;
+  with `kennel is outside` shows only it; with `one_of [mine, outside]` shows both.
+  The same for Pup cards and `litter.kennel`.
+- The Puppies page, Home's default litters block, the menu checks and `litterChoices`
+  leave an outside litter out.
+- `litterOutsideRules` clears the name and link when not outside.
+- A KennelOS litter with an outside litter's name doesn't take it over.
+- The import/export round trip keeps the three fields.
+- `versions.test.js` will fail for the template and manage files: the cue to ask.
+
+## Steps
+
+1. Migration, model, rules, import/export, KennelOS guard, with tests.
+2. The `kennel` fields and the block rule, with tests.
+3. `ownLitters` in every place listed above, with tests.
+4. Card and page line, buttons, breadcrumb (after the owner's answers to 2–4).
+5. Site Manager form, list line, Add-a-block shortcut, wording.
+6. Check at 390px and desktop; log, STATUS, CODE_MAP if a file is added; ask about
+   both version bumps.
