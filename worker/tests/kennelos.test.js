@@ -169,8 +169,8 @@ test('a bundle: refused whole when it is wrong, applied whole when it is right, 
   assert.equal(repeat.summary.created, 1);
   assert.equal(b.row("SELECT COUNT(*) AS n FROM dogs WHERE kennelos_id = 'd1'").n, 1);
 
-  // The manage app has the notice, and Publish lists the change.
-  assert.match(await (await b.get('')).text(), /From KennelOS: 1 new/);
+  // Her home screen says there's a change to publish, and Publish lists it.
+  assert.match(await (await b.get('')).text(), /1 change ready to publish/);
   assert.match(await (await b.get('/publish')).text(), /Nova: new/);
 });
 

@@ -3560,3 +3560,25 @@ website").
   Checked in Chromium on a made-up address at 390px and 1200px in Classic (light and dark),
   Forest and Cream, with large photos carrying a location; not on a real iPhone.
 - `portal.css` and `portal.js` changed: `PORTAL_VERSION` 15, the owner's yes.
+
+## 2026-12-27: one notice for unpublished changes, and photos needed
+
+- Found: each KennelOS send saved its own card ("From KennelOS: 1 updated. Preview, then
+  Publish."), which stayed after publishing until Done was pressed, stacked up to three, and
+  drew twice on sites without the portal.
+- Now one notice, `src/manage/unpublished.js`: "{n} changes ready to publish" and the first three,
+  worked out from the draft against the live site, wherever the changes came from. On Today and
+  Website with the portal, in the home screen's status card without. No Done button. A real
+  site no longer saves or shows `notices` rows (ones left are ignored); the demo, never
+  published, keeps its latest.
+- The publish's date is no longer compared with the draft's, so an edit saved while a publish is
+  running isn't missed. Tagging a photo now marks the draft to be checked: a puppy's photos and
+  a dog's albums on the site follow tags, and nothing said so before.
+- Needs you: dogs and litters with no photo, each its own line, gone once one is added. Only shown
+  ones, hers (not outside), active dogs and born litters; whether from KennelOS or typed.
+- Wording drafted for the owner to reword: `home.changes.*`, `home.needs.dog_photos.*`,
+  `home.needs.litter_photos.*`, `home.needs.photos.more`. Gone: `home.unpublished`,
+  `home.changes_not_published_yet`, `home.done`, `home.done_2`, `home.review_and_publish`,
+  `home.review_and_publish_3` (any rewording of those no longer shows).
+- Built as the prototype's Today and Website cards. No migration, no version bump (no app file changed).
+- Tests: `unpublished.test.js`. Checked in Chromium at 390px and 1200px, with the portal and without.

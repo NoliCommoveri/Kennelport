@@ -40,7 +40,8 @@ test('without the portal, the Site Manager keeps its one home screen and no tabs
 });
 
 test('with the portal: five tabs; Today holds what needs her, Website holds the website', async () => {
-  const { her } = await setup();
+  const { env, her } = await setup();
+  env.DB.raw.prepare("UPDATE litters SET stage = 'planned'").run(); // a born one with no photos would need her
   // Until her portal settings are saved, Today and the Portal tab start her there.
   const unsaved = await (await her('')).text();
   assert.match(unsaved, /Set up your puppy portal/);

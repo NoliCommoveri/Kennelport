@@ -87,6 +87,8 @@ read that before the rest. Update this map when you add, move or split a file.
 - `src/manage/forms.js`: an input per content field, with `LABELS` (field wording).
 - `src/manage/wording.js`: every other line she reads, as one list (`say('key')`).
 - `src/manage/wording-portal.js`: the family portal's screens for her, in that list (step 2.4, moved screen by screen).
+- `src/manage/unpublished.js`: her home screen's one notice of unpublished changes, and the dogs
+  and litters that need a photo.
 - `src/manage/hub.js`: Today, Families, Dogs, Website, Portal: the app for sites with the
   portal on.
 - `src/manage/builder.js` and `src/admin.js`: the owner's admin view (pages, blocks, menu,

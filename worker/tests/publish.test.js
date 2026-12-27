@@ -252,9 +252,9 @@ test("a dog's weight shows on its card, beside its health results, and on its pa
 });
 
 // Something like a KennelOS update marks the draft changed even when nothing on
-// the site moved: the Today and Website notices then went on saying "changes not
-// published yet" while Publish said there was nothing to publish.
-test('"changes not published yet" shows only when Publish has something to publish', async () => {
+// the site moved: the Today and Website notices then went on saying there were
+// changes to publish while Publish said there was nothing to publish.
+test('"changes ready to publish" shows only when Publish has something to publish', async () => {
   const { env, site } = await akSite();
   const M = 'manage.kennelport.com';
   const login = await call(env, M, '/ops/login', { method: 'POST', body: new URLSearchParams({ token: 'ops-token' }) });
@@ -265,12 +265,12 @@ test('"changes not published yet" shows only when Publish has something to publi
 
   await publish(env, site.id, 'test');
   await touch();
-  assert.doesNotMatch(await home(), /not published yet/);
+  assert.doesNotMatch(await home(), /ready to publish/);
   assert.equal(await changedAt(), null, 'the mark is cleared once checked');
   assert.equal((await draftChanges(env, site.id)).length, 0);
 
   await importContent(env, site.id, { home: { hero: { headline: 'A brand new headline' } } });
-  assert.match(await home(), /not published yet/);
+  assert.match(await home(), /ready to publish/);
   assert.ok((await draftChanges(env, site.id)).length);
 
   await publish(env, site.id, 'test');

@@ -13,9 +13,9 @@ import {
 } from '../auth.js';
 import { withCookie } from '../signin.js';
 import { makePreviewToken } from '../site.js';
-import { listSnapshots, draftChanges } from '../publish.js';
 import { siteLink } from '../ops/sites.js';
 import { createScreens, matchesWaiting } from './screens.js';
+import { unpublished, changesLine, changesList, needsPhotos } from './unpublished.js';
 import { kennelosState } from '../feed.js';
 import { handlePortalAdmin, portalNeedsYou } from '../portal/admin.js';
 import { todayLists } from '../portal/admin/today.js';
@@ -157,13 +157,7 @@ function sitesPage(user, say = defaultSay) {
 
 
 async function siteHome(env, user, site, view = 'today', page = plainPage, say = defaultSay) {
-  const snaps = await listSnapshots(env, site.id);
-  const full = await env.DB.prepare('SELECT draft_changed_at, published_snapshot_id FROM sites WHERE id = ?').bind(site.id).first();
-  const live = snaps.find((x) => x.id === full.published_snapshot_id);
-  // The dates say whether anything was touched since publishing; when they say so,
-  // check that the site would really change (a KennelOS update touches it every time).
-  const changed = full.draft_changed_at && (!live || full.draft_changed_at > live.published_at) && site.demo_step == null
-    && (!live || (await draftChanges(env, site.id)).length > 0);
+  const changed = await unpublished(env, site, say);
   const unread = await env.DB.prepare('SELECT COUNT(*) AS n FROM inquiries WHERE site_id = ? AND read_at IS NULL').bind(site.id).first('n');
   const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM stories WHERE site_id = ? AND status = 'pending'").bind(site.id).first('n');
   const listed = await env.DB.prepare("SELECT COUNT(*) AS n FROM waitlist_entries WHERE site_id = ? AND status = 'waiting'").bind(site.id).first('n');
@@ -175,27 +169,32 @@ async function siteHome(env, user, site, view = 'today', page = plainPage, say =
   // The demo (kennelos/demo.js): no preview link, nothing to publish; it opens in the admin view.
   const demo = site.demo_step != null;
   const previewLink = demo ? null : siteLink(env, site.subdomain, `/__preview?t=${encodeURIComponent(await makePreviewToken(env, site.id, 1))}`);
-  // The KennelOS link (plan 5): what the last Update website brought, until read.
+  // The KennelOS link (plan 5): when it last sent.
   const linkRow = await env.DB.prepare('SELECT MAX(last_bundle_at) AS at, COUNT(*) AS n FROM links WHERE site_id = ? AND revoked_at IS NULL').bind(site.id).first();
   const matches = await env.DB.prepare('SELECT COUNT(*) AS n FROM link_pending WHERE site_id = ?').bind(site.id).first('n');
   const leaving = await env.DB.prepare('SELECT COUNT(*) AS n FROM litters WHERE site_id = ? AND left_site_at IS NOT NULL').bind(site.id).first('n');
-  const { results: notices } = await env.DB.prepare('SELECT id, message, created_at FROM notices WHERE site_id = ? AND read_at IS NULL ORDER BY created_at DESC LIMIT 3').bind(site.id).all();
+  // The demo alone keeps a card for what its last step brought: it's never published, so
+  // it has no notice of its changes. Its latest, until read; never an older one.
+  const last = demo ? await env.DB.prepare('SELECT id, message, read_at FROM notices WHERE site_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1').bind(site.id).first() : null;
+  const demoNote = last && !last.read_at ? last : null;
   const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
   const ITEM_ICONS = { '/inbox': 'mail', '/reviews-queue': 'star', '/litters#leaving': 'heart', '/pages': 'pages', '/pages/waitlist': 'list', '/payment': 'card', '/lists/extras': 'gift', '/lists/products': 'tag', '/lists/reviews': 'star', '/details': 'home', '/kennelos': 'link' };
-  const item = (href, label, note) => `<li class="item"><a href="/s/${esc(site.subdomain)}${href}">${ic(ITEM_ICONS[href] ?? (href.startsWith('/portal') ? 'paw' : 'pages'))}<b>${esc(label)}</b><span>${esc(note)}</span></a></li>`;
+  const item = (href, label, note, icon) => `<li class="item"><a href="/s/${esc(site.subdomain)}${href}">${ic(icon ?? ITEM_ICONS[href] ?? (href.startsWith('/portal') ? 'paw' : 'pages'))}<b>${esc(label)}</b><span>${esc(note)}</span></a></li>`;
   // The puppy portal, on sites that have it: what its families need from her.
   const portalOn = await env.DB.prepare('SELECT portal_on FROM sites WHERE id = ?').bind(site.id).first('portal_on');
   const portal = portalOn ? await portalNeedsYou(env, site.id, new Date(), say) : [];
+  const photosFor = await needsPhotos(env, site.id, say);
   // Needs you: what came in and is waiting, shown only while something is.
   const waiting = [
     ...portal.map((x) => item(x.href, x.label, x.note)),
     unread ? item('/inbox', say.n('home.needs.messages', unread), say('home.needs.messages.note')) : '',
     pending ? item('/reviews-queue', say.n('home.needs.reviews', pending), say('home.needs.reviews.note')) : '',
     leaving ? item('/litters#leaving', say.n('home.needs.leaving', leaving), say('home.needs.leaving.note')) : '',
+    ...photosFor.map((x) => item(x.href, x.label, x.note, x.icon)),
   ].filter(Boolean);
   const sub = esc(site.subdomain);
   const notesHtml = `${matches ? matchesWaiting(site.subdomain, matches, say) : ''}
-  ${notices.map((n) => `<section class="card notice-card" role="status"><p>${esc(n.message)}</p><p class="row">${demo ? `<a class="button" href="/admin/${sub}/site/">Open it in your admin view</a>` : `<a class="button" href="/s/${sub}/publish">${esc(say('home.review_and_publish_3'))}</a>`}<form method="post" action="/s/${sub}/notices/${esc(n.id)}/read"><button class="link">${esc(say('home.done_2'))}</button></form></p></section>`).join('')}`;
+  ${demoNote ? `<section class="card notice-card" role="status"><p>${esc(demoNote.message)}</p><p class="row"><a class="button" href="/admin/${sub}/site/">Open it in your admin view</a><form method="post" action="/s/${sub}/notices/${esc(demoNote.id)}/read"><button class="link">Done</button></form></p></section>` : ''}`;
   // With the puppy portal, the app is one app for the website and the families
   // (plan 7.3): Today holds what needs her from both; the website's screens are
   // under Website.
@@ -212,6 +211,7 @@ async function siteHome(env, user, site, view = 'today', page = plainPage, say =
       unread ? need(sub, { href: '/inbox', label: say.n('home.needs.site_messages', unread), note: say('home.needs.messages.note') }) : '',
       pending ? need(sub, { href: '/reviews-queue', label: say.n('home.needs.reviews', pending), note: say('home.needs.reviews.note') }) : '',
       leaving ? need(sub, { href: '/litters#leaving', label: say.n('home.needs.leaving', leaving), note: say('home.needs.leaving.note') }) : '',
+      ...photosFor.map((x) => need(sub, x)),
     ].filter(Boolean);
     const kennel = site.kennel_name || site.subdomain;
     return page(say('home.today_2'), `<section class="sec deep bleed todayband"><span class="eyebrow">${esc(kennel)}</span><h1>${esc(say('home.today'))}</h1>
@@ -220,21 +220,21 @@ async function siteHome(env, user, site, view = 'today', page = plainPage, say =
       ${demo ? `<section class="card status band"><p><span class="st warn">Demo</span> Step ${esc(site.demo_step)} of the linked sample · never published</p><p class="row"><a class="button" href="/admin/${esc(site.subdomain)}/site/">Open it in your admin view</a><a class="button" href="/ops/sites/${esc(site.id)}">Its steps, in ops</a></p></section>` : ''}
       ${notesHtml}
       ${home.html}
-      ${changed ? `<section class="card status"><div class="between"><p><span class="st warn">${esc(say('home.website'))}</span> ${esc(say('home.changes_not_published_yet'))}</p><a class="button small" href="/s/${sub}/publish">${esc(say('home.review_and_publish_2'))}</a></div></section>` : ''}
+      ${changed ? `<section class="card status"><div class="between"><p><span class="st warn">${esc(say('home.website'))}</span> ${esc(changesLine(changed, say))}</p><a class="button small" href="/s/${sub}/publish">${esc(say('home.review_and_publish_2'))}</a></div>${changesList(changed, say)}</section>` : ''}
       ${needs.length ? `<section id="needs-you" class="stack"><h2>${esc(say('home.needs_you'))}</h2><div class="needs">${needs.join('')}</div></section>`
-        : !changed && !home.count && !notices.length ? `<section class="card band"><p><span class="st ok">${esc(say('home.all_caught_up'))}</span> ${esc(say('home.nothing_needs_you_right'))}</p><p class="muted small">${esc(say('home.pickups_this_week_vet'))}</p></section>` : ''}
+        : !changed && !home.count && !demoNote ? `<section class="card band"><p><span class="st ok">${esc(say('home.all_caught_up'))}</span> ${esc(say('home.nothing_needs_you_right'))}</p><p class="muted small">${esc(say('home.pickups_this_week_vet'))}</p></section>` : ''}
       ${await todayLists(env, site, say)}
       <p class="muted small">${esc(say('home.role', { role: site.role }))}${user.sites.length > 1 ? ` <a href="/">${esc(say('home.other_sites'))}</a>.` : ''}${user.admin ? ` <a href="/admin/${esc(site.subdomain)}/rules">This site's build</a>.` : ''}</p>`, { nav: { sub: site.subdomain, tab: 'today' } });
   }
   return page(portalOn ? say('home.website_2') : site.kennel_name || site.subdomain, `
   ${portalOn ? '' : notesHtml}
-  ${notices.map((n) => `<section class="card notice-card" role="status"><p>${esc(n.message)}</p><p class="row">${demo ? `<a class="button" href="/admin/${esc(site.subdomain)}/site/">Open it in your admin view</a>` : `<a class="button" href="/s/${esc(site.subdomain)}/publish">${esc(say('home.review_and_publish'))}</a>`}<form method="post" action="/s/${esc(site.subdomain)}/notices/${esc(n.id)}/read"><button class="link">${esc(say('home.done'))}</button></form></p></section>`).join('')}
   ${demo ? `<section class="card status band">
     <p><span class="st warn">Demo</span> Step ${esc(site.demo_step)} of the linked sample · never published</p>
     <p class="muted small">${esc(NOT_FOR_DEMO)}</p>
     <p class="row"><a class="button" href="/admin/${esc(site.subdomain)}/site/">Open it in your admin view</a><a class="button" href="/ops/sites/${esc(site.id)}">Its steps, in ops</a></p>
   </section>` : `<section class="card status">
-    <p><span class="dot ${site.status}"></span>${esc(['draft', 'live', 'suspended'].includes(site.status) ? say(`home.status.${site.status}`) : site.status)}${changed ? ` · <strong>${esc(say('home.unpublished'))}</strong>` : ''}</p>
+    <p><span class="dot ${site.status}"></span>${esc(['draft', 'live', 'suspended'].includes(site.status) ? say(`home.status.${site.status}`) : site.status)}${changed ? ` · <strong>${esc(changesLine(changed, say))}</strong>` : ''}</p>
+    ${changed ? changesList(changed, say) : ''}
     <p class="row"><a class="button" href="${esc(siteLink(env, site.subdomain))}">${esc(say('home.view'))}</a><a class="button" href="${esc(previewLink)}">${esc(say('home.preview'))}</a><a class="button" href="/s/${esc(site.subdomain)}/share">${esc(say('home.share'))}</a></p>
     <p><a class="button primary" href="/s/${esc(site.subdomain)}/publish">${esc(say(changed ? 'home.review_publish' : 'home.publish'))}</a></p>
   </section>`}
@@ -265,7 +265,8 @@ async function siteHome(env, user, site, view = 'today', page = plainPage, say =
 // A Needs you tile: its icon and tone from what it is (portal/admin.js portalNeedsYou).
 function need(sub, x) {
   const t = `${x.href} ${x.label}`;
-  const [icon, tone] = /#loss/.test(t) ? ['heart', 'bad']
+  const [icon, tone] = x.icon ? [x.icon, '']
+    : /#loss/.test(t) ? ['heart', 'bad']
     : /not delivered/.test(t) ? ['mail', 'bad']
     : /vet visit missed/i.test(t) ? ['vet', 'bad']
     : /vet visit/i.test(t) ? ['vet', 'warn']
