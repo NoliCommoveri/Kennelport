@@ -872,7 +872,7 @@ Two kinds of data, kept on different clocks:
 |---|---|
 | Unused invite link | Expires 30 days after sending. Nothing is deleted; she can resend |
 | Family that never signed in | Account deleted 90 days after **pickup** (not after the invite, which goes out when the contract is signed, often weeks or months earlier), with warnings |
-| Inactive family | Account deleted 12 months after last activity, with warnings at 30 and 7 days |
+| Inactive family | Account deleted 12 months after last activity, with warnings at 30 and 7 days. **Never while it holds vet documents or photo albums** (2026-12-27, `portal-family-uploads.md` section 5), unless the family or she deletes it |
 | Photo and video package files | Kept at least 2 years after delivery whatever the activity, then deleted with 60 and 14 days' warning, each with **Download all** |
 | Stay updates | With the family's account; any update turned into a baby book entry goes with the baby book |
 | Messages | With the family's account |
@@ -913,8 +913,9 @@ who have moved on.
 - Deletes the family row's emails, preferences and sessions, and their entries,
   uploads and the R2 files behind them (through the existing photo purge, which waits
   until nothing kept uses a file).
-- **Photos she was given:** a photo shared with her or marked OK to post is copied into
-  her own albums when it is shared, so deletion doesn't take her copy. The consent
+- **Photos she was given:** an album a family lets her see is **not** copied: she sees it while it's
+  shared, and it goes with the account (2026-12-27, `portal-family-uploads.md` section 5). A photo
+  marked OK to post (phase 3) is copied into her own albums then, so deletion doesn't take her copy. The consent
   record stays as long as she uses the photo.
 - Sets `family` to null on clicks and program status rows.
 - **Clears the history too** (`portal_history`, section 3.1): every history row about the
@@ -1022,7 +1023,7 @@ and sources bring her the most.
 | Birthday email to a family whose dog has died | Life status on every placement, `remembered` on her dogs; families can tell her from the portal; a status change stops all birthday emails at once; retention warnings held for deceased dogs (10.3) |
 | A KennelOS sync overwrites her edits or brings back something she deleted | Edited fields never overwritten; tombstones; tests for both (section 3.1) |
 | Deleting a family loses guarantee evidence | Sale records and reminder log on their own retention clock (section 10) |
-| Deleting a family loses photos she has reposted | Shared photos copied to her albums; consent records kept (10.4) |
+| Deleting a family loses photos she has reposted | Photos marked OK to post copied to her albums; consent records kept (10.4) |
 | Family emails exposed | Encrypted at rest, never logged, deleted with the account |
 | The portal reads as an ad funnel and costs her trust | Handbook and records lead; links sit where they answer a need; no standalone shop page |
 | A program's link rules broken | Terms checked before building; direct links where redirects are banned (section 11) |

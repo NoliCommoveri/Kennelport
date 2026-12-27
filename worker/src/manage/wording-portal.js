@@ -98,6 +98,8 @@ export const PORTAL_LINES = {
   "ptoday.documents.many": ["portaltoday", "The same, more than one ({n}: how many)", "New vet documents ({n}): {name}"],
   "pactivity.document": ["portaltoday", "Recent activity: a vet document added ({item}: its title)", "Added a vet document: {item}"],
   "pactivity.document_removed": ["portaltoday", "Recent activity: a vet document the family removed ({item}: its title)", "Removed a vet document: {item}"],
+  "pactivity.photos.one": ["portaltoday", "Recent activity: a photo added to an album the family lets her see", "Added {n} photo"],
+  "pactivity.photos.many": ["portaltoday", "The same, more than one that day ({n}: how many)", "Added {n} photos"],
   "pactivity.account_erased": ["portaltoday", "Recent activity: the family erased their account", "Erased their account"],
 
   // Families.
@@ -119,7 +121,7 @@ export const PORTAL_LINES = {
   "pfam.pill.to_send": ["portalfamilies", "A family's pill: from KennelOS, invite not sent", "Invite to send"],
   "pfam.pill.not_invited": ["portalfamilies", "A family's pill: typed in, invite not sent", "Not invited"],
   "pfam.pill.not_accepted": ["portalfamilies", "A family's pill: invited, not signed in yet", "Invite not accepted"],
-  "pfam.keeping": ["portalfamilies", "Line under the list", "Accounts are deleted after 12 months with no activity, with warnings at 30 and 7 days, unless the family has vet documents. Sale records and reminder logs have their own clocks."],
+  "pfam.keeping": ["portalfamilies", "Line under the list", "Accounts are deleted after 12 months with no activity, with warnings at 30 and 7 days, unless the family has vet documents or photos of their own there. Sale records and reminder logs have their own clocks."],
   "pfam.deleted_title": ["portalfamilies", "Heading: families deleted, still to undo", "Recently deleted"],
   "pfam.deleted_line": ["portalfamilies", "Line under it ({n}: days to undo)", "Their portal is closed. Each is deleted for good {n} days after, unless you undo it."],
   "pfam.backed_out": ["portalfamilies", "Beside a family that backed out", "backed out (KennelOS)"],
@@ -340,6 +342,11 @@ export const PORTAL_LINES = {
   "pdocs.type.receipt": ["portalfamily", "Kind of vet document", "Receipt"],
   "pdocs.type.insurance": ["portalfamily", "Kind of vet document", "Insurance"],
   "pdocs.type.other": ["portalfamily", "Kind of vet document", "Other"],
+  "palbums.title": ["portalfamily", "Heading: the photo albums a family lets her see (it shows only when there are some)", "Their photo albums"],
+  "palbums.hint": ["portalfamily", "Help under it, and at the top of an album", "Ask the family before posting these."],
+  "palbums.count.one": ["portalfamily", "How many photos an album has", "{n} photo"],
+  "palbums.count.many": ["portalfamily", "The same ({n}: how many)", "{n} photos"],
+  "palbums.none": ["portalfamily", "In an album with no photos", "No photos in it yet."],
   "docview.back": ["portalfamily", "Button at the top of an opened document or photo", "Back"],
   "docview.save": ["portalfamily", "Link under an opened document or photo", "Save a copy"],
   "docview.page": ["portalfamily", "A page of an opened document, read aloud by a screen reader ({n}: its number)", "Page {n}"],
@@ -388,7 +395,7 @@ export const PORTAL_LINES = {
   "pf.type_to_confirm": ["portalfamily", "Field label ({word}: delete or erase, in bold)", "Type {word} to confirm"],
   "pf.delete_button": ["portalfamily", "Button", "Delete the family"],
   "pf.erase": ["portalfamily", "Fold", "They asked for their data to go"],
-  "pf.erase_line": ["portalfamily", "Line in it", "Erases their account now, for good: sign-in, email addresses, messages and their ticks. Your records of the sale (the placement, health records, contract, vet record, vet documents and reminder log) stay, under the name {family}, for your guarantee. A family can also do this themselves from their Account page."],
+  "pf.erase_line": ["portalfamily", "Line in it", "Erases their account now, for good: sign-in, email addresses, messages, ticks and anything else they added there. Your records of the sale (the placement, health records, contract, vet record, vet documents and reminder log) stay, under the name {family}, for your guarantee. A family can also do this themselves from their Account page."],
   "pf.erase_button": ["portalfamily", "Button", "Erase their account"],
   // Extras and stays, on a family's screen.
   "pstay.title": ["portalstay", "Heading", "Extras"],

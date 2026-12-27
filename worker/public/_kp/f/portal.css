@@ -549,3 +549,25 @@ body:not([data-look]) .c-green .note { background: var(--surface); }
 .docrm > summary { cursor: pointer; color: var(--muted); display: inline-block; padding: .35rem 0; }
 .docrm form { margin: .3rem 0 0; }
 .docrm .btn { max-width: 100%; }
+
+/* The family's own albums (family/albums.js): a tile each, their photos, and one alone. */
+.albums { list-style: none; padding: 0; margin: .8rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .9rem .7rem; }
+.album { display: grid; gap: .15rem; align-content: start; color: inherit; text-decoration: none; }
+.album .ph { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: var(--rc); background: var(--band); color: var(--muted); }
+.album .ph img { width: 100%; height: 100%; object-fit: cover; }
+.album .ph svg.i { width: 2rem; height: 2rem; }
+.album b { overflow-wrap: anywhere; }
+.album .st, .albumline .st { white-space: normal; }
+.albumline { display: flex; flex-wrap: wrap; gap: .2rem .9rem; align-items: center; }
+.gallery.mine { gap: .8rem 6px; }
+.gallery.mine li { min-width: 0; }
+.gallery.mine img { display: block; }
+.gallery.mine p { margin: .25rem 0 0; line-height: 1.25; overflow-wrap: anywhere; }
+.gallery.mine .edit { display: inline-block; padding: .35rem .6rem .35rem 0; }
+.onephoto { display: block; margin: 0 0 .9rem; }
+.onephoto img { display: block; max-width: 100%; width: auto; height: auto; max-height: 60vh; border-radius: var(--rc); }
+.yesno { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+.yesno legend { padding: 0; margin-bottom: .3rem; font-weight: 700; }
+.yesno label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.4rem; }
+.yesno input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+#new-album[open] > summary { margin-bottom: .7rem; }

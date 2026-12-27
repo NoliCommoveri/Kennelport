@@ -39,6 +39,7 @@ import {
 } from './account.js';
 import { placementDuplicates, familyCandidates, mergePlacement, mergeFamily } from './merge.js';
 import { redirect, note, errorBox, pupName, familyFilters, sayHtml, suggestLabel, ZONE_NAMES, vetRuleSay } from './admin/parts.js';
+import { albumsCard, albumRoute, unkept } from './admin/albums.js';
 import { documentsCard, docLink, recordFrom, viewDocument, viewOne } from './admin/documents.js';
 import { newDocuments, erasedDocuments } from './documents.js';
 import { products, itemFields, whenWords, formOffset, templateScreen, readyForm } from './admin/templates.js';
@@ -478,6 +479,10 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
     }).join('')}</dl></details>`);
   }
 
+  // The albums they let her see; nothing at all otherwise.
+  const albums = await albumsCard(env, site, f.id, say);
+  if (albums) parts.push(albums);
+
   // Messages, from pickup on (plan 2).
   const msgs = await thread(env, site.id, f.id);
   if (msgs.length || (p?.picked_up_at)) {
@@ -505,7 +510,7 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
   parts.push(form('erase', `<details class="card danger"><summary>${t('pf.erase')}</summary>
     <p>${t('pf.erase_line', { family: f.name })}</p>
     <label>${typeTo('pf.type_to_confirm', 'erase')}<input name="confirm" autocomplete="off" required></label><p><button>${t('pf.erase_button')}</button></p></details>`));
-  return parts.join('\n');
+  return { body: parts.join('\n'), albums: Boolean(albums) };
 }
 
 // The reminder log's kinds and results, and History's fields, in the owner's words
@@ -819,8 +824,9 @@ export async function handlePortalAdmin({ env, request, url, site: signedInSite,
   if (!fm) return null;
   const [, familyId, action] = fm;
   const show = async (opts) => {
-    const body = await familyScreen(env, site, familyId, url, { say, ...opts });
-    return body ? page(say('pf.title'), body, { back: home, backLabel: say('pfam.title'), status: opts?.error ? 400 : 200 }) : page(say('pf.not_found'), `<section class="card"><p>${esc(say('pf.no_such'))}</p></section>`, { status: 404, back: home });
+    const { body, albums } = (await familyScreen(env, site, familyId, url, { say, ...opts })) ?? {};
+    const res = body ? page(say('pf.title'), body, { back: home, backLabel: say('pfam.title'), status: opts?.error ? 400 : 200 }) : page(say('pf.not_found'), `<section class="card"><p>${esc(say('pf.no_such'))}</p></section>`, { status: 404, back: home });
+    return albums ? unkept(res) : res;
   };
   // See their portal (plan family-view.md): a once-only link to her site's address.
   // A GET, since the Site Manager's forms may only post to itself.
@@ -834,6 +840,11 @@ export async function handlePortalAdmin({ env, request, url, site: signedInSite,
   // A photo of their puppy, on a page with Back.
   const see = !post && action?.match(/^see\/([\w-]{1,64})$/);
   if (see) return viewOne({ title: say('portalphotos.photo'), src: `/s/${site.subdomain}/photos/${see[1]}/full`, type: 'image/webp', back: `${home}/f/${familyId}#photos` }, say);
+  // An album they let her see, and its photos (portal/admin/albums.js).
+  if (!post && action?.startsWith('album')) {
+    const f = await getFamily(env, site.id, familyId);
+    return (f && await albumRoute(env, request, site, f, action, { url, page, home, say })) || page(say('pf.not_found'), `<section class="card"><p>${esc(say('pf.no_such'))}</p></section>`, { status: 404, back: home });
+  }
   if (!post) return action ? null : show();
 
   const fam = await getFamily(env, site.id, familyId);

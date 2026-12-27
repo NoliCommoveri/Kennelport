@@ -57,6 +57,7 @@ import portalSecondBreeder from './0046_portal_second_breeder.sql';
 import payMethods from './0047_pay_methods.sql';
 import outsideLitters from './0048_outside_litters.sql';
 import vetDocuments from './0049_vet_documents.sql';
+import familyAlbums from './0050_family_albums.sql';
 
 export const MIGRATIONS = [
   { id: '0001', name: 'schema', sql: schema },
@@ -108,4 +109,5 @@ export const MIGRATIONS = [
   { id: '0047', name: 'pay_methods', sql: payMethods },
   { id: '0048', name: 'outside_litters', sql: outsideLitters },
   { id: '0049', name: 'vet_documents', sql: vetDocuments },
+  { id: '0050', name: 'family_albums', sql: familyAlbums },
 ];

@@ -10,6 +10,7 @@ import { vetDeadline, validTimeZone, zonedToUtc, parseVetRule } from './vet.js';
 import { portalTimingFor } from './timing.js';
 import { portalHomeFor } from './home.js';
 import { loadBuild } from '../content/rules.js';
+import { dropFiles, familyAlbumFiles, albumDeletes } from './albums.js';
 
 export class PortalError extends Error {}
 
@@ -272,9 +273,10 @@ export async function listFamilies(env, siteId) {
 export async function deleteFamily(env, siteId, familyId) {
   const { results: files } = await env.DB.prepare(`SELECT f.r2_key FROM portal_files f JOIN portal_placements p ON p.id = f.placement_id WHERE p.family_id = ? AND f.site_id = ?
     UNION ALL SELECT m.r2_key FROM portal_media m JOIN portal_placements p ON p.id = m.placement_id WHERE p.family_id = ? AND m.site_id = ?`).bind(familyId, siteId, familyId, siteId).all();
-  if (files.length) await env.FILES.delete(files.map((f) => f.r2_key));
+  await dropFiles(env, [...files.map((f) => f.r2_key), ...await familyAlbumFiles(env, siteId, familyId)]);
   const inPlacements = 'SELECT id FROM portal_placements WHERE family_id = ?';
   await env.DB.batch([
+    ...albumDeletes(env, familyId),
     ...stayDeletes(env, familyId, { keepExtras: false }),
     env.DB.prepare(`DELETE FROM portal_potty WHERE placement_id IN (${inPlacements})`).bind(familyId),
     env.DB.prepare(`DELETE FROM portal_files WHERE placement_id IN (${inPlacements})`).bind(familyId),

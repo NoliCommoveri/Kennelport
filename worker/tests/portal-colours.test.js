@@ -45,13 +45,15 @@ async function setup({ full }) {
   return { env, her };
 }
 
+const PH = (album) => `${album.slice(0, 35)}${album.endsWith('0') ? '1' : '0'}`; // a photo's id, from its album's
 async function familyAt(env, her, email, values) {
   const res = await her('/portal/new', { name: email, emails: email, ...values });
   assert.equal(res.status, 303, await res.text());
   await call(env, H, '/family/signin', { method: 'POST', body: form({ email }), headers: { origin: `https://${H}` } });
   const code = outbox(env).at(-1).subject.match(/(\d{6})/)[1];
   const cookie = (await call(env, H, '/family/signin/verify', { method: 'POST', body: form({ email, code }), headers: { origin: `https://${H}` } })).headers.get('set-cookie').split(';')[0];
-  return { id: res.headers.get('location').match(/\/f\/([0-9a-f-]{36})/)[1], get: async (path) => (await call(env, H, path, { headers: { cookie } })).text() };
+  return { id: res.headers.get('location').match(/\/f\/([0-9a-f-]{36})/)[1], get: async (path) => (await call(env, H, path, { headers: { cookie } })).text(), post: (path, body) => call(env, H, path, { method: 'POST', body: form(body), headers: { cookie, origin: `https://${H}` } }),
+    photo: (album) => env.DB.raw.prepare("INSERT INTO portal_album_photos (id, site_id, album_id, family_id, r2_key, thumb_key, type, bytes, width, height, added_at) SELECT ?, site_id, id, family_id, 'k', 'k.t', 'image/jpeg', 1, 1, 1, created_at FROM portal_albums WHERE id = ?").run(PH(album), album) };
 }
 
 // The colour of each top-level piece of <main>, top to bottom. Pieces with no colour of
@@ -105,7 +107,9 @@ async function stages({ full }) {
 for (const full of [true, false]) {
   test(`no two cards of one colour one above the other, every tab, every stage (${full ? 'her lists and handbook' : 'none yet'})`, async () => {
     for (const [who, fam] of await stages({ full })) {
-      for (const path of ['/family', '/family/timeline', '/family/vet', '/family/records', '/family/documents']) noTwoAlike(await fam.get(path), `${who}, ${path}`);
+      const album = (await fam.post('/family/albums', { name: 'Ours', sees: '0' })).headers.get('location').split('?')[0];
+      fam.photo(album.split('/').at(-1));
+      for (const path of ['/family', '/family/timeline', '/family/vet', '/family/records', '/family/documents', '/family/photos', album, `${album}/photo/${PH(album.split('/').at(-1))}`]) noTwoAlike(await fam.get(path), `${who}, ${path}`);
     }
   });
 }

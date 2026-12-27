@@ -3531,3 +3531,32 @@ website").
 - Tests: `portal-documents.test.js` (9). Checked at 390px in Classic (light and dark),
   Forest and Cream, and at 1200px, in Chromium; not on a real iPhone.
 - `portal.css` and `portal.js` changed: `PORTAL_VERSION` 14, the owner's yes.
+
+## 2026-12-27: families' photo albums built
+
+- Section 3 of `docs/plans/portal-family-uploads.md`; the owner's answers to its questions 2 to 5
+  are recorded there. Share links aren't built. Migration **0050** (`portal_albums`,
+  `portal_album_photos`), two new tables, nothing changed in the others; it applies itself on the
+  first request after the merge deploys.
+- Families: **Your albums** and **New album** on Photos; an album's page (add several at once,
+  captions, the cover, move, remove, rename, delete, who can see it). "Can {Kennel} see this
+  album?" starts at No, and only a clear Yes turns it on. Home's Photos quick link now opens
+  Photos, and Records links to the albums, since the Photos tab isn't there at every stage.
+- The breeder: Their photo albums on a family's screen, only with albums she's been let see;
+  "Added 12 photos" in Recent activity. A hidden album is left out where albums are read
+  (`portal/albums.js`), so her screens, See their portal and a typed address all get nothing.
+- Found on the way: the Site Manager's app keeps the last copy of every screen it opens for
+  offline use, so an album turned off would still have opened with no signal. Her album
+  screens, and a family's screen while it shows albums, now say `vary: *`, which stops that
+  without touching `sw.js`. That family's screen doesn't open offline meanwhile.
+- `deleteFamily`, `eraseFamily`, `mergeFamily`, `closeSite` (through `SITE_TABLES`), backup and
+  restore, and `/ops` storage all cover albums. `family-portal.md` 10.1 and 10.4 changed as the plan said.
+- No prototype screen for the album forms: `famPhotos` for the tiles and gallery, the portal's
+  cards and forms for the rest.
+- Wording drafted for the owner to reword: `palbums.*`, `pactivity.photos.*`. Changed:
+  `pf.erase_line`, `pfam.keeping`, Delete our account, and the families' parts of the privacy
+  policy and terms.
+- Tests: `portal-albums.test.js` (15), and albums added to the backup and card colour tests.
+  Checked in Chromium on a made-up address at 390px and 1200px in Classic (light and dark),
+  Forest and Cream, with large photos carrying a location; not on a real iPhone.
+- `portal.css` and `portal.js` changed: `PORTAL_VERSION` 15, the owner's yes.

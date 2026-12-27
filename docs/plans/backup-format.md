@@ -50,7 +50,8 @@ README.txt
 
 `files/` holds photos (`sites/<id>/photos/<photo id>.webp` and `.t.webp`, the
 thumbnail), the puppy portal's files (`sites/<id>/portal/<placement id>/<file id>`: vet
-proof, contracts, record attachments, stay photos and videos) and each published version
+proof, contracts, record attachments, stay photos and videos; and families' albums,
+`sites/<id>/portal/family/<family id>/<photo id>` and its `.t` thumbnail) and each published version
 (`sites/<id>/snapshots/<snapshot id>.json`).
 
 ## backup.json
@@ -152,6 +153,8 @@ that record's id in KennelOS, and is how the link finds it again. Keep both.
 | `portal_emails` | One of a family's addresses: `email_hash`, `email_enc` (encrypted), `_email` (readable, backup only) | `family_id` |
 | `portal_placements` | One puppy going to one family: pickup, the vet clock, proof, contract, the puppy's own vet (`pup_vet_*`) | `family_id`, `puppy_id` → puppies, `proof_file_id`, `contract_file_id` → portal_files |
 | `portal_files` | A file on a placement; the file is at `r2_key`. A vet document's pages share a `doc_id`, with its `doc_type`, `title`, `clinic`, `note` and `dated_on` | `placement_id` |
+| `portal_albums` | A family's own album: its name, cover, and whether the breeder may see it (`breeder_sees`, 0 is no; `seen_from`, since when) (migration 0050) | `family_id`, `cover_id` → portal_album_photos |
+| `portal_album_photos` | A photo in one: the files are at `r2_key` and `thumb_key` | `album_id`, `family_id` |
 | `portal_pups`, `portal_pup_photos` | A family's puppy kept after its litter left the website, and the photos the family keeps (`docs/plans/portal-kept-pups.md`) | `placement_id`, `photo_id` → photos |
 | `portal_health_records` | A shot, deworming or vet visit | `placement_id` |
 | `portal_checklist_items`, `portal_timeline_tasks` | Her templates (`placement_id` empty) and additions for one family | `placement_id`, `product_id` → products |

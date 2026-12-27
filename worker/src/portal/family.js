@@ -35,7 +35,11 @@ import { skillsList, updateCard, stayContext } from './family/stay.js';
 import { active } from './family/parts.js';
 import { papersFor, documentsOf, addDocument, removeDocument, MAX_UPLOAD_BYTES, TOO_BIG } from './documents.js';
 import { documentsBody, latest, sees } from './family/documents.js';
-import { viewerPage } from './viewer.js';
+import { viewerPage, FAMILY_WORDS } from './viewer.js';
+import {
+  FAMILY, BREEDER, MAX_ADD_BYTES, albumsOf, getAlbum, albumPhotos, getAlbumPhoto, albumPhotoResponse, createAlbum, renameAlbum, setBreederSees, deleteAlbum, addAlbumPhoto, changePhoto,
+} from './albums.js';
+import { albumCards, albumBody, photoBody } from './family/albums.js';
 import { shownResources, grouped, resourceFile } from './resources.js';
 import { pottySchedule, limitsLine, weeksOld, guideText, guideHtml, getPotty, savePotty, removePotty, POTTY_DEFAULTS } from './potty.js';
 import { TRACKS, trackOf, programOf, sections, TRAINING_QUICK_WEEKS } from './training.js';
@@ -515,7 +519,7 @@ async function homePage(env, site, fam, now = new Date()) {
   const potty = live && !s.potty_off && (pottyAge === null || pottyAge < (s.timing?.potty_until_weeks ?? 26));
   const training = live && !s.training_off && (pottyAge === null || pottyAge < TRAINING_QUICK_WEEKS);
   const quick = [...(chapters.length ? [['/family/handbook', 'book', 'Handbook']] : []), ...(resources ? [['/family/resources', 'link', 'Resources']] : []), ...(potty ? [['/family/potty', 'clock', 'Potty schedule']] : []), ...(training ? [['/family/training', 'award', 'Training']] : []), [stay ? '/family/stay' : '/family/timeline', stay ? 'award' : 'calendar', stay ? 'Stay updates' : 'Timeline'], ['/family/vet', 'stethoscope', 'Vet visit'], ['/family/records', 'file', 'Records'], ...(p.picked_up_at ? [['/family/documents', 'syringe', 'Vet documents']] : []),
-    ['/family/records#photos', 'paw', 'Photos'], ['/family/messages', 'message', 'Messages'], ...(chapters.length ? [] : [['/family/account', 'user', 'Account']])];
+    ['/family/photos', 'paw', 'Photos'], ['/family/messages', 'message', 'Messages'], ...(chapters.length ? [] : [['/family/account', 'user', 'Account']])];
   // The food band above the contacts (the owner, 2026-11-21). Each piece has its own
   // colour (portal.css, Card colours); Quick links, last and always there, is green
   // unless the piece above it is, as the pieces above come and go by stage.
@@ -873,7 +877,8 @@ async function recordsPage(env, site, fam) {
   ${bag.length ? bagBand(bag, name, site.kennel_name || site.subdomain, s) : ''}
   ${contactsCard(site, s, p, name)}
   <section class="card c-green" id="photos"><h2>${hh('image')}Photos of ${esc(name)}</h2>
-    ${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">Photos will appear here.</p>'}</section>`;
+    ${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">Photos will appear here.</p>'}
+    <p class="acts"><a class="btn line small" href="/family/photos#albums">Your own albums</a></p></section>`;
   return frame(site, 'Records', body, { fam, tab: '/family/records' });
 }
 
@@ -894,14 +899,68 @@ async function stayPage(env, site, fam, now = new Date()) {
 }
 
 // Every puppy of theirs, with her photos (a lost puppy's stay, under its name).
-async function photosPage(env, site, fam) {
+// Then the family's own albums (portal/albums.js).
+async function photosPage(env, site, fam, { error, values, note } = {}) {
   const { results: ps } = await env.DB.prepare('SELECT id, puppy_id, puppy_name, call_name FROM portal_placements WHERE site_id = ? AND family_id = ? ORDER BY created_at DESC').bind(site.id, fam.familyId).all();
+  const tones = ['c-paper', 'c-green', 'c-sand'];
   const parts = [];
   for (const p of ps) {
     const photos = await photosOf(env, site.id, p);
-    parts.push(`<section class="card"><h2>Photos of ${esc(pupName(p))}</h2>${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">No photos yet.</p>'}</section>`);
+    parts.push(`<section class="card ${tones[parts.length % 3]}"><h2>${hh('paw')}Photos of ${esc(pupName(p))}</h2>${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">No photos yet.</p>'}</section>`);
   }
-  return frame(site, 'Photos', parts.join('') || '<section class="card"><p class="muted">Photos will appear here.</p></section>', { fam, tab: '/family/photos' });
+  const n = parts.length;
+  const cards = albumCards(await albumsOf(env, site.id, fam.familyId, asker(fam)), site.kennel_name || site.subdomain, { error, v: values, tones: [tones[n % 3], tones[(n + 1) % 3]] });
+  return frame(site, 'Photos', `${noteBox(note)}${parts.join('')}${cards}`, { fam, tab: '/family/photos', status: error ? 400 : 200 });
+}
+
+// Who an album is being read for: her, in "See their portal", gets only what they let her
+// see, whatever address she types.
+const asker = (fam) => (fam.viewing ? BREEDER : FAMILY);
+const ALBUM_NOTES = { made: 'Your album is ready. Add its photos below.', saved: 'Saved.', added: 'Your photos are in.', moved: 'Moved.', removed: 'Removed.', deleted: 'The album is deleted.' };
+
+// An album, or (photoId) one of its photos to change. Null when it isn't there for them.
+async function albumPage(env, site, fam, id, photoId = null, { error, note } = {}) {
+  const who = asker(fam);
+  const kennel = site.kennel_name || site.subdomain;
+  const a = await getAlbum(env, site.id, fam.familyId, id, who);
+  const p = a && photoId ? await getAlbumPhoto(env, site.id, fam.familyId, photoId, who) : null;
+  if (!a || (photoId && p?.album_id !== a.id)) return null;
+  const body = p ? photoBody(a, p, await albumsOf(env, site.id, fam.familyId, who), kennel, { error }) : albumBody(a, await albumPhotos(env, site.id, fam.familyId, a.id, who), kennel, { error });
+  return frame(site, p ? 'Your photo' : a.name, `${noteBox(note)}${body}`, { fam, tab: '/family/photos', status: error ? 400 : 200 });
+}
+
+// Everything a family changes about their albums. A photo is added by the page's script
+// (public/_kp/f/portal.js), one a request, and answered in JSON.
+async function albumsPost(env, site, fam, request, path) {
+  const m = path.match(/^\/family\/albums(?:\/([0-9a-f-]{36})(?:\/(photos|name|sees|delete)|\/photo\/([0-9a-f-]{36})\/(caption|cover|move|remove)))?$/);
+  if (!m) return new Response('Not found', { status: 404 });
+  const [, id, act, photoId, change] = m;
+  const args = [env, site.id, fam.familyId];
+  let values = {};
+  try {
+    if (Number(request.headers.get('content-length') ?? 0) > MAX_ADD_BYTES) throw new PortalError('That photo is too big. Try a screenshot of it.');
+    const form = await request.formData();
+    const get = (k) => String(form.get(k) ?? '');
+    if (act === 'photos') {
+      const [full, thumb] = await Promise.all(['full', 'thumb'].map(async (k) => { const f = form.get(k); return f && typeof f !== 'string' ? new Uint8Array(await f.arrayBuffer()) : new Uint8Array(); }));
+      return Response.json({ id: await addAlbumPhoto(...args, id, { full, thumb }) }, { headers: { 'cache-control': 'no-store' } });
+    }
+    values = { name: get('name'), sees: get('sees') };
+    if (!id) return redirect(`/family/albums/${await createAlbum(...args, values)}?note=made`);
+    if (act === 'name') await renameAlbum(...args, id, values.name);
+    if (act === 'sees') await setBreederSees(...args, id, values.sees);
+    if (act === 'delete') { await deleteAlbum(...args, id); return redirect('/family/photos?note=deleted#albums'); }
+    if (change) {
+      await changePhoto(...args, id, photoId, change, get('value'));
+      if (change === 'move' || change === 'remove') return redirect(`/family/albums/${id}?note=${change === 'move' ? 'moved' : 'removed'}#photos`);
+      return redirect(`/family/albums/${id}/photo/${photoId}?note=saved`);
+    }
+    return redirect(`/family/albums/${id}?note=saved`);
+  } catch (err) {
+    if (!(err instanceof PortalError)) throw err;
+    if (act === 'photos') return Response.json({ message: err.message }, { status: 400, headers: { 'cache-control': 'no-store' } });
+    return (id && await albumPage(env, site, fam, id, photoId, { error: err.message })) || photosPage(env, site, fam, { error: err.message, values: id ? {} : values });
+  }
 }
 
 // Resources (docs/plans/portal-resources-potty.md section 1): her links and PDFs, under
@@ -1023,7 +1082,7 @@ async function accountPage(env, site, fam, { error } = {}) {
     <p class="muted small">Vet visit reminders always go to every address: they're part of your contract.</p>
     <form method="post" action="/family/signout"><button class="btn line">Sign out</button></form></section>
     ${errorBox(error)}<details class="card"><summary><b>Delete our account</b></summary>
-    <p>This deletes your sign-in, email addresses and messages here, now and for good. ${esc(kennel)} keeps the record of your puppy's sale, vet visit, contract and vet documents, as your contract needs. Save a copy of any you want first.</p>
+    <p>This deletes your sign-in, email addresses, messages and photo albums here, now and for good. ${esc(kennel)} keeps the record of your puppy's sale, vet visit, contract and vet documents, as your contract needs. Save a copy of any documents or photos you want first.</p>
     <form method="post" action="/family/account/delete" class="stack"><label>Type <strong>delete</strong> to confirm<input name="confirm" autocomplete="off" required></label><button class="btn line">Delete our account</button></form></details>`, { fam, status: error ? 400 : 200 });
 }
 
@@ -1113,7 +1172,7 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
   if (!post && request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD, POST' } });
   if (post && !sameOrigin(request, url)) return new Response('Forbidden', { status: 403 });
   // Her chosen look (portal/looks.js), for the pages; photos and files don't need it.
-  if (!/^\/family\/(photo|media|file|go|handbook\/photo)\//.test(path)) site.portalLook = lookOf(await env.DB.prepare('SELECT look FROM portal_settings WHERE site_id = ?').bind(site.id).first());
+  if (!/^\/family\/(photo|album-photo|media|file|go|handbook\/photo)\//.test(path)) site.portalLook = lookOf(await env.DB.prepare('SELECT look FROM portal_settings WHERE site_id = ?').bind(site.id).first());
 
   // Seeing their portal (plan family-view.md): her view link, once, to a view cookie
   // that wins over a family session in the same browser while it lasts.
@@ -1219,7 +1278,17 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
     if (path === '/family/handbook') return handbookPage(env, site, fam, url);
     const hp = path.match(/^\/family\/handbook\/photo\/([0-9a-f-]{36})$/);
     if (hp) return handbookPhoto(env, site, fam, hp[1]);
-    if (path === '/family/photos') return photosPage(env, site, fam);
+    const albumNote = ALBUM_NOTES[url.searchParams.get('note')];
+    if (path === '/family/photos') return photosPage(env, site, fam, { note: albumNote });
+    const al = path.match(/^\/family\/albums\/([0-9a-f-]{36})(?:\/photo\/([0-9a-f-]{36}))?$/);
+    const alPage = al && await albumPage(env, site, fam, al[1], al[2], { note: albumNote });
+    if (alPage) return alPage;
+    const ap = path.match(/^\/family\/album-photo\/([0-9a-f-]{36})(\/view)?$/);
+    if (ap) {
+      const photo = await getAlbumPhoto(env, site.id, fam.familyId, ap[1], asker(fam));
+      if (!ap[2]) return albumPhotoResponse(env, request, photo, url.searchParams.get('s') === 't', asker(fam));
+      if (photo) return viewerPage({ title: photo.caption || photo.album, back: `/family/albums/${photo.album_id}`, words: { ...FAMILY_WORDS, failed: 'This photo won\'t show here right now. Try again in a minute.' }, items: [{ src: `/family/album-photo/${photo.id}`, type: photo.type }] });
+    }
     if (path === '/family/stay') return stayPage(env, site, fam);
     const mm = path.match(/^\/family\/media\/([0-9a-f-]{36})$/);
     if (mm) return mediaResponse(env, await mediaFor(env, site.id, fam.familyId, mm[1]));
@@ -1259,9 +1328,10 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
     const form = await request.formData();
     if (String(form.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return accountPage(env, site, fam, { error: 'Type delete to confirm.' });
     await eraseFamily(env, site.id, fam.familyId, 'family');
-    return new Response(frame(site, 'Account deleted', `<section class="card narrow"><h1>Your account is deleted</h1><p>Your sign-in, addresses and messages are gone. ${esc(site.kennel_name || site.subdomain)} keeps the record of your puppy's sale, contract and vet documents. Thank you for being a ${esc(site.kennel_name || site.subdomain)} family.</p></section>`).body, { status: 200, headers: { ...HEADERS, 'set-cookie': familyCookie('', 0) } });
+    return new Response(frame(site, 'Account deleted', `<section class="card narrow"><h1>Your account is deleted</h1><p>Your sign-in, addresses, messages and photo albums are gone. ${esc(site.kennel_name || site.subdomain)} keeps the record of your puppy's sale, contract and vet documents. Thank you for being a ${esc(site.kennel_name || site.subdomain)} family.</p></section>`).body, { status: 200, headers: { ...HEADERS, 'set-cookie': familyCookie('', 0) } });
   }
   if (path === '/family/documents' || path === '/family/documents/remove') return documentsPost(env, site, fam, request, path);
+  if (path === '/family/albums' || path.startsWith('/family/albums/')) return albumsPost(env, site, fam, request, path);
   const p = current;
   if (!p) return redirect('/family');
   // Their potty schedule's answers, changed or removed.

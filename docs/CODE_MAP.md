@@ -152,6 +152,9 @@ read that before the rest. Update this map when you add, move or split a file.
 - `documents.js`: vet documents families add (checks, pages, limits, new-to-her), with
   `family/documents.js` (their page, Records' card) and `admin/documents.js` (her card).
   `camera.js`: takes the camera's data, such as where it was taken, out of a photo.
+- `albums.js`: families' own photo albums, and whether the breeder sees each. **Every read says
+  who is asking** (`FAMILY` or `BREEDER`), which is what keeps a hidden album from her. With
+  `family/albums.js` (their pages) and `admin/albums.js` (her card, album and photo pages).
 - `viewer.js`: one document or photo on a page with Back, for both sides; its files are
   `public/_kp/v/` (pdf.js 4.10.38 draws PDFs). Raise `VIEWER_VERSION` in it when one changes.
 - `feed.js` KennelOS's family feed. `version.js`: `PORTAL_VERSION`; files in `public/_kp/f/` (with `food-bowl.webp` and `insurance-shield.webp`, the food band's pictures)

@@ -8,9 +8,9 @@ Asked for 2026-12-27 (the owner). Three things:
    album whether the breeder can see it.
 3. **Share links:** a view-only web link to one album, for people with no KennelPort account.
 
-Nothing here is built. Written from a read of the code that day. Builds on
+Vet documents and albums are built (2026-12-27); share links aren't. Written from a read of the code that day. Builds on
 [`family-portal.md`](family-portal.md) sections 7 to 10; section 5 lists what it changes
-there. Lines marked **(Q1)** and so on wait for the owner's answers in section 7.
+there. Lines marked **(Q1)** and so on follow the owner's answers in section 7.
 
 ## 1. What the code does today
 
@@ -102,7 +102,25 @@ it's safe on live data. An index on (`site_id`, `kind`, `seen_at`) serves Today.
 - Merging two puppy records already moves `portal_files`; deleting a family already removes
   the files. Both need a test with the new kind.
 
-## 3. Albums
+## 3. Albums (built 2026-12-27, migration 0050)
+
+Built as below, with these differences:
+
+- **Newest first,** albums and photos both, so neither table has a `sort` column; there's no
+  reordering. `portal_albums` has `seen_from` (when she was last let see it) and the photos'
+  date is `added_at`.
+- **The photo is made smaller by the portal's own script** (`public/_kp/f/portal.js`), sharing the vet
+  documents' code, not `photos.js`. One goes up at a time. The server checks both pictures
+  and takes out the camera's data (`portal/camera.js`).
+- **Every read says who is asking** (`portal/albums.js`, FAMILY or BREEDER; none given is an
+  error), and for the breeder the album's switch is part of the query.
+- **Her screens that show an album aren't kept for offline use** (`vary: *`): the Site
+  Manager's app keeps the last copy of each screen it opens, and an album turned off would
+  have still opened with no signal. That includes the family's own screen while it shows albums.
+- **Activity doesn't name the album.** Photos added before it was turned on count from then.
+- **Nothing on Photos says there are no albums, or how full they are,** since "See their
+  portal" would then be saying something about the hidden ones.
+- **Link on** waits for share links.
 
 ### 3.1 The family
 
@@ -151,8 +169,8 @@ from using up her site's photo limit.
   `public/_kp/m/photos.js`; `checkPhoto` checks both on the server. Adding photos needs the
   script; everything else works without it.
 - **Limits:** 30 albums and 500 photos a family, 3 MB a photo. **(Q3)** At about 1.2 MB each, 100
-  families all at the limit is about 60 GB: under $1 a month at the price in
-  `family-portal.md` 8.3. Check the price before building.
+  families all at the limit is about 60 GB: under $1 a month at R2's price, checked 2026-12-27
+  ($0.015 per GB-month, the first 10 GB free, no charge for downloads).
 - The page says **"Keep your own copy of the photos that matter most."**
 
 ## 4. Share links
@@ -262,16 +280,16 @@ the website, reading documents automatically, sending documents to KennelOS.
 
 ## 7. Questions for the owner
 
-Each has a recommendation, used above; the build of that part waits for a yes.
+All answered by the owner on 2026-12-27.
 
 1. **Answered 2026-12-27: yes to both.** **Documents: can a family remove one, and does she keep them after they delete their
    account?** Recommended: yes to both. They can fix a mistake while they're here; after
    that she keeps what's left for the guarantee, and the page says so first.
-2. **Should she know hidden albums exist?** Recommended: no. A count invites an awkward
+2. **Answered 2026-12-27: no.** She isn't told that hidden albums exist, or how many. **Should she know hidden albums exist?** Recommended: no. A count invites an awkward
    question.
-3. **Are 500 photos and 30 albums a family right?** Recommended: start there; it's easy to raise.
-4. **Should a share link end by itself?** Recommended: no. Grandparents keep the link, and
+3. **Answered 2026-12-27: yes,** start with 30 albums and 500 photos a family. **Are 500 photos and 30 albums a family right?** Recommended: start there; it's easy to raise.
+4. **Answered 2026-12-27: no.** The family can turn one off any time. **Should a share link end by itself?** Recommended: no. Grandparents keep the link, and
    it can be turned off any time.
-5. **Are share links on for a breeder from the start?** Recommended: on for the first
+5. **Answered 2026-12-27:** on for the first breeder's site once she agrees; off for any other breeder until they turn it on. **Are share links on for a breeder from the start?** Recommended: on for the first
    breeder once she's agreed to it, off for any other until they turn it on, since the pages
    sit on their own web address.
