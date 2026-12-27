@@ -102,6 +102,7 @@ anyone outside the family.
 - The families' tabs (2026-11-25): five; the handbook second from last whenever she has one, Photos in the Vet visit tab's place once it goes, or fifth with no handbook. `PORTAL_VERSION` 10 on this branch (the owner's yes).
 - Phase 3: not started.
 - **Resources and the potty schedule:** built 2026-11-25 ([`plans/portal-resources-potty.md`](plans/portal-resources-potty.md)): three Quick-link pages (Resources, the potty schedule, Training from Furever's AKC content), her Resources and Potty guide screens, the potty task; in migration 0046. Not built: families ticking off training skills.
+- **Families' vet documents, albums and share links** ([`plans/portal-family-uploads.md`](plans/portal-family-uploads.md)): vet documents built 2026-12-27 (migration 0049), with a page with Back for every opened document and photo; `PORTAL_VERSION` 14. **Next:** albums, then share links, once the owner answers questions 2 to 5 in its section 7.
 - **More than one breeder:** planned 2026-11-24 ([`plans/portal-multi-breeder.md`](plans/portal-multi-breeder.md)).
   The data is already per site, and KennelOS's side works for any linked kennel (checked
   2026-11-25). Built 2026-11-25 (migration 0046): the vet rule as any count (hours or days)

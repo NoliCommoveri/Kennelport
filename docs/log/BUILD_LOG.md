@@ -3495,3 +3495,39 @@ website").
 - Tests: `outside-litters.test.js` (7) and one in `kennelos.test.js`; 570 pass. Checked
   the foster page and an outside litter's page at 390px and 1200px in Chromium. No
   version bump: nothing under `public/_kp/` changed.
+
+## 2026-12-27: families' vet documents, albums and share links planned
+
+- The plan: `docs/plans/portal-family-uploads.md`. Docs only, no code changed.
+- Found on the way: once the breeder accepts the first visit's record, the family has no
+  upload form left, and before that a second upload takes the first one's place. That's why
+  follow-up papers can't be added today.
+- It proposes changes to `family-portal.md` 10.1 (no inactivity delete while a family has
+  documents or albums) and 10.4 (a shared photo isn't copied to her library). That plan is
+  left as it is until the owner says yes.
+
+## 2026-12-27: vet documents built, and Back on every opened document
+
+- The owner: families can remove a document they added, and the breeder keeps vet documents
+  after an account is erased. Migration **0049** (nullable columns on `portal_files`, one
+  index), additive; it applies itself on the first request after the merge deploys.
+- Families: `/family/documents`, a Vet documents card on Records, a Quick link, and **Add a
+  follow-up document** on the Vet visit page once a record is in. It says at the top and
+  above the button that the kennel can see every document. A document never touches the vet
+  deadline or the acceptance, unless they choose the contract's first visit while none is in.
+- The breeder: a Vet documents card on the family's screen (kinds, ages, New), Today's "New
+  vet document" until she opens it, Recent activity, and Add to health records, which fills
+  in her form. Erased families' documents are linked in the Erased list.
+- The breeder reported that closing the app was the only way out of a document. Files opened
+  bare, with no Back in an installed app. Every document, contract, resource PDF and photo in
+  the portal and on a family's screen now opens on a page with Back at the top
+  (`portal/viewer.js`), in "See their portal" too. PDFs are drawn by pdf.js, since an iPhone
+  shows only the first page of a framed one. No prototype screen: its bar is the portal's
+  header, and the documents page is made of the timeline's dated rows and the card colours.
+- Wording drafted for the owner to reword: `pdocs.*`, `docview.*`, `ptoday.documents.*`,
+  `pactivity.document*`, `phist.document*`. Changed: `pf.erase_line`, `pfam.keeping` (the
+  12-month delete, which isn't built, leaves out families with vet documents), and the
+  families' parts of the privacy policy and terms, dated today.
+- Tests: `portal-documents.test.js` (9). Checked at 390px in Classic (light and dark),
+  Forest and Cream, and at 1200px, in Chromium; not on a real iPhone.
+- `portal.css` and `portal.js` changed: `PORTAL_VERSION` 14, the owner's yes.

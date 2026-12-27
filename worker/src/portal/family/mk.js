@@ -274,8 +274,8 @@ export function vetDone(c) {
   const { accepted, kennel, name } = c;
   return `<div class="sheet bleed">${vetHead(accepted ? `${esc(name)}'s vet visit is done` : 'Record uploaded: thank you', `<p>${c.seen}Record uploaded ${esc(c.uploaded)}.</p>
       <p class="notebox"><span class="ring">${lk('check')}</span>${accepted ? `Accepted by ${esc(kennel)}` : `${esc(kennel)} will check it`}</p>
-      <p><a class="btn line small" href="/family/file/${esc(c.proofId)}">${lk('file')}View the record</a></p>`)}
-    ${accepted ? '' : mkCard('file', 'Upload a different record', uploadForm('line wide', 'Upload'), { id: 'proof' })}</div>`;
+      <p><a class="btn line small" href="/family/file/${esc(c.proofId)}/view">${lk('file')}View the record</a></p>`)}
+    ${c.more}${accepted ? '' : mkCard('file', 'Upload a different record', uploadForm('line wide', 'Upload'), { id: 'proof' })}</div>`;
 }
 
 export function vet(c) {
@@ -285,7 +285,7 @@ export function vet(c) {
     ${mkCard('cal', p.vet_booked_at ? 'Your appointment' : 'I\'ve booked it', `<form method="post" action="/family/vet/booked" class="stack vf"><div class="two"><label for="v-day">Day<input id="v-day" type="date" name="day" value="${esc(c.day)}" required></label><label for="v-time">Time<input id="v-time" type="time" name="time" value="${esc(c.time)}"></label></div>
       <label for="v-clinic">Clinic <span class="muted">(if you like)</span><input id="v-clinic" name="clinic" value="${esc(p.vet_clinic ?? '')}" maxlength="120"></label>
       <button class="btn solid wide">${p.vet_booked_at ? 'Save changes' : 'I\'ve booked it'}</button></form>`, { id: 'booked' })}
-    ${mkCard('file', 'Upload the vet\'s record', `${c.proof ? `<p class="small"><span class="st ok">Uploaded</span> ${esc(c.uploaded)}${p.proof_accepted_at ? `, accepted by ${esc(c.kennel)}` : ''}. <a href="/family/file/${esc(c.proof.id)}">View it</a></p>` : '<p class="small">A photo or PDF, up to 10 MB.</p>'}
+    ${mkCard('file', 'Upload the vet\'s record', `${c.proof ? `<p class="small"><span class="st ok">Uploaded</span> ${esc(c.uploaded)}${p.proof_accepted_at ? `, accepted by ${esc(c.kennel)}` : ''}. <a href="/family/file/${esc(c.proof.id)}/view">View it</a></p>` : '<p class="small">A photo or PDF, up to 10 MB.</p>'}
       ${uploadForm(`${c.proof ? 'line' : 'solid'} wide`, c.proof ? 'Upload a new one' : 'Upload')}`, { id: 'proof' })}</div>`;
 }
 
@@ -296,10 +296,11 @@ export function records(c) {
   return `<section class="mk mypup"><span class="paw only-cream">${lk('paw')}</span>${BOSTON}<div class="mk-b"><p class="eyebrow mp">${lk('paw')}My puppy</p><h1 class="script">${esc(name)}</h1>
       <dl>${c.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></section>
     ${mkCard('syringe', 'Shots, tests and vet visits', c.records.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>What</th><th>Kind</th></tr></thead><tbody>${c.records.map(([d, what, note, kind]) => `<tr><td>${esc(d)}</td><td>${esc(what)}${note ? `<br><span class="small muted">${esc(note)}</span>` : ''}</td><td>${esc(kind)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">None recorded yet.</p>')}
-    ${mkCard('file', 'Papers', `${c.contractId ? `<a class="pinline" href="/family/file/${esc(c.contractId)}">${lk('file')}<u>Your contract</u></a>` : '<p class="muted">Your contract will be here once it\'s added.</p>'}${c.proofId ? `<a class="pinline" href="/family/file/${esc(c.proofId)}">${lk('steth')}<u>Vet visit record</u></a>` : ''}${c.potty ? `<a class="pinline" href="/family/potty">${lk('clock')}<u>Potty schedule</u></a>` : ''}${c.training ? `<a class="pinline" href="/family/training">${lk('award')}<u>Training</u></a>` : ''}`)}
+    ${c.vetDocs ? mkCard('steth', 'Vet documents', c.vetDocs, { id: 'vet-documents' }) : ''}
+    ${mkCard('file', 'Papers', `${c.contractId ? `<a class="pinline" href="/family/file/${esc(c.contractId)}/view">${lk('file')}<u>Your contract</u></a>` : '<p class="muted">Your contract will be here once it\'s added.</p>'}${c.proofId ? `<a class="pinline" href="/family/file/${esc(c.proofId)}/view">${lk('steth')}<u>Vet visit record</u></a>` : ''}${c.potty ? `<a class="pinline" href="/family/potty">${lk('clock')}<u>Potty schedule</u></a>` : ''}${c.training ? `<a class="pinline" href="/family/training">${lk('award')}<u>Training</u></a>` : ''}`)}
     ${c.bag}
     ${contacts(c, false)}
-    ${mkCard('image', `Photos of ${esc(name)}`, c.photos.length ? `<div class="gallery">${c.photos.map((ph) => `<a class="ph" href="/family/photo/${esc(ph.id)}"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a>`).join('')}</div>` : '<p class="muted">Photos will appear here.</p>', { id: 'photos' })}`;
+    ${mkCard('image', `Photos of ${esc(name)}`, c.photos.length ? `<div class="gallery">${c.photos.map((ph) => `<a class="ph" href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a>`).join('')}</div>` : '<p class="muted">Photos will appear here.</p>', { id: 'photos' })}`;
 }
 
 // What came home in the puppy's bag, on Records.

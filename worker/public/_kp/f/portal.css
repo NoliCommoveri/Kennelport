@@ -69,12 +69,12 @@ main { max-width: 64rem; margin: 0 auto; padding: var(--gut); display: grid; gap
 .card.narrow { max-width: 28rem; width: 100%; margin: 2rem auto; }
 
 label { display: grid; gap: .25rem; font-weight: 700; font-size: .86rem; }
-input { font: 400 1rem var(--f-body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r); padding: .55rem .65rem; min-height: 2.6rem; width: 100%; }
+input, select { font: 400 1rem var(--f-body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r); padding: .55rem .65rem; min-height: 2.6rem; width: 100%; }
 /* iPhone Safari gives date and time boxes a width of their own that outgrows the card:
    drawn plainly, they take the width they're given; their value sits left like other fields. */
 input:is([type="time"], [type="date"]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; }
 input::-webkit-date-and-time-value { text-align: left; }
-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.6rem; padding: .5rem 1rem; border-radius: var(--r); font: 700 .86rem/1.1 var(--f-body); letter-spacing: .02em; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; text-decoration: none; }
 .btn.solid { background: var(--accent); color: var(--accent-ink); }
 .btn.text { border: 0; padding: 0; min-height: 2rem; }
@@ -541,3 +541,11 @@ html.hb-js .hb .flip.l { transform-origin: right center; }
 /* The looks (portal/looks.js): pieces only a look other than Classic shows, each look's
    stylesheet in looks/ bringing them out. Classic keeps them hidden. */
 .hico, .lookonly { display: none; }
+
+/* A note on a green card, in Classic: paper, so it shows. */
+body:not([data-look]) .c-green .note { background: var(--surface); }
+/* Vet documents: Remove, folded away under a document, and the pages chosen so far. */
+.docrm { margin-top: .5rem; }
+.docrm > summary { cursor: pointer; color: var(--muted); display: inline-block; padding: .35rem 0; }
+.docrm form { margin: .3rem 0 0; }
+.docrm .btn { max-width: 100%; }

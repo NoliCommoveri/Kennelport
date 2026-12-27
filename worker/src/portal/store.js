@@ -163,7 +163,7 @@ export async function decryptEmail(env, stored) {
 
 const show = (v) => (v === null || v === undefined || v === '' ? null : String(v));
 
-function historyStatements(env, siteId, tbl, rowId, changes, by, at = now()) {
+export function historyStatements(env, siteId, tbl, rowId, changes, by, at = now()) {
   return Object.entries(changes).map(([field, [from, to]]) => env.DB.prepare(`INSERT INTO portal_history (site_id, tbl, row_id, field, old_value, new_value, changed_at, changed_by)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(siteId, tbl, rowId, field, show(from), show(to), at, by));
 }

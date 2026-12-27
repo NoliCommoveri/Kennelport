@@ -54,9 +54,9 @@ export function resourceScreen(site, x, i, count, programs, headings, { error, s
   const t = (k, v) => esc(say(k, v));
   const base = `/s/${esc(site.subdomain)}/portal/resources`;
   const shown = values ? { ...x, ...values } : x;
-  const open = x.kind === 'file' ? `${base}/${esc(x.id)}/file` : null;
+  const open = x.kind === 'file' ? `${base}/${esc(x.id)}/view` : null;
   return `${errorBox(error, say)}<form method="post" action="${base}/${esc(x.id)}" class="card"${x.kind === 'file' ? ' enctype="multipart/form-data"' : ''}><h1>${esc(x.title)}</h1>
-    ${open ? `<p><a href="${open}" target="_blank" rel="noopener">${t('pres.open_file')}</a></p>` : ''}
+    ${open ? `<p><a href="${open}">${t('pres.open_file')}</a></p>` : ''}
     <div class="fgrid">${fields(x.kind, shown, programs, headings, say)}<p><button class="primary">${t('pres.save')}</button></p></div></form>
     <section class="card"><div class="row">${i ? `<form method="post" action="${base}/${esc(x.id)}/up"><button>${t('pres.up')}</button></form>` : ''}${i < count - 1 ? `<form method="post" action="${base}/${esc(x.id)}/down"><button>${t('pres.down')}</button></form>` : ''}
     <form method="post" action="${base}/${esc(x.id)}/remove"><button class="link">${t(x.kind === 'file' ? 'pres.remove_file' : 'pres.remove')}</button></form></div></section>`;

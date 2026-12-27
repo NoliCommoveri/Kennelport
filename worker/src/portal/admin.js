@@ -39,6 +39,8 @@ import {
 } from './account.js';
 import { placementDuplicates, familyCandidates, mergePlacement, mergeFamily } from './merge.js';
 import { redirect, note, errorBox, pupName, familyFilters, sayHtml, suggestLabel, ZONE_NAMES, vetRuleSay } from './admin/parts.js';
+import { documentsCard, docLink, recordFrom, viewDocument, viewOne } from './admin/documents.js';
+import { newDocuments, erasedDocuments } from './documents.js';
 import { products, itemFields, whenWords, formOffset, templateScreen, readyForm } from './admin/templates.js';
 import { settingsScreen } from './admin/settings.js';
 import { pottyScreen } from './admin/potty.js';
@@ -115,6 +117,8 @@ export async function portalNeedsYou(env, siteId, now = new Date(), say = defaul
   const { results: unread } = await env.DB.prepare(`SELECT f.id, f.name, COUNT(*) AS n FROM portal_messages m JOIN portal_families f ON f.id = m.family_id
     WHERE m.site_id = ? AND m.sender = 'family' AND m.read_at IS NULL AND f.status = 'active' AND f.deleted_at IS NULL GROUP BY f.id`).bind(siteId).all();
   for (const f of unread) out.unshift({ href: `/portal/f/${f.id}#messages`, label: say.n('ptoday.messages', f.n, { family: f.name }), note: say('ptoday.messages_note') });
+  // Vet documents families added, until she opens them: one line a family.
+  for (const f of await newDocuments(env, siteId)) out.push({ href: `/portal/f/${f.id}#documents`, label: say.n('ptoday.documents', f.n, { name: f.pup }), note: f.name });
   const { results: losses } = await env.DB.prepare(`SELECT f.id, f.name FROM portal_placements p JOIN portal_families f ON f.id = p.family_id
     WHERE p.site_id = ? AND p.status = 'closed' AND p.closed_reason IN ('died', 'failed_health') AND p.picked_up_at IS NULL AND p.loss_note IS NULL AND f.status = 'active' AND f.deleted_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM portal_placements o WHERE o.family_id = f.id AND o.status = 'open')`).bind(siteId).all();
@@ -154,7 +158,7 @@ function familyPill(f, say) {
 }
 const shortDay = (iso, tz) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: tz });
 
-function familiesScreen(site, families, s, url, { deleted = [], erased = [], gone = [], waitlistCount = null, kennel, say = defaultSay } = {}, now = new Date()) {
+function familiesScreen(site, families, s, url, { deleted = [], erased = [], erasedDocs = new Map(), gone = [], waitlistCount = null, kennel, say = defaultSay } = {}, now = new Date()) {
   // site.portalUrl: set by handlePortalAdmin.
   const base = `/s/${esc(site.subdomain)}/portal`;
   // One row a family, whatever their open puppy records (listFamilies gives a row
@@ -195,7 +199,7 @@ function familiesScreen(site, families, s, url, { deleted = [], erased = [], gon
     <dl class="kv">${gone.map((t) => `<dt>${esc(shortDay(t.deleted_at, s.time_zone))}</dt><dd><b>${esc(t.label || say('familydupes.gone_no_name'))}</b>
       <form method="post" action="${base}/giveback" class="inline"><input type="hidden" name="kennelos_id" value="${esc(t.kennelos_id)}"><button class="link">${esc(say('familydupes.give_back'))}</button></form></dd>`).join('')}</dl></details>` : ''}
   ${erased.length ? `<details class="card"><summary>${esc(say('pfam.erased_title', { n: erased.length }))}</summary><p class="hint">${esc(say('pfam.erased_line'))}</p>
-    <dl class="kv">${erased.map((r) => `<dt>${esc(r.name)}</dt><dd><b>${esc(r.call_name || r.puppy_name)}</b>${r.picked_up_at ? ` · ${esc(say('pfam.went_home', { time: formatAt(r.picked_up_at, s.time_zone, { weekday: false }) }))}` : ''}${r.proof_file_id ? ` · <a href="${base}/file/${esc(r.proof_file_id)}">${esc(say('pfam.erased_vet'))}</a>${r.proof_accepted_at ? ` ${esc(say('pfam.erased_accepted'))}` : ''}` : ''}${r.contract_file_id ? ` · <a href="${base}/file/${esc(r.contract_file_id)}">${esc(say('pfam.erased_contract'))}</a>` : ''} <span class="hint">${esc(say('pfam.erased_on', { time: formatAt(r.erased_at, s.time_zone, { weekday: false }) }))}</span></dd>`).join('')}</dl></details>` : ''}`;
+    <dl class="kv">${erased.map((r) => `<dt>${esc(r.name)}</dt><dd><b>${esc(r.call_name || r.puppy_name)}</b>${r.picked_up_at ? ` · ${esc(say('pfam.went_home', { time: formatAt(r.picked_up_at, s.time_zone, { weekday: false }) }))}` : ''}${r.proof_file_id ? ` · <a href="${docLink(site, r.proof_file_id)}">${esc(say('pfam.erased_vet'))}</a>${r.proof_accepted_at ? ` ${esc(say('pfam.erased_accepted'))}` : ''}` : ''}${r.contract_file_id ? ` · <a href="${docLink(site, r.contract_file_id)}">${esc(say('pfam.erased_contract'))}</a>` : ''}${(erasedDocs.get(r.id) ?? []).map((d) => ` · <a href="${docLink(site, d.pages[0])}">${esc(d.title || say(`pdocs.type.${d.type}`))}</a>`).join('')} <span class="hint">${esc(say('pfam.erased_on', { time: formatAt(r.erased_at, s.time_zone, { weekday: false }) }))}</span></dd>`).join('')}</dl></details>` : ''}`;
 }
 
 // A puppy whose litter has left the website (portal/pups.js) stays the placement's
@@ -313,11 +317,13 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
       <dl class="kv">
         ${p.vet_deadline_at ? `<dt>${t('pf.deadline')}</dt><dd>${esc(formatAt(p.vet_deadline_at, s.time_zone, { zone: true }))}${Date.parse(p.vet_deadline_at) > now.getTime() ? ` · ${t('pf.left', { left: timeLeft(p.vet_deadline_at, now) })}` : ''}</dd>` : `<dt>${t('pf.deadline')}</dt><dd class="muted">${t('pf.deadline_starts', { rule: vetRuleSay(s.vet_rule, say).toLowerCase() })}</dd>`}
         <dt>${t('pf.booked_label')}</dt><dd>${p.vet_booked_at ? `${esc((p.vet_booked_for ?? '').replace('T', ' at '))}${p.vet_clinic ? `, ${esc(p.vet_clinic)}` : ''} <span class="muted small">${t('pf.their_entry')}</span>` : t('pf.not_yet')}</dd>
-        <dt>${t('pf.record')}</dt><dd>${proof ? `<a href="/s/${esc(site.subdomain)}/portal/file/${esc(proof.id)}">${t('pf.view')}</a> · ${t('pf.uploaded', { time: at(p.proof_uploaded_at) })}${p.proof_accepted_at ? ` · ${t('pf.accepted', { time: at(p.proof_accepted_at) })}` : ''}${p.proof_declined_at ? ` · ${t('pf.declined', { time: at(p.proof_declined_at) })}` : ''}` : t('pf.not_uploaded')}</dd>
+        <dt>${t('pf.record')}</dt><dd>${proof ? `<a href="${docLink(site, proof.id)}">${t('pf.view')}</a> · ${t('pf.uploaded', { time: at(p.proof_uploaded_at) })}${p.proof_accepted_at ? ` · ${t('pf.accepted', { time: at(p.proof_accepted_at) })}` : ''}${p.proof_declined_at ? ` · ${t('pf.declined', { time: at(p.proof_declined_at) })}` : ''}` : t('pf.not_uploaded')}</dd>
       </dl>
       ${proof && !p.proof_accepted_at ? `<div class="row">${form('accept', `<button class="primary">${t('pf.accept')}</button>`)}${p.proof_declined_at ? '' : form('decline', `<button>${t('pf.decline')}</button>`)}</div>
       ${p.proof_declined_at ? '' : `<p class="hint">${t('pf.decline_hint')}</p>`}` : ''}
     </section>`);
+    const vetDocs = await documentsCard(env, site, f.id, p.id, s.time_zone, url, say);
+    if (vetDocs) parts.push(vetDocs);
 
     // The checklist, the timeline and the programs, as this family has them.
     const steps = await stepsFor(env, site.id, p, await pupOf(env, site.id, p), s, { now, all: true, name });
@@ -403,10 +409,12 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
       ${addable.length ? form('extra', `<div class="row"><label>${t('pstay.add')}<select name="extra_id">${addable.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}${c.portal_delivery === 'stay' ? ` ${t('pstay.a_stay')}` : ''}</option>`).join('')}</select></label></div><p><button>${t('pf.add')}</button> <span class="hint">${t('pstay.add_hint')}</span></p>`) : cat.length ? '' : `<p class="hint">${t('pstay.on_website')}</p>`}</section>`);
 
     const records = await healthRecords(env, site.id, p.id);
-    parts.push(`<section class="card"><h2>${t('pf.records')}</h2>
+    // From a vet document's Add to health records: the form open, filled in from it.
+    const from = await recordFrom(env, site, p, s.time_zone, url.searchParams.get('doc'));
+    parts.push(`<section class="card" id="records"><h2>${t('pf.records')}</h2>
       ${records.length ? `<dl class="kv">${records.map((r) => `<dt>${esc(formatDay(r.given_on))}</dt><dd><b>${esc(r.name)}</b> · ${esc(recordKind(r))}${r.notes ? ` · ${esc(r.notes)}` : ''} ${form(`record/${esc(r.id)}/remove`, `<button class="link">${t('pf.remove')}</button>`)}</dd>`).join('')}</dl>` : `<p class="muted">${t('pf.records_none')}</p>`}
-      <details><summary>${t('pf.record_add')}</summary>${form('record', `<div class="fgrid"><div class="row"><label>${t('pf.record_kind')}<select name="type">${Object.keys(RECORD_TYPES).map((k) => `<option value="${k}">${t(`pchoice.record.${k}`)}</option>`).join('')}</select></label><label>${t('pf.record_date')}<input type="date" name="given_on" required></label></div>
-        <label>${t('pf.record_what')}<input name="name" required maxlength="120" placeholder="${t('pf.record_what_ph')}"></label><label>${t('pf.record_notes')}<input name="notes" maxlength="400"></label><p><button>${t('pf.add')}</button></p></div>`)}</details>
+      <details${from ? ' open' : ''}><summary>${t('pf.record_add')}</summary>${form('record', `<div class="fgrid"><div class="row"><label>${t('pf.record_kind')}<select name="type">${Object.keys(RECORD_TYPES).map((k) => `<option value="${k}"${from?.type === k ? ' selected' : ''}>${t(`pchoice.record.${k}`)}</option>`).join('')}</select></label><label>${t('pf.record_date')}<input type="date" name="given_on" value="${esc(from?.given_on ?? '')}" required></label></div>
+        <label>${t('pf.record_what')}<input name="name" value="${esc(from?.name ?? '')}" required maxlength="120" placeholder="${t('pf.record_what_ph')}"></label><label>${t('pf.record_notes')}<input name="notes" value="${esc(from?.notes ?? '')}" maxlength="400"></label><p><button>${t('pf.add')}</button></p></div>`)}</details>
     </section>`);
 
     // The photos the family sees of their puppy, each with Remove for this family only
@@ -414,7 +422,7 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
     // div (.lib-ph is drawn for a block box), the link inside it.
     const pics = await photosOf(env, site.id, p);
     const gone = await removedPhotosOf(env, site.id, p);
-    const thumb = (ph, act, label) => `<div><div class="lib-ph"><a href="/s/${esc(site.subdomain)}/photos/${esc(ph.id)}/full" target="_blank" rel="noopener"><img src="/s/${esc(site.subdomain)}/photos/${esc(ph.id)}/thumb" alt="${esc(ph.alt || say('portalphotos.photo'))}" loading="lazy"></a></div>
+    const thumb = (ph, act, label) => `<div><div class="lib-ph"><a href="${base}/see/${esc(ph.id)}"><img src="/s/${esc(site.subdomain)}/photos/${esc(ph.id)}/thumb" alt="${esc(ph.alt || say('portalphotos.photo'))}" loading="lazy"></a></div>
       ${form(`photo/${esc(ph.id)}/${act}`, `<button class="link">${esc(say(label))}</button>`)}</div>`;
     parts.push(`<section class="card" id="photos"><h2>${esc(say('portalphotos.title', { name }))}</h2>
       ${pics.length ? `<p class="hint">${esc(say('portalphotos.hint', { name }))}</p><div class="lib-grid">${pics.map((ph) => thumb(ph, 'remove', 'portalphotos.remove')).join('')}</div>` : `<p class="muted">${esc(say('portalphotos.none', { name }))}</p>`}
@@ -423,7 +431,7 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
 
     const contract = p.contract_file_id ? await getFile(env, site.id, p.contract_file_id) : null;
     parts.push(`<section class="card"><h2>${t('pf.contract')}</h2>
-      ${contract ? `<p><a href="/s/${esc(site.subdomain)}/portal/file/${esc(contract.id)}">${t('pf.contract_view')}</a> <span class="muted small">${t('pf.contract_added', { time: at(contract.uploaded_at) })}</span></p>` : `<p class="muted">${t('pf.contract_none')}</p>`}
+      ${contract ? `<p><a href="${docLink(site, contract.id)}">${t('pf.contract_view')}</a> <span class="muted small">${t('pf.contract_added', { time: at(contract.uploaded_at) })}</span></p>` : `<p class="muted">${t('pf.contract_none')}</p>`}
       <form method="post" action="${base}/contract" enctype="multipart/form-data"><label>${t(contract ? 'pf.contract_replace' : 'pf.contract_add')}<input type="file" name="file" accept="application/pdf,image/*" required></label><p><button>${t('pf.upload')}</button></p></form>
       ${contract ? form('contract-remove', `<button class="link">${t('pf.contract_remove')}</button>`) : ''}
     </section>`);
@@ -506,7 +514,7 @@ const LOG_KINDS = ['invite', 'vet_book', 'vet_pickup', 'vet_day_before', 'vet_mo
 const LOG_RESULTS = ['sent', 'outbox', 'failed', 'delivered', 'bounced'];
 const HISTORY_FIELDS = ['picked_up_at', 'pickup_state', 'vet_deadline_at', 'pickup_booked_at', 'go_home_on', 'puppy_id', 'puppy_name', 'call_name', 'microchip', 'registration_no', 'registration',
   'vet_booked_for', 'vet_clinic', 'vet_booked_at', 'proof_file_id', 'proof_uploaded_at', 'proof_accepted_at', 'proof_declined_at', 'contract_file_id', 'life_status', 'life_status_on', 'health_record', 'extra',
-  'extra_suggested', 'extra_declined', 'stay_update', 'account_erased', 'checklist', 'task', 'step_hidden', 'step_shown', 'task_day', 'program', 'program_code', 'merged'];
+  'extra_suggested', 'extra_declined', 'stay_update', 'account_erased', 'document', 'document_removed', 'checklist', 'task', 'step_hidden', 'step_shown', 'task_day', 'program', 'program_code', 'merged'];
 const HISTORY_UNDONE = ['checklist', 'task', 'program_code'];
 
 // ---------- routes ----------
@@ -533,7 +541,7 @@ export async function handlePortalAdmin({ env, request, url, site: signedInSite,
     const w = await waitlistCount(env, site);
     if (url.searchParams.get('show') === 'waitlist') return page(say('pfam.title'), await waitlistPart(env, site, kennel, w, say), tabs('families'));
     const families = await listFamilies(env, site.id);
-    return page(say('pfam.title'), familiesScreen(site, families, s, url, { deleted: await recentlyDeleted(env, site.id), erased: await erasedRecords(env, site.id), gone: await deletedForGood(env, site.id), waitlistCount: w.n, kennel, say }), tabs('families'));
+    return page(say('pfam.title'), familiesScreen(site, families, s, url, { deleted: await recentlyDeleted(env, site.id), erased: await erasedRecords(env, site.id), erasedDocs: await erasedDocuments(env, site.id, s.time_zone), gone: await deletedForGood(env, site.id), waitlistCount: w.n, kennel, say }), tabs('families'));
   }
   // The Portal tab (plan 7.3): what families see, in one place.
   if (rest === '/setup' && !post) return page(say('psetup.tab'), setupScreen(site, s, say), tabs('portal'));
@@ -674,7 +682,7 @@ export async function handlePortalAdmin({ env, request, url, site: signedInSite,
       ON CONFLICT (site_id) DO UPDATE SET training_off = excluded.training_off, updated_at = excluded.updated_at`).bind(site.id, form.get('on') ? 0 : 1, new Date().toISOString()).run();
     return redirect(`${home}/resources?note=saved#training`);
   }
-  const rsm = rest.match(/^\/resources(?:\/(new|[0-9a-f-]{36})(?:\/(up|down|remove|file))?)?$/);
+  const rsm = rest.match(/^\/resources(?:\/(new|[0-9a-f-]{36})(?:\/(up|down|remove|file|view))?)?$/);
   if (rsm) {
     const here = `${home}/resources`;
     const programs = await linkablePrograms(env, site.id);
@@ -689,10 +697,14 @@ export async function handlePortalAdmin({ env, request, url, site: signedInSite,
       if (!rsm[1]) return show();
       if (rsm[1] === 'new') return null;
       if (rsm[2] === 'file') return resourceFile(env, site.id, rsm[1]);
+      if (rsm[2] === 'view') {
+        const x = (await listResources(env, site.id)).find((i) => i.id === rsm[1] && i.kind === 'file');
+        return x ? viewOne({ title: x.title, src: `${here}/${x.id}/file`, type: x.type, back: `${here}/${x.id}` }, say) : null;
+      }
       if (!rsm[2]) return itemPage(rsm[1]);
       return null;
     }
-    if (!rsm[1] || rsm[2] === 'file') return null;
+    if (!rsm[1] || rsm[2] === 'file' || rsm[2] === 'view') return null;
     let values = null;
     try {
       if (rsm[2] === 'remove') { await removeResource(env, site.id, rsm[1]); return redirect(`${here}?note=removed`); }
@@ -776,9 +788,10 @@ export async function handlePortalAdmin({ env, request, url, site: signedInSite,
     }
   }
 
-  let fm = rest.match(/^\/file\/([0-9a-f-]{36})$/);
+  let fm = rest.match(/^\/file\/([0-9a-f-]{36})(\/view)?$/);
   if (fm && !post) {
     const file = await getFile(env, site.id, fm[1]);
+    if (file && fm[2]) return viewDocument(env, site, file, say);
     return file ? fileResponse(env, file) : new Response('Not found', { status: 404 });
   }
 
@@ -818,6 +831,9 @@ export async function handlePortalAdmin({ env, request, url, site: signedInSite,
     const link = await makeViewLink(env, site.id, familyId, user.admin && !member ? VIEW_AS_ADMIN : user.emailHash);
     return new Response(null, { status: 303, headers: { location: `${portalBase(env, site)}/family/view?t=${link}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
   }
+  // A photo of their puppy, on a page with Back.
+  const see = !post && action?.match(/^see\/([\w-]{1,64})$/);
+  if (see) return viewOne({ title: say('portalphotos.photo'), src: `/s/${site.subdomain}/photos/${see[1]}/full`, type: 'image/webp', back: `${home}/f/${familyId}#photos` }, say);
   if (!post) return action ? null : show();
 
   const fam = await getFamily(env, site.id, familyId);

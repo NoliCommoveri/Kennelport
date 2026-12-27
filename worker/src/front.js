@@ -8,8 +8,8 @@ import { SECURITY_HEADERS } from './lib/html.js';
 
 export const FRONT_CSP = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; frame-ancestors 'none'; base-uri 'none'";
 export const CONTACT = 'admin.kennelos@gmail.com';
-export const TERMS_UPDATED = '5 November 2026';
-export const PRIVACY_UPDATED = '5 November 2026';
+export const TERMS_UPDATED = '27 December 2026';
+export const PRIVACY_UPDATED = '27 December 2026';
 
 const STYLE = `
 @font-face { font-family: "Fraunces"; src: url("/_kp/fonts/fraunces-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -206,7 +206,7 @@ export function termsPage() {
 <h2 id="s9">9. Linking KennelOS</h2>
 <p>If you link KennelOS Pro, what it sends lands in your site's draft, and nothing reaches your visitors until you publish it. Each device links with its own one-time code. Unlinking stops every device, and what came from KennelOS stays on your site as ordinary content you can edit. Your use of KennelOS is governed by its own <a href="https://kennelos.app/terms.html">terms</a>.</p>
 <h2 id="s10">10. For families using a puppy portal</h2>
-<p>The portal belongs to your breeder's site. Your agreement about your puppy, its price, health guarantee and anything you buy is with the breeder, not with KennelPort; questions about them go to the breeder. Use the portal only for your own family, and keep its sign-in to yourself. Photos and stories you add stay yours; if you mark a photo OK for the breeder to use, they may post it. Product links in the portal may earn the breeder a referral fee. Your account and what you added are deleted after a long time without use, with warnings first, or at once if you delete it yourself, as KennelPort's privacy policy explains.</p>
+<p>The portal belongs to your breeder's site. Your agreement about your puppy, its price, health guarantee and anything you buy is with the breeder, not with KennelPort; questions about them go to the breeder. Use the portal only for your own family, and keep its sign-in to yourself. Photos and stories you add stay yours; if you mark a photo OK for the breeder to use, they may post it. Product links in the portal may earn the breeder a referral fee. Your account and what you added are deleted after a long time without use, with warnings first, or at once if you delete it yourself, except vet documents, which the breeder keeps with their sale records, as KennelPort's privacy policy explains.</p>
 <h2 id="s11">11. Sending a form on a breeder's site</h2>
 <p>Inquiries, reviews and applications you send go to that breeder, who decides what to do with them. Send only honest information about yourself. A review appears only if the breeder approves it.</p>
 <h2 id="s12">12. Acceptable use</h2>
@@ -295,11 +295,11 @@ export function privacyPage() {
 <p>A portal is switched on for a breeder's site by us. It holds:</p>
 <ul>
 <li><strong>Your account:</strong> your family name; your email addresses, each stored encrypted beside a keyed hash used to find it, never logged; sign-in codes and sessions (hashed); when you last used the portal.</li>
-<li><strong>Your puppy's records, as the breeder keeps them:</strong> the puppy's name, go-home and pickup times, microchip and registration number, vaccinations, preventatives and vet visits, your contract and vet-visit proof, the extras you bought, and an extended stay's weekly updates and photos.</li>
+<li><strong>Your puppy's records, as the breeder keeps them:</strong> the puppy's name, go-home and pickup times, microchip and registration number, vaccinations, preventatives and vet visits, your contract and vet-visit proof, the vet documents you add, the extras you bought, and an extended stay's weekly updates and photos.</li>
 <li><strong>What you do there:</strong> your checklist and timeline ticks, your messages with the breeder, the photos and notes you add, and clicks on the breeder's recommended products and your status in each (so they know who to remind). A history of changes to these records, with when and by whom.</li>
 <li><strong>Emails:</strong> a log of each one sent to you and whether it was delivered, as the breeder's evidence (for example, of vet-visit reminders). Resend tells us delivered or bounced; we don't keep the address it reports.</li>
 </ul>
-<p><strong>Erasing your account</strong> (Account, in the portal): your addresses, sign-in, messages, ticks and what you added are deleted at once. The breeder keeps their sale records (placement, health records, contract, vet proof and the reminder log) with your name only, because they may need them for a health guarantee. A breeder can also delete a family, undoable for 30 days.</p>
+<p><strong>Erasing your account</strong> (Account, in the portal): your addresses, sign-in, messages, ticks and what you added are deleted at once, except vet documents. The breeder keeps their sale records (placement, health records, contract, vet proof, vet documents and the reminder log) with your name only, because they may need them for a health guarantee. The breeder can see every vet document you add; you can remove one yourself at any time before you erase your account, which removes it for both of you. A breeder can also delete a family, undoable for 30 days.</p>
 
 <h2 id="p6">6. Emails we send</h2>
 <p>Sign-in codes, invitations, and the portal's emails to families (sign-in links, reminders, a stay's updates). Plain text, with no tracking pixels. We never send marketing email.</p>

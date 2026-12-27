@@ -27,7 +27,7 @@ export function vetVisits(site, families, s, now = new Date(), say = defaultSay)
 
 // Activity: what families did (ticks, uploads, bookings, programs), not page views. A
 // program's line is its own status words; the rest are the owner's (pactivity.*).
-export const ACTIVITY = new Set(['checklist', 'task', 'vet_booked_at', 'proof_uploaded_at', 'program', 'account_erased']);
+export const ACTIVITY = new Set(['checklist', 'task', 'vet_booked_at', 'proof_uploaded_at', 'document', 'document_removed', 'program', 'account_erased']);
 
 export async function activity(env, site, s, now = new Date(), say = defaultSay) {
   const { results } = await env.DB.prepare(`SELECT h.field, h.new_value, h.changed_at, f.id AS family_id, f.name FROM portal_history h
