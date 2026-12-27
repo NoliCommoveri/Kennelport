@@ -3530,5 +3530,4 @@ website").
   families' parts of the privacy policy and terms, dated today.
 - Tests: `portal-documents.test.js` (9). Checked at 390px in Classic (light and dark),
   Forest and Cream, and at 1200px, in Chromium; not on a real iPhone.
-- `portal.css` and `portal.js` changed: `PORTAL_VERSION` (13, already out) needs a bump, and
-  waits for the owner's yes. `versions.test.js` fails until then.
+- `portal.css` and `portal.js` changed: `PORTAL_VERSION` 14, the owner's yes.
