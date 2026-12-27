@@ -3495,3 +3495,13 @@ website").
 - Tests: `outside-litters.test.js` (7) and one in `kennelos.test.js`; 570 pass. Checked
   the foster page and an outside litter's page at 390px and 1200px in Chromium. No
   version bump: nothing under `public/_kp/` changed.
+
+## 2026-12-27: families' vet documents, albums and share links planned
+
+- The plan: `docs/plans/portal-family-uploads.md`. Docs only, no code changed.
+- Found on the way: once the breeder accepts the first visit's record, the family has no
+  upload form left, and before that a second upload takes the first one's place. That's why
+  follow-up papers can't be added today.
+- It proposes changes to `family-portal.md` 10.1 (no inactivity delete while a family has
+  documents or albums) and 10.4 (a shared photo isn't copied to her library). That plan is
+  left as it is until the owner says yes.
