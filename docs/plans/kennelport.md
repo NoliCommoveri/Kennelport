@@ -1257,9 +1257,10 @@ the same way Older puppies appears by itself once a litter's going-home date pas
 - **A bundle itself never deletes a photo, file, album or page;** only the 30-day cleanup
   does, and only for a litter that has left the site.
 - **A summary** after each bundle: "3 updated, 1 new (needs photos), 1 off the site.
-  Preview, then Publish." It lands in the manage app with a notice, so she finds it next
-  time she opens the app whether or not she was there when it arrived, and the changes
-  themselves appear in Publish's list like any other edit (section 4.1).
+  Preview, then Publish." It's on her KennelOS screen;
+  her home screen has one notice for everything unpublished, KennelOS's and her own
+  (2026-12-27), and the changes themselves appear in Publish's list like any other edit
+  (section 4.1).
 
 **Who owns which field:**
 - **From KennelOS (read-only in KennelPort while linked):** name, registered name, sex,

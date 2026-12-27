@@ -181,14 +181,15 @@ test('the Photos screen: Page photos | Profile photos, folded rows, and a pinned
 
   const sel = (fields, ids) => { const f = new URLSearchParams(fields); for (const x of ids) f.append('photos', x); return b.post('/photos/selected', f); };
   const changedAt = () => b.env.DB.raw.prepare('SELECT draft_changed_at AS t FROM sites WHERE id = ?').get(b.site.id).t;
-  const before = changedAt();
-  // Show on a profile, and take off it again: for her only, the draft unchanged.
+  // Show on a profile, and take off it again: the draft is marked, to be checked, since a
+  // dog's albums and a puppy's photos on the site follow the tags.
+  b.env.DB.raw.prepare('UPDATE sites SET draft_changed_at = NULL').run();
   let r = await sel({ act: 'tag', subject: `dog:${willow}`, tab: 'profile' }, [c]);
   assert.equal(r.headers.get('location'), '/s/akbostons/photos?tab=profile&note=onprofile');
   assert.deepEqual(b.tagsOf(c), [`dog:${willow}`]);
   await sel({ act: 'untag', subject: `dog:${willow}` }, [c]);
   assert.deepEqual(b.tagsOf(c), []);
-  assert.equal(changedAt(), before);
+  assert.ok(changedAt());
   // Nothing chosen, or not her profile: nothing changes.
   assert.match((await sel({ act: 'tag', subject: `dog:${willow}` }, [])).headers.get('location'), /note=pick_none$/);
   assert.match((await sel({ act: 'tag', subject: 'dog:00000000-0000-0000-0000-000000000000' }, [c])).headers.get('location'), /note=tagnone$/);

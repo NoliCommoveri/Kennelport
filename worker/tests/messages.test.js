@@ -68,7 +68,7 @@ test('the Inbox: unread count, open marks read, reply and copy, delete', async (
   assert.ok(t.env.DB.raw.prepare('SELECT read_at FROM inquiries').get().read_at);
   const after = await (await t.get('/s/akbostons')).text();
   assert.doesNotMatch(after, /<span class="count">/);
-  assert.doesNotMatch(after, /id="needs-you"/, 'nothing waiting: no Needs you card');
+  assert.doesNotMatch(after, /new message/, 'nothing waiting in the inbox');
   await t.post(`/s/akbostons/inbox/${id}/delete`);
   assert.equal(t.env.DB.raw.prepare('SELECT COUNT(*) AS n FROM inquiries').get().n, 0);
 });

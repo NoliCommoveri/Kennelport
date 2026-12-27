@@ -1078,7 +1078,9 @@ export async function applyBundle(env, device, body) {
   w.s.push(...litterClockStatements(env, site.id, w.t));
   w.s.push(env.DB.prepare('UPDATE sites SET draft_changed_at = ? WHERE id = ?').bind(w.t, site.id));
   w.s.push(env.DB.prepare('UPDATE links SET last_bundle_id = ?, last_bundle_at = ?, last_bundle_summary = ? WHERE id = ?').bind(clean.bundle_id, w.t, JSON.stringify(summary), device.id));
-  w.s.push(env.DB.prepare('INSERT INTO notices (id, site_id, kind, message, created_at) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), site.id, 'bundle', summary.text, w.t));
+  // Only the demo's home screen shows this (manage/index.js): a real site's changes are
+  // in its one notice of what's unpublished (manage/unpublished.js).
+  if (site.demo_step != null) w.s.push(env.DB.prepare('INSERT INTO notices (id, site_id, kind, message, created_at) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), site.id, 'bundle', summary.text, w.t));
   await env.DB.batch(w.s);
   return { summary, addresses: await publishedAddresses(env, site), site: await siteFacts(env, site) };
 }

@@ -82,7 +82,10 @@ const HOME = {
   'home.status.draft': 'Not published yet',
   'home.status.live': 'Live',
   'home.status.suspended': 'Switched off by KennelPort',
-  'home.unpublished': 'changes not published yet',
+  'home.changes.one': '{n} change ready to publish',
+  'home.changes.many': '{n} changes ready to publish',
+  'home.changes.first': 'Ready for its first publish',
+  'home.changes.more': 'and {n} more',
   'home.view': 'View my site',
   'home.preview': 'Preview changes',
   'home.share': 'Share',
@@ -100,6 +103,11 @@ const HOME = {
   'home.needs.leaving.one': '{n} litter leaving your site',
   'home.needs.leaving.many': '{n} litters leaving your site',
   'home.needs.leaving.note': 'Keep or remove',
+  'home.needs.dog_photos.one': '{n} dog needs a photo',
+  'home.needs.dog_photos.many': '{n} dogs need a photo',
+  'home.needs.litter_photos.one': '{n} litter needs photos',
+  'home.needs.litter_photos.many': '{n} litters need photos',
+  'home.needs.photos.more': '{names} and {n} more',
   'home.tile.puppies': 'Puppies',
   'home.tile.puppies.note': 'Statuses at a glance',
   'home.tile.litters': 'Litters',
@@ -146,7 +154,10 @@ const HOME = {
 };
 const HOME_WHERE = {
   'home.status.draft': 'Her site\'s status, before its first publish', 'home.status.live': 'Her site\'s status, once published',
-  'home.status.suspended': 'Her site\'s status, when KennelPort has switched it off', 'home.unpublished': 'After the status, while there are changes to publish',
+  'home.status.suspended': 'Her site\'s status, when KennelPort has switched it off', 
+  'home.changes.one': 'Her website, with one change to publish', 'home.changes.many': 'Her website, with more than one change to publish ({n})',
+  'home.changes.first': 'Her website, before its first publish', 'home.changes.more': 'Under the first few changes, when there are more ({n})',
+  'home.needs.photos.more': 'Needs you: which dogs or litters need a photo, when there are more than three ({names}, {n})',
   'home.needs': 'Heading over what\'s waiting for her', 'home.setup.note': 'Set up your site: the line under its heading',
 };
 
@@ -637,15 +648,10 @@ const SCREEN_LINES = {
   "lists.health_results": ["lists", "Line", "Health results"],
   "lists.puppies": ["lists", "Line", "Puppies"],
   // Her home screen's own lines (index.js siteHome), with the family portal's Today.
-  "home.review_and_publish_3": ["home", "Link", "Review and publish"],
-  "home.done_2": ["home", "Button", "Done"],
   "home.today": ["home", "Line", "Today"],
   "home.website": ["home", "Line", "Website"],
-  "home.changes_not_published_yet": ["home", "Part of a line", "Changes not published yet"],
   "home.review_and_publish_2": ["home", "Link", "Review and publish"],
   "home.needs_you": ["home", "Heading", "Needs you"],
-  "home.review_and_publish": ["home", "Link", "Review and publish"],
-  "home.done": ["home", "Button", "Done"],
   "home.today_2": ["home", "Line", "Today"],
   "home.all_caught_up": ["home", "Line", "All caught up"],
   "home.nothing_needs_you_right": ["home", "Part of a line", "Nothing needs you right now."],
@@ -1157,7 +1163,7 @@ const SUFFIX = {
   note: 'the line under it', one: 'its count, for one', many: 'its count, for more than one', leaving: 'while litters are leaving her site',
   online: 'while KennelOS takes her applications', linked: 'while linked to KennelOS', offered: 'when she could link KennelOS', waiting: 'linked, before the first update',
 };
-const NEEDS = { messages: 'new messages', site_messages: 'new messages from her website (with the family portal)', reviews: 'reviews to approve', leaving: 'litters leaving her site' };
+const NEEDS = { messages: 'new messages', site_messages: 'new messages from her website (with the family portal)', reviews: 'reviews to approve', leaving: 'litters leaving her site', dog_photos: 'dogs on her site with no photo', litter_photos: 'litters on her site with no photos' };
 function homeWhere(k, t) {
   if (HOME_WHERE[k]) return HOME_WHERE[k];
   const parts = k.split('.');

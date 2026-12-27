@@ -1,9 +1,11 @@
 import { chunks, placeholders } from './lib/sql.js';
 // What each photo is of (migration 0005), so pickers can offer a dog's own photos
 // first. A subject is "dog:<id>", "litter:<id>", "puppy:<id>", "extra:<id>",
-// "product:<id>", "page:home" or "page:about". Tags are for the breeder only: nothing here is
-// published, and changing them doesn't mark the draft as changed.
+// "product:<id>", "page:home" or "page:about". The tags themselves are
+// never published, but a dog's albums and a puppy's photos on the site follow them, so
+// changing one marks the draft to be checked (manage/unpublished.js).
 
+const touch = (env, siteId) => env.DB.prepare('UPDATE sites SET draft_changed_at = ? WHERE id = ?').bind(new Date().toISOString(), siteId);
 const PAGE_SUBJECTS = { 'page:home': 'Home page', 'page:about': 'Our story', 'page:logo': 'Your logo', 'page:partners': 'Partner kennel logos' };
 
 // Every subject on the site that a photo can be of, with the name the breeder
@@ -48,11 +50,11 @@ export async function tagPhotos(env, siteId, photoIds, subjectList) {
     results.push(...(await env.DB.prepare(`SELECT id FROM photos WHERE site_id = ? AND removed_at IS NULL AND id IN (${placeholders(part)})`).bind(siteId, ...part).all()).results);
   }
   const stmts = results.flatMap((p) => subs.map((s) => env.DB.prepare('INSERT OR IGNORE INTO photo_tags (site_id, photo_id, subject) VALUES (?, ?, ?)').bind(siteId, p.id, s)));
-  if (stmts.length) await env.DB.batch(stmts);
+  if (stmts.length) await env.DB.batch([...stmts, touch(env, siteId)]);
 }
 
 export async function untagPhoto(env, siteId, photoId, subject) {
-  await env.DB.prepare('DELETE FROM photo_tags WHERE site_id = ? AND photo_id = ? AND subject = ?').bind(siteId, photoId, subject).run();
+  await env.DB.batch([env.DB.prepare('DELETE FROM photo_tags WHERE site_id = ? AND photo_id = ? AND subject = ?').bind(siteId, photoId, subject), touch(env, siteId)]);
 }
 
 // A record is gone: its tags go too (a litter takes its puppies' with it).
