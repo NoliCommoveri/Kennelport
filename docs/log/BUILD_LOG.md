@@ -3559,3 +3559,4 @@ website").
 - Tests: `portal-albums.test.js` (15), and albums added to the backup and card colour tests.
   Checked in Chromium on a made-up address at 390px and 1200px in Classic (light and dark),
   Forest and Cream, with large photos carrying a location; not on a real iPhone.
+- `portal.css` and `portal.js` changed: `PORTAL_VERSION` 15, the owner's yes.
