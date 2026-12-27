@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { makeEnv, call, addSite } from './helpers/env.js';
+import { createAlbum, addAlbumPhoto } from '../src/portal/albums.js';
 import { webp } from './helpers/images.js';
 
 const { BACKUP_TABLES, BACKUP_FORMAT, exportBackup, restoreBegin } = await import('../src/backup.js');
@@ -118,8 +119,12 @@ test('the puppy portal, the KennelOS link and the page builds come back too', as
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-03-10T15:00:00Z') });
   const from = await makeEnv(KEYS);
   const { id } = await makeDemoSite(from);
+  // A family's own albums, one shown to the breeder and one not.
+  const fam = from.DB.raw.prepare('SELECT id FROM portal_families WHERE site_id = ?').get(id).id;
+  for (const sees of ['0', '1']) await addAlbumPhoto(from, id, fam, await createAlbum(from, id, fam, { name: `Album ${sees}`, sees }), { full: webp(1600, 1200), thumb: webp(400, 300) });
   const before = await everything(from, id);
-  for (const table of ['portal_families', 'portal_emails', 'portal_placements', 'portal_bag_items', 'litters', 'puppies']) assert.ok(before.tables[table].length > 0, `${table} has rows to carry`);
+  assert.equal(Object.keys(before.files).filter((k) => k.includes('/portal/family/')).length, 4);
+  for (const table of ['portal_albums', 'portal_album_photos', 'portal_families', 'portal_emails', 'portal_placements', 'portal_bag_items', 'litters', 'puppies']) assert.ok(before.tables[table].length > 0, `${table} has rows to carry`);
 
   const doc = await exportBackup(from, id);
   assert.equal(doc.format, BACKUP_FORMAT);

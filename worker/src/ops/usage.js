@@ -25,7 +25,7 @@ export async function usageNumbers(env, now = new Date()) {
   const one = (sql, ...args) => env.DB.prepare(sql).bind(...args).first();
   const all = async (sql, ...args) => (await env.DB.prepare(sql).bind(...args).all()).results;
 
-  const [sites, sitesNew, photos, photosNew, removed, snaps, mailMonth, mailToday, messages, messagesNew, accounts, push] = await Promise.all([
+  const [sites, sitesNew, photos, photosNew, removed, snaps, albums, mailMonth, mailToday, messages, messagesNew, accounts, push] = await Promise.all([
     // Demo sites (kennelos/demo.js) aren't breeders' sites: not counted.
     all('SELECT status, COUNT(*) AS n FROM sites WHERE demo_step IS NULL GROUP BY status'),
     one('SELECT COUNT(*) AS n FROM sites WHERE created_at >= ? AND demo_step IS NULL', monthStart),
@@ -33,6 +33,7 @@ export async function usageNumbers(env, now = new Date()) {
     one('SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes FROM photos WHERE created_at >= ?', monthStart),
     one('SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes FROM photos WHERE removed_at IS NOT NULL AND purged_at IS NULL'),
     one('SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes FROM snapshots'),
+    one('SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS bytes FROM portal_album_photos'),
     all('SELECT kind, SUM(n) AS n FROM mail_counts WHERE day >= ? GROUP BY kind ORDER BY kind', monthStart),
     one('SELECT COALESCE(SUM(n), 0) AS n FROM mail_counts WHERE day = ?', today),
     one('SELECT COUNT(*) AS n FROM inquiries'),
@@ -44,8 +45,8 @@ export async function usageNumbers(env, now = new Date()) {
     month,
     sites: Object.fromEntries(sites.map((s) => [s.status, s.n])),
     sitesNew: sitesNew.n,
-    photos, photosNew, removed, snaps,
-    r2Bytes: photos.bytes + removed.bytes + snaps.bytes,
+    photos, photosNew, removed, snaps, albums,
+    r2Bytes: photos.bytes + removed.bytes + snaps.bytes + albums.bytes,
     mail: { byKind: Object.fromEntries(mailMonth.map((m) => [m.kind, m.n])), month: mailMonth.reduce((t, m) => t + m.n, 0), today: mailToday.n },
     messages: messages.n, messagesNew: messagesNew.n,
     accounts,
@@ -64,6 +65,7 @@ export async function usageSection(env, now = new Date()) {
     ['Photos on sites', `${u.photosNew.n} added`, `${u.photos.n} · ${size(u.photos.bytes)}`, ''],
     ['Removed photos still in R2', '', `${u.removed.n} · ${size(u.removed.bytes)}`, 'Deleted by the daily cleanup once no kept version uses them'],
     ['Published versions kept', '', `${u.snaps.n} · ${size(u.snaps.bytes)}`, ''],
+    ['Photos in families\' albums', '', `${u.albums.n} · ${size(u.albums.bytes)}`, ''],
     ['R2 storage', '', size(u.r2Bytes), `10 GB · ${pct(u.r2Bytes, R2_FREE_BYTES)} used`],
     [outbox ? 'Emails (staging outbox, not sent)' : 'Emails sent', `${u.mail.month}${kinds ? ` (${kinds})` : ''}`, `${u.mail.today} today`, `${MAIL_FREE_MONTH.toLocaleString('en-US')} a month · ${pct(u.mail.month, MAIL_FREE_MONTH)} used; ${MAIL_FREE_DAY} a day`],
     ['Messages from site forms', `${u.messagesNew} received`, `${u.messages} kept`, 'Deleted after 90 days'],

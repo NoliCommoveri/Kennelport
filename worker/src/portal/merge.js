@@ -11,7 +11,7 @@
 // What she typed wins, as when the feed links a record (plan 3.1): her values stay,
 // marked hers, with KennelOS's different one waiting as "KennelOS has a newer value";
 // KennelOS fills the blanks. Everything hers moves across (files, shots, ticks,
-// programs, extras, photos, the reminder log, messages, addresses, history), and
+// programs, extras, photos, albums, the reminder log, messages, addresses, history), and
 // the typed record goes. Each merge is one batch, so it happens whole or not at all.
 import { PortalError, PLACEMENT_FIELDS } from './store.js';
 
@@ -138,7 +138,7 @@ export async function mergeFamily(env, siteId, aId, bId) {
   await env.DB.batch([
     env.DB.prepare(`UPDATE portal_families SET ${cols.map((c) => `${c} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).bind(...cols.map((c) => set[c]), at, k.id),
     ...stmts,
-    ...['portal_emails', 'portal_sessions', 'portal_messages', 'portal_email_log', 'portal_clicks', 'portal_placements']
+    ...['portal_emails', 'portal_sessions', 'portal_messages', 'portal_email_log', 'portal_clicks', 'portal_placements', 'portal_albums', 'portal_album_photos']
       .map((t) => env.DB.prepare(`UPDATE ${t} SET family_id = ? WHERE family_id = ?`).bind(k.id, h.id)),
     env.DB.prepare("UPDATE portal_history SET row_id = ? WHERE site_id = ? AND tbl = 'portal_families' AND row_id = ?").bind(k.id, siteId, h.id),
     env.DB.prepare("DELETE FROM portal_suggestions WHERE tbl = 'portal_families' AND row_id = ?").bind(h.id),

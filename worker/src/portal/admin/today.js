@@ -8,6 +8,7 @@ import { vetStatus, formatAt, timeLeft, clockRunning, formatDay } from '../vet.j
 import { roundPhoto } from '../../manage/hub.js';
 import { pupName, familyFilters, sayHtml, vetRuleSay } from './parts.js';
 import { getSettings, listFamilies } from '../store.js';
+import { newAlbumPhotos } from '../albums.js';
 import { defaultSay } from '../../manage/wording.js';
 
 // Vet visits: each placement with its status in words and time left, red only when in trouble.
@@ -26,16 +27,20 @@ export function vetVisits(site, families, s, now = new Date(), say = defaultSay)
 }
 
 // Activity: what families did (ticks, uploads, bookings, programs), not page views. A
-// program's line is its own status words; the rest are the owner's (pactivity.*).
+// program's line is its own status words; the rest are the owner's (pactivity.*). Photos
+// are counted as they stand, from the albums she can see now (portal/albums.js), so an
+// album turned off takes its lines with it; the line doesn't name the album.
 export const ACTIVITY = new Set(['checklist', 'task', 'vet_booked_at', 'proof_uploaded_at', 'document', 'document_removed', 'program', 'account_erased']);
 
 export async function activity(env, site, s, now = new Date(), say = defaultSay) {
+  const since = new Date(now.getTime() - 14 * 86400000).toISOString();
   const { results } = await env.DB.prepare(`SELECT h.field, h.new_value, h.changed_at, f.id AS family_id, f.name FROM portal_history h
     JOIN portal_placements p ON p.id = h.row_id AND h.tbl = 'portal_placements' JOIN portal_families f ON f.id = p.family_id
     WHERE h.site_id = ? AND h.changed_by = 'family' AND h.changed_at > ? AND h.new_value IS NOT NULL AND f.status = 'active' AND f.deleted_at IS NULL
-    ORDER BY h.id DESC LIMIT 60`).bind(site.id, new Date(now.getTime() - 14 * 86400000).toISOString()).all();
-  const rows = results.filter((h) => ACTIVITY.has(h.field)).slice(0, 15);
-  const what = (h) => (h.field === 'program' ? h.new_value.replace(/^./, (c) => c.toUpperCase()) : say(`pactivity.${h.field}`, { item: h.new_value }));
+    ORDER BY h.id DESC LIMIT 60`).bind(site.id, since).all();
+  const photos = (await newAlbumPhotos(env, site.id, since)).map((x) => ({ field: 'photos', new_value: x.n, changed_at: x.at, family_id: x.family_id, name: x.name }));
+  const rows = [...results.filter((h) => ACTIVITY.has(h.field)), ...photos].sort((a, b) => b.changed_at.localeCompare(a.changed_at)).slice(0, 15);
+  const what = (h) => (h.field === 'program' ? h.new_value.replace(/^./, (c) => c.toUpperCase()) : h.field === 'photos' ? say.n('pactivity.photos', h.new_value) : say(`pactivity.${h.field}`, { item: h.new_value }));
   return `<section class="card" id="activity"><h2>${esc(say('ptoday.activity_title'))}</h2>${rows.length
     ? `<ul class="list">${rows.map((h) => `<li><span class="grow"><a class="rowlink" href="/s/${esc(site.subdomain)}/portal/f/${esc(h.family_id)}"><b>${esc(h.name)}</b></a><br><span class="small">${esc(what(h))}</span></span><span class="small muted">${esc(formatAt(h.changed_at, s.time_zone, { weekday: false }))}</span></li>`).join('')}</ul>`
     : `<p class="muted">${esc(say('ptoday.activity_none'))}</p>`}</section>`;

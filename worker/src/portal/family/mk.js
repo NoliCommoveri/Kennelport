@@ -300,7 +300,7 @@ export function records(c) {
     ${mkCard('file', 'Papers', `${c.contractId ? `<a class="pinline" href="/family/file/${esc(c.contractId)}/view">${lk('file')}<u>Your contract</u></a>` : '<p class="muted">Your contract will be here once it\'s added.</p>'}${c.proofId ? `<a class="pinline" href="/family/file/${esc(c.proofId)}/view">${lk('steth')}<u>Vet visit record</u></a>` : ''}${c.potty ? `<a class="pinline" href="/family/potty">${lk('clock')}<u>Potty schedule</u></a>` : ''}${c.training ? `<a class="pinline" href="/family/training">${lk('award')}<u>Training</u></a>` : ''}`)}
     ${c.bag}
     ${contacts(c, false)}
-    ${mkCard('image', `Photos of ${esc(name)}`, c.photos.length ? `<div class="gallery">${c.photos.map((ph) => `<a class="ph" href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a>`).join('')}</div>` : '<p class="muted">Photos will appear here.</p>', { id: 'photos' })}`;
+    ${mkCard('image', `Photos of ${esc(name)}`, `${c.photos.length ? `<div class="gallery">${c.photos.map((ph) => `<a class="ph" href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a>`).join('')}</div>` : '<p class="muted">Photos will appear here.</p>'}<p><a class="btn line small" href="/family/photos#albums">Your own albums</a></p>`, { id: 'photos' })}`;
 }
 
 // What came home in the puppy's bag, on Records.
