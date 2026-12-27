@@ -33,6 +33,9 @@ import { messagesOpen, thread, unreadFrom, markRead, familyWrites, isLoss, erase
 import { TYPE_ICON, SPRITE, ic } from './family/icons.js';
 import { skillsList, updateCard, stayContext } from './family/stay.js';
 import { active } from './family/parts.js';
+import { papersFor, documentsOf, addDocument, removeDocument, MAX_UPLOAD_BYTES, TOO_BIG } from './documents.js';
+import { documentsBody, latest, sees } from './family/documents.js';
+import { viewerPage } from './viewer.js';
 import { shownResources, grouped, resourceFile } from './resources.js';
 import { pottySchedule, limitsLine, weeksOld, guideText, guideHtml, getPotty, savePotty, removePotty, POTTY_DEFAULTS } from './potty.js';
 import { TRACKS, trackOf, programOf, sections, TRAINING_QUICK_WEEKS } from './training.js';
@@ -40,7 +43,7 @@ import * as mk from './family/mk.js';
 import { HOME_SECTIONS, portalHomeFor, cardShows, recolour } from './home.js';
 import { familyBag } from './bag.js';
 import { pupOf, photosOf } from './pups.js';
-import { servePhoto, serveFile, goToProgram } from './family/files.js';
+import { servePhoto, serveFile, viewFile, viewPhoto, goToProgram } from './family/files.js';
 import { redeemViewLink, currentView, viewCookie } from './view.js';
 import { sampleDay, sampleDayOf, sampleCookie, sampleRows, sampleDb, SAMPLE_PRESETS, SAMPLE_DAYS } from './sample.js';
 import { sayer, everyWording, siteWording } from '../manage/wording.js';
@@ -511,7 +514,7 @@ async function homePage(env, site, fam, now = new Date()) {
   const pottyAge = weeksOld(pup?.born_on, localParts(now, s.time_zone).ymd);
   const potty = live && !s.potty_off && (pottyAge === null || pottyAge < (s.timing?.potty_until_weeks ?? 26));
   const training = live && !s.training_off && (pottyAge === null || pottyAge < TRAINING_QUICK_WEEKS);
-  const quick = [...(chapters.length ? [['/family/handbook', 'book', 'Handbook']] : []), ...(resources ? [['/family/resources', 'link', 'Resources']] : []), ...(potty ? [['/family/potty', 'clock', 'Potty schedule']] : []), ...(training ? [['/family/training', 'award', 'Training']] : []), [stay ? '/family/stay' : '/family/timeline', stay ? 'award' : 'calendar', stay ? 'Stay updates' : 'Timeline'], ['/family/vet', 'stethoscope', 'Vet visit'], ['/family/records', 'file', 'Records'],
+  const quick = [...(chapters.length ? [['/family/handbook', 'book', 'Handbook']] : []), ...(resources ? [['/family/resources', 'link', 'Resources']] : []), ...(potty ? [['/family/potty', 'clock', 'Potty schedule']] : []), ...(training ? [['/family/training', 'award', 'Training']] : []), [stay ? '/family/stay' : '/family/timeline', stay ? 'award' : 'calendar', stay ? 'Stay updates' : 'Timeline'], ['/family/vet', 'stethoscope', 'Vet visit'], ['/family/records', 'file', 'Records'], ...(p.picked_up_at ? [['/family/documents', 'syringe', 'Vet documents']] : []),
     ['/family/records#photos', 'paw', 'Photos'], ['/family/messages', 'message', 'Messages'], ...(chapters.length ? [] : [['/family/account', 'user', 'Account']])];
   // The food band above the contacts (the owner, 2026-11-21). Each piece has its own
   // colour (portal.css, Card colours); Quick links, last and always there, is green
@@ -712,6 +715,23 @@ async function timelinePage(env, site, fam, { error } = {}, now = new Date()) {
   return frame(site, 'Timeline', body, { fam, tab: '/family/timeline', status: error ? 400 : 200 });
 }
 
+// Once the first visit's record is in: the way to add its follow-ups (portal/documents.js).
+const moreVet = (kennel, card) => card(`<p>Add follow-ups, test results, vaccines and receipts to your vet documents, any time. ${esc(sees(kennel))}</p><p><a class="btn solid" href="/family/documents#add">Add a follow-up document</a></p>`, 'Another paper from the vet?');
+
+// Vet documents (portal/documents.js): the puppy picked, the one from the form, or the
+// current one. Open whatever has happened since pickup, so nobody loses their papers.
+async function documentsPage(env, site, fam, { pup = null, error, values, note } = {}, now = new Date()) {
+  const pups = await papersFor(env, site.id, fam.familyId);
+  if (!pups.length) return redirect('/family');
+  const p = pups.find((x) => x.id === pup) ?? pups[0];
+  const s = await getSettings(env, site.id);
+  const body = documentsBody({
+    p, pups, docs: await documentsOf(env, site.id, p, s.time_zone), born: (await pupOf(env, site.id, p))?.born_on, kennel: site.kennel_name || site.subdomain,
+    today: localParts(now, s.time_zone).ymd, v: values, error,
+  });
+  return frame(site, 'Vet documents', `${noteBox(note)}${body}`, { fam, page: 'documents', mkp: true, status: error ? 400 : 200 });
+}
+
 async function vetPage(env, site, fam, { error, note } = {}, now = new Date()) {
   const { p, s } = await loadContext(env, site, fam);
   if (!p) return noPlacement(site, fam);
@@ -724,7 +744,7 @@ async function vetPage(env, site, fam, { error, note } = {}, now = new Date()) {
     const accepted = Boolean(p.proof_accepted_at);
     const seen = p.vet_booked_for ? `Seen ${esc(bookedWords(p.vet_booked_for))}${p.vet_clinic ? ` at ${esc(p.vet_clinic)}` : ''}. ` : p.vet_clinic ? `Seen at ${esc(p.vet_clinic)}. ` : '';
     if (isLook(site)) {
-      const page = mk.vetDone({ accepted, kennel, name, seen, uploaded: formatAt(p.proof_uploaded_at, s.time_zone), proofId: proof.id });
+      const page = mk.vetDone({ accepted, kennel, name, seen, uploaded: formatAt(p.proof_uploaded_at, s.time_zone), proofId: proof.id, more: moreVet(kennel, (body, title) => mk.mkCard('file', title, body, { id: 'more' })) });
       return frame(site, 'Vet visit', `${noteBox(note)}${errorBox(error)}${page}`, { mkp: true, fam, tab: fam.vetTab ? '/family/vet' : null, page: 'vet', status: error ? 400 : 200 });
     }
     const done = `${noteBox(note)}${errorBox(error)}
@@ -732,8 +752,9 @@ async function vetPage(env, site, fam, { error, note } = {}, now = new Date()) {
     <h1>${accepted ? `${esc(name)}'s vet visit is done` : 'Record uploaded: thank you'}</h1>
     <p>${seen}Record uploaded ${esc(formatAt(p.proof_uploaded_at, s.time_zone))}.</p>
     <p class="status ok">${ic('check')} ${accepted ? `Accepted by ${esc(kennel)}` : `${esc(kennel)} will check it`}</p>
-    <p><a class="btn line small" href="/family/file/${esc(proof.id)}">${ic('file')} View the record</a></p>
+    <p><a class="btn line small" href="/family/file/${esc(proof.id)}/view">${ic('file')} View the record</a></p>
   </section>
+  ${moreVet(kennel, (body, title) => `<section class="card c-green" id="more"><h2>${hh('file')}${title}</h2>${body}</section>`)}
   ${accepted ? '' : `<details class="card c-paper" id="proof"><summary><b>Upload a different record</b></summary>
     <form method="post" action="/family/vet/proof" enctype="multipart/form-data" class="stack">
       <label>A photo or PDF, up to 10 MB<input type="file" name="file" accept="image/*,application/pdf" required></label>
@@ -765,7 +786,7 @@ async function vetPage(env, site, fam, { error, note } = {}, now = new Date()) {
       <button class="btn ${p.vet_booked_at ? 'line' : 'solid'}">${p.vet_booked_at ? 'Save changes' : 'I\'ve booked it'}</button>
     </form></section>
   <section class="card c-green" id="proof"><h2>${hh('file')}Upload the vet's record</h2>
-    ${proof ? `<p class="status ok">${ic('check')} Uploaded ${esc(formatAt(p.proof_uploaded_at, s.time_zone))}${p.proof_accepted_at ? `, accepted by ${esc(site.kennel_name || site.subdomain)}` : ''}. <a href="/family/file/${esc(proof.id)}">View it</a></p>` : ''}
+    ${proof ? `<p class="status ok">${ic('check')} Uploaded ${esc(formatAt(p.proof_uploaded_at, s.time_zone))}${p.proof_accepted_at ? `, accepted by ${esc(site.kennel_name || site.subdomain)}` : ''}. <a href="/family/file/${esc(proof.id)}/view">View it</a></p>` : ''}
     <form method="post" action="/family/vet/proof" enctype="multipart/form-data" class="stack">
       <label>A photo or PDF, up to 10 MB<input type="file" name="file" accept="image/*,application/pdf" required></label>
       <button class="btn ${proof ? 'line' : 'solid'}">${ic('upload')} ${proof ? 'Upload a new one' : 'Upload'}</button>
@@ -785,12 +806,38 @@ function bagBand(items, name, kennel, s) {
     <ul class="hl bag">${items.map(row).join('')}</ul></section>${items.some((x) => x.program) ? disclosure(s) : ''}`;
 }
 
+async function documentsPost(env, site, fam, request, path) {
+  let pup = null;
+  let values;
+  try {
+    if (Number(request.headers.get('content-length') ?? 0) > MAX_UPLOAD_BYTES + 64 * 1024) throw new PortalError(TOO_BIG);
+    const form = await request.formData();
+    const get = (k) => String(form.get(k) ?? '');
+    pup = get('pup');
+    const p = (await papersFor(env, site.id, fam.familyId)).find((x) => x.id === pup);
+    if (!p) return redirect('/family/documents');
+    const back = `/family/documents?pup=${p.id}&note=`;
+    if (path === '/family/documents/remove') { await removeDocument(env, site.id, p, get('doc')); return redirect(`${back}removed`); }
+    values = Object.fromEntries(['type', 'on', 'title', 'clinic', 'note'].map((k) => [k, get(k)]));
+    const files = form.getAll('file').filter((f) => typeof f !== 'string' && f.size);
+    if (files.some((f) => f.size > MAX_FILE_BYTES)) throw new PortalError('One of those is over 10 MB. Try a photo of the page instead.');
+    const s = await getSettings(env, site.id);
+    const id = await addDocument(env, site.id, p, values, await Promise.all(files.map(async (f) => new Uint8Array(await f.arrayBuffer()))), s.time_zone);
+    return redirect(`${back}added#d-${id}`);
+  } catch (err) {
+    if (err instanceof PortalError) return documentsPage(env, site, fam, { pup, error: err.message, values });
+    throw err;
+  }
+}
+
 async function recordsPage(env, site, fam) {
   const { p, s, pup, photos } = await loadContext(env, site, fam);
   if (!p) return noPlacement(site, fam);
   const name = pupName(p);
   const records = await healthRecords(env, site.id, p.id);
   const bag = active(p) ? await familyBag(env, site.id, p) : [];
+  const docs = await documentsOf(env, site.id, p, s.time_zone);
+  const vetDocs = p.picked_up_at || docs.length ? latest(docs, pup?.born_on, site.kennel_name || site.subdomain, name) : null;
   const contract = p.contract_file_id ? await getFile(env, site.id, p.contract_file_id) : null;
   const row = (k, v) => (v ? `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>` : '');
   const reg = registrationWords(p, pup);
@@ -801,7 +848,7 @@ async function recordsPage(env, site, fam) {
       ['Microchip', p.microchip], ['Registration', reg], ['Registration number', p.registration_no], [p.picked_up_at ? 'Came home' : 'Coming home', goHomeWords(p, s)]].filter(([, v]) => v);
     const page = mk.records({
       name, kennel, facts, records: records.map((r) => [formatDay(r.given_on), r.name, r.notes, recordKind(r)]), contractId: contract?.id, proofId: p.proof_file_id, potty: !s.potty_off, training: !s.training_off,
-      bag: mk.bag(bag, name, kennel, disclosure(s)), photos, phone: s.her_phone || site.contact_phone, email: s.her_email || site.contact_email, v: vetOf(p, s), dialable,
+      vetDocs, bag: mk.bag(bag, name, kennel, disclosure(s)), photos, phone: s.her_phone || site.contact_phone, email: s.her_email || site.contact_email, v: vetOf(p, s), dialable,
     });
     return frame(site, 'Records', page, { mkp: true, fam, tab: '/family/records' });
   }
@@ -816,16 +863,17 @@ async function recordsPage(env, site, fam) {
     </dl></section>
   <section class="card c-paper"><h2>${hh('syringe')}Shots, tests and vet visits</h2>
     ${records.length ? `<table class="records"><thead><tr><th>Date</th><th>What</th><th>Kind</th></tr></thead><tbody>${records.map((r) => `<tr><td>${esc(formatDay(r.given_on))}</td><td>${esc(r.name)}${r.notes ? `<br><span class="muted small">${esc(r.notes)}</span>` : ''}</td><td>${esc(recordKind(r))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None recorded yet.</p>'}</section>
+  ${vetDocs ? `<section class="card c-sand" id="vet-documents"><h2>${hh('stethoscope')}Vet documents</h2>${vetDocs}</section>` : ''}
   <section class="card c-green"><h2>${hh('file')}Papers</h2><ul class="links">
-    ${contract ? `<li><a href="/family/file/${esc(contract.id)}">${ic('file')} Your contract</a></li>` : '<li class="muted">Your contract will be here once it\'s added.</li>'}
-    ${p.proof_file_id ? `<li><a href="/family/file/${esc(p.proof_file_id)}">${ic('stethoscope')} Vet visit record</a></li>` : ''}
+    ${contract ? `<li><a href="/family/file/${esc(contract.id)}/view">${ic('file')} Your contract</a></li>` : '<li class="muted">Your contract will be here once it\'s added.</li>'}
+    ${p.proof_file_id ? `<li><a href="/family/file/${esc(p.proof_file_id)}/view">${ic('stethoscope')} Vet visit record</a></li>` : ''}
     ${s.potty_off ? '' : `<li><a href="/family/potty">${ic('clock')} ${esc(name)}'s potty schedule</a></li>`}
     ${s.training_off ? '' : `<li><a href="/family/training">${ic('award')} Training ${esc(name)}</a></li>`}
   </ul></section>
   ${bag.length ? bagBand(bag, name, site.kennel_name || site.subdomain, s) : ''}
   ${contactsCard(site, s, p, name)}
   <section class="card c-green" id="photos"><h2>${hh('image')}Photos of ${esc(name)}</h2>
-    ${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">Photos will appear here.</p>'}</section>`;
+    ${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">Photos will appear here.</p>'}</section>`;
   return frame(site, 'Records', body, { fam, tab: '/family/records' });
 }
 
@@ -851,7 +899,7 @@ async function photosPage(env, site, fam) {
   const parts = [];
   for (const p of ps) {
     const photos = await photosOf(env, site.id, p);
-    parts.push(`<section class="card"><h2>Photos of ${esc(pupName(p))}</h2>${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">No photos yet.</p>'}</section>`);
+    parts.push(`<section class="card"><h2>Photos of ${esc(pupName(p))}</h2>${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">No photos yet.</p>'}</section>`);
   }
   return frame(site, 'Photos', parts.join('') || '<section class="card"><p class="muted">Photos will appear here.</p></section>', { fam, tab: '/family/photos' });
 }
@@ -863,10 +911,10 @@ async function resourcesPage(env, site, fam) {
   const kennel = site.kennel_name || site.subdomain;
   const groups = grouped(await shownResources(env, site.id));
   const row = (r) => {
-    const href = r.kind === 'file' ? `/family/resource/${esc(r.id)}` : r.product_id ? `/family/go/${esc(r.product_id)}?from=resources` : esc(r.url);
+    const href = r.kind === 'file' ? `/family/resource/${esc(r.id)}/view` : r.product_id ? `/family/go/${esc(r.product_id)}?from=resources` : esc(r.url);
     const ext = r.kind === 'link' && !r.product_id ? ' target="_blank" rel="noopener noreferrer"' : '';
     return `<li><div><span class="badge">${ic(r.kind === 'file' ? 'file' : 'link')}</span><div><b>${esc(r.title)}</b>${r.note ? `<span class="small muted">${esc(r.note)}</span><br>` : ''}
-      <a class="go" href="${href}"${ext}${r.kind === 'file' ? ' target="_blank" rel="noopener"' : ''}>${r.kind === 'file' ? 'Open the PDF' : 'Open'} ${ic('arrow')}</a></div></div></li>`;
+      <a class="go" href="${href}"${ext}>${r.kind === 'file' ? 'Open the PDF' : 'Open'} ${ic('arrow')}</a></div></div></li>`;
   };
   const body = groups.length
     ? `<section class="card c-paper"><h1>Resources</h1><p class="muted">From ${esc(kennel)}, for you and your puppy.</p></section>${groups.map(([h, list], i) => `<section class="card ${i % 2 ? 'c-paper' : 'c-green'}">${h ? `<h2>${hh('link')}${esc(h)}</h2>` : ''}<ul class="hl">${list.map(row).join('')}</ul></section>`).join('')}`
@@ -975,7 +1023,7 @@ async function accountPage(env, site, fam, { error } = {}) {
     <p class="muted small">Vet visit reminders always go to every address: they're part of your contract.</p>
     <form method="post" action="/family/signout"><button class="btn line">Sign out</button></form></section>
     ${errorBox(error)}<details class="card"><summary><b>Delete our account</b></summary>
-    <p>This deletes your sign-in, email addresses and messages here, now and for good. ${esc(kennel)} keeps the record of your puppy's sale, vet visit and contract, as your contract needs.</p>
+    <p>This deletes your sign-in, email addresses and messages here, now and for good. ${esc(kennel)} keeps the record of your puppy's sale, vet visit, contract and vet documents, as your contract needs. Save a copy of any you want first.</p>
     <form method="post" action="/family/account/delete" class="stack"><label>Type <strong>delete</strong> to confirm<input name="confirm" autocomplete="off" required></label><button class="btn line">Delete our account</button></form></details>`, { fam, status: error ? 400 : 200 });
 }
 
@@ -1164,6 +1212,7 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
     }
     if (path === '/family') return homePage(env, site, fam);
     if (path === '/family/vet') return vetPage(env, site, fam, { note: url.searchParams.get('note') === 'booked' ? 'Saved. Thank you!' : url.searchParams.get('note') === 'uploaded' ? 'Uploaded. Thank you!' : null });
+    if (path === '/family/documents') return documentsPage(env, site, fam, { pup: url.searchParams.get('pup'), note: { added: 'Added.', removed: 'Removed.' }[url.searchParams.get('note')] });
     if (path === '/family/records') return recordsPage(env, site, fam);
     if (fam.loss && ['/family/timeline', '/family/vet', '/family/records', '/family/messages', '/family/handbook', '/family/resources', '/family/potty', '/family/training'].includes(path)) return redirect('/family');
     if (path === '/family/timeline') return timelinePage(env, site, fam);
@@ -1179,8 +1228,14 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
     if (path === '/family/potty') return pottyPage(env, site, fam);
     if (path === '/family/training') return trainingPage(env, site, fam, url);
     const rf = path.match(/^\/family\/resource\/([0-9a-f-]{36})$/);
+    const rv = path.match(/^\/family\/resource\/([0-9a-f-]{36})\/view$/);
+    const res = rv && (await shownResources(env, site.id)).find((x) => x.id === rv[1] && x.kind === 'file');
+    if (res) return viewerPage({ title: res.title, back: '/family/resources', items: [{ src: `/family/resource/${res.id}`, type: res.type }] });
     if (rf) return resourceFile(env, site.id, rf[1], { family: true });
     if (path === '/family/account') return accountPage(env, site, fam);
+    // A file or photo on a page with Back (portal/viewer.js).
+    const vw = path.match(/^\/family\/(file|photo|media)\/([0-9a-f-]{36})\/view$/);
+    if (vw) { const res = vw[1] === 'file' ? await viewFile(env, site, fam, vw[2]) : viewPhoto(vw[2], vw[1]); if (res) return res; }
     let m = path.match(/^\/family\/photo\/([0-9a-f-]{36})$/);
     if (m) return servePhoto(env, site, fam, m[1], url.searchParams.get('s') === 't');
     m = path.match(/^\/family\/file\/([0-9a-f-]{36})$/);
@@ -1204,8 +1259,9 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
     const form = await request.formData();
     if (String(form.get('confirm') ?? '').trim().toLowerCase() !== 'delete') return accountPage(env, site, fam, { error: 'Type delete to confirm.' });
     await eraseFamily(env, site.id, fam.familyId, 'family');
-    return new Response(frame(site, 'Account deleted', `<section class="card narrow"><h1>Your account is deleted</h1><p>Your sign-in, addresses and messages are gone. Thank you for being a ${esc(site.kennel_name || site.subdomain)} family.</p></section>`).body, { status: 200, headers: { ...HEADERS, 'set-cookie': familyCookie('', 0) } });
+    return new Response(frame(site, 'Account deleted', `<section class="card narrow"><h1>Your account is deleted</h1><p>Your sign-in, addresses and messages are gone. ${esc(site.kennel_name || site.subdomain)} keeps the record of your puppy's sale, contract and vet documents. Thank you for being a ${esc(site.kennel_name || site.subdomain)} family.</p></section>`).body, { status: 200, headers: { ...HEADERS, 'set-cookie': familyCookie('', 0) } });
   }
+  if (path === '/family/documents' || path === '/family/documents/remove') return documentsPost(env, site, fam, request, path);
   const p = current;
   if (!p) return redirect('/family');
   // Their potty schedule's answers, changed or removed.

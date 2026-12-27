@@ -105,7 +105,7 @@ async function stages({ full }) {
 for (const full of [true, false]) {
   test(`no two cards of one colour one above the other, every tab, every stage (${full ? 'her lists and handbook' : 'none yet'})`, async () => {
     for (const [who, fam] of await stages({ full })) {
-      for (const path of ['/family', '/family/timeline', '/family/vet', '/family/records']) noTwoAlike(await fam.get(path), `${who}, ${path}`);
+      for (const path of ['/family', '/family/timeline', '/family/vet', '/family/records', '/family/documents']) noTwoAlike(await fam.get(path), `${who}, ${path}`);
     }
   });
 }

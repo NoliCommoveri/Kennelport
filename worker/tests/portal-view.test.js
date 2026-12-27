@@ -97,6 +97,7 @@ test('read-only: every tap changes nothing and comes back with a note', async ()
   fd.append('file', new Blob(['%PDF-1.4\n%%EOF'], { type: 'application/pdf' }), 'record.pdf');
   const posts = [
     ['/family/messages', { body: 'Hello from her' }], ['/family/vet/booked', { day: ymd(new Date()), time: '10:00', clinic: 'Town Vets' }], ['/family/vet/proof', fd],
+    ['/family/documents', fd], ['/family/documents/remove', { pup: 'x', doc: 'x' }],
     ['/family/step', { kind: 'task', id: 'x', done: '1', back: 'timeline' }], ['/family/program', { product: 'x', back: 'home' }],
     ['/family/signout', {}], ['/family/account/delete', { confirm: 'delete' }], ['/family/signin', { email: 'sam@example.com' }],
   ];
@@ -148,6 +149,10 @@ test('a view ends when she loses the site or the family is deleted; files stay t
   const va = at((await view(a)).cookie);
   assert.equal((await va(`/family/file/${fileId}`)).status, 404);
   assert.equal((await at((await view(b)).cookie)(`/family/file/${fileId}`)).status, 200);
+  // Opened from a page, it's on one with Back.
+  assert.equal((await va(`/family/file/${fileId}/view`)).status, 404);
+  const opened = await (await at((await view(b)).cookie)(`/family/file/${fileId}/view`)).text();
+  assert.match(opened, /<a class="back" href="\/family\/records">/);
 
   // The family deleted: the next page ends the view.
   env.DB.raw.prepare('UPDATE portal_families SET deleted_at = ? WHERE id = ?').run(new Date().toISOString(), a);

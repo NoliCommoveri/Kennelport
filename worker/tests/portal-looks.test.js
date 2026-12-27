@@ -156,7 +156,7 @@ test('the vet visit once it is done: the page says so, the tab gives way', async
   vet = await fam('/family/vet');
   assert.match(vet, /Opal's vet visit is done/);
   assert.match(vet, /Accepted by AK Boston Terriers/);
-  assert.match(vet, /href="\/family\/file\/f1"/);
+  assert.match(vet, /href="\/family\/file\/f1\/view"/);
   assert.doesNotMatch(vet, /<form method="post" action="\/family\/vet/);
   assert.match(vet, /<body class="in pg-vet"/);
   assert.deepEqual(tabs(await fam('/family')), ['Home', 'Timeline', 'Photos', 'Records']);

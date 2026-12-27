@@ -149,6 +149,11 @@ read that before the rest. Update this map when you add, move or split a file.
   settings screen; each look but Classic is stylesheets in `public/_kp/f/looks/` (`mockup.css`,
   then the look's own): a port of the prototype's CSS for the four pages `family/mk.js` draws
   (`body.mkp`), and the looks' colours for the other pages.
+- `documents.js`: vet documents families add (checks, pages, limits, new-to-her), with
+  `family/documents.js` (their page, Records' card) and `admin/documents.js` (her card).
+  `camera.js`: takes the camera's data, such as where it was taken, out of a photo.
+- `viewer.js`: one document or photo on a page with Back, for both sides; its files are
+  `public/_kp/v/` (pdf.js 4.10.38 draws PDFs). Raise `VIEWER_VERSION` in it when one changes.
 - `feed.js` KennelOS's family feed. `version.js`: `PORTAL_VERSION`; files in `public/_kp/f/` (with `food-bowl.webp` and `insurance-shield.webp`, the food band's pictures)
   (ask before bumping).
 

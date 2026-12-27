@@ -25,7 +25,14 @@ there. Lines marked **(Q1)** and so on wait for the owner's answers in section 7
 | **See their portal** draws exactly what the family sees | `portal/view.js` | It would show her the albums they hid from her |
 | Photos on Photos and Records are the breeder's only | `pups.js` `photosOf` | Family photos need their own place |
 
-## 2. Vet documents (build first)
+## 2. Vet documents (built 2026-12-27)
+
+Built as written below, with these differences: "First vet visit (your contract's)" is a
+choice in **What is it?** rather than a second question; "New vet document" clears when she
+opens the document, not the family's screen; a document's photos are 25 MB together at most;
+the server takes the camera's data out of a photo rather than refusing it, and refuses only
+an iPhone HEIC the browser couldn't convert. Added at the owner's ask: every document and
+photo opens on a page with **Back** (`portal/viewer.js`), for her and for families.
 
 ### 2.1 The family
 
@@ -257,7 +264,7 @@ the website, reading documents automatically, sending documents to KennelOS.
 
 Each has a recommendation, used above; the build of that part waits for a yes.
 
-1. **Documents: can a family remove one, and does she keep them after they delete their
+1. **Answered 2026-12-27: yes to both.** **Documents: can a family remove one, and does she keep them after they delete their
    account?** Recommended: yes to both. They can fix a mistake while they're here; after
    that she keeps what's left for the guarantee, and the page says so first.
 2. **Should she know hidden albums exist?** Recommended: no. A count invites an awkward

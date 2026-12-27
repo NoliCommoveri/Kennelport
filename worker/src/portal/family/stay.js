@@ -21,7 +21,7 @@ export function updateCard(u, skills, name, tone = 'c-paper') {
   return `<article class="card update ${tone}"><p class="eyebrow">Week ${u.week} · ${esc(formatDay(u.written_on))}</p>
     ${u.note ? u.note.split(/\n{2,}/).map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('') : ''}
     ${u.weight ? `<p class="small"><b>Weight:</b> ${esc(u.weight)}</p>` : ''}
-    ${u.photos.length ? `<ul class="gallery">${u.photos.map((id) => `<li><a href="/family/media/${esc(id)}"><img src="/family/media/${esc(id)}" alt="${esc(name)}, week ${u.week}" loading="lazy"></a></li>`).join('')}</ul>` : ''}
+    ${u.photos.length ? `<ul class="gallery">${u.photos.map((id) => `<li><a href="/family/media/${esc(id)}/view"><img src="/family/media/${esc(id)}" alt="${esc(name)}, week ${u.week}" loading="lazy"></a></li>`).join('')}</ul>` : ''}
     ${u.levels.some((l) => l.note) ? `<ul class="small muted">${u.levels.filter((l) => l.note).map((l) => `<li>${esc(named.get(l.skill_id) ?? '')}: ${esc(l.note)}</li>`).join('')}</ul>` : ''}</article>`;
 }
 
