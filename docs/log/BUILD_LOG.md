@@ -3582,3 +3582,25 @@ website").
   `home.review_and_publish_3` (any rewording of those no longer shows).
 - Built as the prototype's Today and Website cards. No migration, no version bump (no app file changed).
 - Tests: `unpublished.test.js`. Checked in Chromium at 390px and 1200px, with the portal and without.
+
+## 2026-12-30: outside dogs from KennelOS (`outside_dogs`)
+
+- Asked for: a hand-added stud couldn't be chosen on a KennelOS litter (its parents are
+  KennelOS's), and keeping him in two places was double work. The owner's answer: KennelOS
+  sends him while a litter or pairing she shows names him, and he leaves with it.
+- `bundle.js`: section `outside_dogs`; on a dog `outside`, `owner_name`, `owner_url`. He is
+  linked as the litter's sire or dam, always at the breeding stage (so in no group of hers,
+  In memory included), and isn't counted as needing photos. `kennelos_origin` gains two bits:
+  4 KennelOS set it as outside, 8 it named the owner; those fields are locked in her form
+  while set. An owner she typed stays when KennelOS names none; a dog that later comes
+  without `outside` is hers again; her own Not my dog mark on any other dog is left alone.
+- Matching: an outside dog KennelOS sends may match one she added by hand (the record made
+  from that very ancestor first, else by name); a dog of hers still never takes an outside
+  one. Yes or No now links the litters he's a parent of at once (`parent_of` in the waiting
+  match), for any dog, not at the next Update website. The owner's name is in the changes shown.
+- Wording to review: the Dogs screen's Not on your site line adds "or an outside dog whose
+  litters are off your site" (still in `manage/screens.js`); `owned by`, `owner's website` in
+  `match.js`.
+- The linked sample's Moose* is now sent as an outside dog in all five bundles.
+- No migration, no version bump (no app, template or portal file changed).
+- Tests: `outside-kennelos.test.js`; counts in `demo`, `rules` and `linked-sample`.

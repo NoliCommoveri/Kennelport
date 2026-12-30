@@ -2,7 +2,7 @@
 
 Checked by `tests/linked-sample.test.js`:
 
-- 10 dogs and 11 pups from KennelOS; 3 partner kennels.
+- 11 dogs (Moose*, an outside dog, among them) and 11 pups from KennelOS; 3 partner kennels.
 - Topaz* (`undecided`) is stored as Still deciding (`coming_soon`).
 - Pippa* (`puppy`) is up and coming; Ginger* (`deceased`) is in memory; Bishop* lives away.
 - The family feed is taken.
@@ -16,6 +16,7 @@ Checked by the series test, and by eye on a demo site (step 3 of the plan):
 - Older puppies: Sunny*.
 - Ruby* reads Reserved (placed): the Reeds* have signed. Four placements are open in the
   portal (Ruby*, Onyx*, Jade*, Skye*); the voided ones never reach it.
+- Moose*: a page of his own, Owned by Harbor Light Bostons*, and never on the Dogs page.
 - Dogs page: Clover*, Maple*, Juniper*, Wren*, Atlas*; Pippa* under Up and coming;
   Rocco* under Looking for a home; Bishop* under Co-owned, with Ridgeview*.
 - Garnet* (`hidden`) shows nowhere.

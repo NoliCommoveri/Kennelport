@@ -15,7 +15,8 @@
 //              co_owned?, lives_away?, lives_with_kennel_id?, co_owner_kennel_ids?: [..],
 //              imported?, import_country? (origin), country_of_origin? (origin_country), breed?, sire_id?, dam_id?,
 //              ancestors?: [{ id, path ("sire", "sire.dam"…), call_name, registered_name, titles,
-//                             imported?, import_country?, country_of_origin? }] (lineage) }],
+//                             imported?, import_country?, country_of_origin? }] (lineage),
+//              outside?, owner_name?, owner_url? (outside_dogs) }],
 //     litters: [{ id, pairing_id, heat_id, name, dam_id, sire_id, dam_name, sire_name,
 //                 expected_on, born_on, ready_on, deposits_on, status?, prices: { price_female, … },
 //                 puppies: [{ id, name, collar, sex, color, registration, registry,
@@ -35,7 +36,8 @@
 //     (methods and notes replace the site's whole list only when their key comes, [] / {}
 //     for none; a bundle without the key leaves them as they are)
 //
-// Only records she marked Show on website are in it (dogs, litters, pairings; a
+// Only records she marked Show on website are in it (dogs, litters, pairings; an
+// outside dog instead goes with the litters and pairings it's a parent of; a
 // heat only for a dam with heats_online), with the statuses she set: KennelOS maps
 // a puppy's disposition with isPupAvailable, and does the heat-to-pairing rules,
 // so the site works nothing out (decision 30).
@@ -107,7 +109,9 @@ export const MAX = { ancestors: 30, dogs: 200, litters: 100, puppies: 30, pairin
 // `discount`, her payment-method discount's name on a method she discounts; and
 // payment.notes, her words under each stage's choices (Website Contract C13); kept in
 // pay_methods.method_key / pays and pay_notes. No amounts and no due dates.
-export const SECTIONS = ['products', 'registry', 'heat_id', 'partner_kennels', 'transport', 'disposition', 'pup_disposition', 'litter_status', 'health_detail', 'account_type', 'titles_detail', 'origin', 'lineage', 'origin_country', 'bag_items', 'pay_methods', 'pay_charges'];
+// 'outside_dogs': dogs that aren't hers, sent while they're the sire or dam of a litter
+// or pairing she shows: `outside`, and the owner's kennel and website where she names it.
+export const SECTIONS = ['products', 'registry', 'heat_id', 'partner_kennels', 'transport', 'disposition', 'pup_disposition', 'litter_status', 'health_detail', 'account_type', 'titles_detail', 'origin', 'lineage', 'origin_country', 'bag_items', 'pay_methods', 'pay_charges', 'outside_dogs'];
 
 // ---------- checking ----------
 
@@ -134,7 +138,9 @@ const SHAPES = {
     // origin_country
     country_of_origin: S(60),
     // lineage
-    breed: S(60), sire_id: REF, dam_id: REF, ancestors: { ancestors: true, max: MAX.ancestors } },
+    breed: S(60), sire_id: REF, dam_id: REF, ancestors: { ancestors: true, max: MAX.ancestors },
+    // outside_dogs
+    outside: { type: 'bool' }, owner_name: S(80), owner_url: { type: 'url' } },
   // An ancestor in a dog's pedigree (lineage): by name only, whether or not it is a dog
   // KennelOS sends. Its path is its place: "sire", "dam", "sire.dam"…, four deep at most.
   ancestor: { id: REF, path: S(40, true), call_name: S(40), registered_name: S(120), titles: { titles: true, max: MAX.titles },
@@ -346,10 +352,16 @@ export const OWNED_PRICES = { litters: LITTER_PRICE_FIELDS, extras: ['price_from
 // origin with the origin section (kennelos_origin); its breed with lineage; a parent
 // with lineage that names it (an ancestor at "sire" or "dam"). A parent KennelOS
 // doesn't know stays hers.
+// kennelos_origin's bits: 1 origin, 2 origin_country, 4 outside, 8 the outside dog's owner.
+const OUTSIDE_BIT = 4;
+const OWNER_BIT = 8;
 export function ownedLineage(rec) {
   const out = [];
   if (rec?.kennelos_origin & 1) out.push('imported', 'import_country');
   if (rec?.kennelos_origin & 2) out.push('country_of_origin');
+  // An outside dog KennelOS sent as one (outside_dogs), and its owner where it named one.
+  if (rec?.kennelos_origin & OUTSIDE_BIT) out.push('outside');
+  if (rec?.kennelos_origin & OWNER_BIT) out.push('owner_name', 'owner_url');
   let anc = null;
   try { anc = rec?.ancestors ? JSON.parse(rec.ancestors) : null; } catch { anc = null; }
   if (Array.isArray(anc)) {
@@ -446,7 +458,8 @@ export class Writer {
   }
 
   // ----- dogs -----
-  dogValues(bd) {
+  // `cur`: the website dog it lands on, for what KennelOS set on it before.
+  dogValues(bd, cur = null) {
     const v = {
       call_name: bd.call_name, registered_name: bd.registered_name, registry: bd.registry, sex: bd.sex, date_of_birth: bd.date_of_birth, color: bd.color,
       ...dogPlace(this.L, bd.status), died_on: bd.status === 'deceased' ? bd.died_on : null,
@@ -471,6 +484,20 @@ export class Writer {
       });
       Object.assign(v, c, { co_owned_with_ids: c.co_owned_with_ids.length ? JSON.stringify(c.co_owned_with_ids) : null });
     }
+    // An outside dog (outside_dogs): always at the breeding stage, so it is in none of
+    // her groups, In memory included. Its owner is KennelOS's only when it names one;
+    // else one she typed stays. KennelOS sends `outside` on outside dogs only, so one it
+    // sent as outside that comes without it is hers now; her own Not my dog mark on a
+    // dog KennelOS never called outside is left alone.
+    const was = cur?.kennelos_origin ?? 0;
+    let bits = v.kennelos_origin ?? (was & 3);
+    if (bd.outside) {
+      bits |= OUTSIDE_BIT;
+      Object.assign(v, { outside: 1, status: 'active', upcoming: 0, for_sale: 0, died_on: null, co_owned: 0, lives_away: 0, lives_with_kennel_id: null, co_owned_with_ids: null });
+      if (bd.owner_name) { bits |= OWNER_BIT; Object.assign(v, { owner_name: bd.owner_name, owner_url: bd.owner_url }); }
+      else if (was & OWNER_BIT) Object.assign(v, { owner_name: null, owner_url: null });
+    } else if (was & OUTSIDE_BIT) Object.assign(v, { outside: 0, owner_name: null, owner_url: null });
+    if (v.kennelos_origin !== undefined || bits !== was) v.kennelos_origin = bits;
     return v;
   }
 
@@ -609,7 +636,7 @@ export class Writer {
   }
 
   updateDog(cur, bd, keep = []) {
-    const values = this.dogValues(bd);
+    const values = this.dogValues(bd, cur);
     for (const k of keep) delete values[k];
     values.hidden_by_kennelos = 0;
     if (cur.hidden_by_kennelos) this.counts.back++;
@@ -788,8 +815,10 @@ export async function applyBundle(env, device, body) {
   // A KennelOS record with no match, whose name matches a website one not yet
   // linked: wait for her to confirm or decline the pair (plan 5.2 step 4).
   // An outside litter (another kennel's, made by hand: docs/plans/done/outside-litters.md)
-  // is never taken over by one of hers.
-  const candidate = (kind, rows, name, kos) => rows.find((r) => !r.kennelos_id && !r.outside && !claimed.has(r.id) && lower(r[kind === 'dogs' ? 'call_name' : 'name']) === lower(name) && !declined(kind, kos, r.id));
+  // is never taken over by one of hers, nor an outside dog by a dog of hers. An outside
+  // dog KennelOS sends may be one she added by hand: the record she made from that very
+  // ancestor on a pedigree card first, else by name.
+  const candidate = (kind, rows, name, kos, outside = false) => rows.find((r) => !r.kennelos_id && (outside || !r.outside) && !claimed.has(r.id) && lower(r[kind === 'dogs' ? 'call_name' : 'name']) === lower(name) && !declined(kind, kos, r.id));
 
   // Partner kennels first: dogs name them.
   if (clean.partner_kennels) w.partners(clean.partner_kennels, st.partners);
@@ -809,14 +838,15 @@ export async function applyBundle(env, device, body) {
       const id = w.createDog(bd, { photo_id: pup.photo_id ?? null, bio: pup.bio ?? null });
       w.s.push(env.DB.prepare("INSERT OR IGNORE INTO photo_tags (site_id, photo_id, subject) SELECT site_id, photo_id, ? FROM photo_tags WHERE site_id = ? AND subject = ?").bind(`dog:${id}`, site.id, `puppy:${pup.id}`));
       w.counts.created++;
-      if (!pup.photo_id) w.counts.needs_photos++;
+      if (!pup.photo_id && !bd.outside) w.counts.needs_photos++;
       continue;
     }
-    const match = candidate('dogs', st.dogs, bd.call_name, bd.id);
+    const made = bd.outside ? st.dogs.find((d) => !d.kennelos_id && d.kennelos_ancestor_id === bd.id && !claimed.has(d.id) && !declined('dogs', bd.id, d.id)) : null;
+    const match = made ?? candidate('dogs', st.dogs, bd.call_name, bd.id, Boolean(bd.outside));
     if (match) { claimed.add(match.id); pending.push({ kind: 'dogs', kennelos_id: bd.id, kennelport_id: match.id, data: bd }); continue; }
     w.createDog(bd);
     w.counts.created++;
-    w.counts.needs_photos++;
+    if (!bd.outside) w.counts.needs_photos++;
   }
   w.lineage();
   for (const d of st.dogs) {
@@ -832,6 +862,11 @@ export async function applyBundle(env, device, body) {
     ...clean.pairings.map((e) => ['pairing', e]),
     ...clean.heats.map((e) => ['heat', e]),
   ];
+  // A dog waiting to be matched: the litters it's a parent of, so her answer links them
+  // to it at once (match.js) rather than at her next Update website.
+  for (const p of pending) {
+    p.data.parent_of = entries.flatMap(([kind, e]) => ['dam', 'sire'].filter((r) => e[`${r}_id`] === p.kennelos_id).map((role) => ({ kind, id: e.id, role })));
+  }
   const kept = new Set();
   for (const [kind, e] of entries) {
     let cur = st.litters.find((l) => l.kennelos_kind === kind && l.kennelos_id === e.id);

@@ -232,6 +232,21 @@
     }
    ],
    "health": []
+  },
+  {
+   "id": "dog-moose",
+   "call_name": "Moose*",
+   "registered_name": "Harbor Light Moose On The Loose*",
+   "registry": "AKC",
+   "sex": "male",
+   "date_of_birth": "2022-04-18",
+   "color": "Black & White",
+   "status": "active_breeding",
+   "titles": [],
+   "health": [],
+   "outside": true,
+   "owner_name": "Harbor Light Bostons*",
+   "owner_url": "https://harborlight.example/"
   }
  ],
  "litters": [
@@ -448,12 +463,13 @@
    "id": "lit-e",
    "name": "Wren* × Moose*",
    "dam_id": "dog-wren",
-   "sire_name": "Moose* (outside sire)",
+   "sire_name": "Moose*",
    "expected_on": "2026-12-28",
    "puppies": [],
    "heat_id": "heat-wren-old",
    "dam_name": "Wren*",
-   "status": "expected"
+   "status": "expected",
+   "sire_id": "dog-moose"
   }
  ],
  "pairings": [

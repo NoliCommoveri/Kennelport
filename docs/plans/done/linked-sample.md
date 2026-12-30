@@ -46,7 +46,7 @@ sample has no photos; the site shows its placeholders.
 
 ### Coverage: every field and every value
 
-**Dogs** (10):
+**Dogs** (10 of hers, and Moose*, an outside dog who comes with litter E):
 
 | What it covers | Dogs |
 |---|---|
