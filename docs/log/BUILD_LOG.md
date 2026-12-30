@@ -3648,3 +3648,4 @@ website").
   the one KennelOS already sends, so no list of breeds; a litter's breed comes from its parents and
   can be typed over; the breeder sets her country, starting as United States. The prototype has
   them, and its numbered points are gone. 155 checks by script.
+- **Approved by the owner** (2026-12-30). The real screens are next, in a fresh session.
