@@ -114,7 +114,9 @@ test('the sample lands on a linked site with the portal on', async () => {
   const today = new Date().toISOString().slice(0, 10);
   await send('/v1/bundle', bundle(1, today));
   // expect-1.md
-  assert.equal(row("SELECT COUNT(*) AS n FROM dogs WHERE site_id = ? AND source = 'kennelos'", site.id).n, 10);
+  assert.equal(row("SELECT COUNT(*) AS n FROM dogs WHERE site_id = ? AND source = 'kennelos'", site.id).n, 11);
+  // Moose, another kennel's stud, with Wren's litter (outside_dogs).
+  assert.equal(row("SELECT outside FROM dogs WHERE site_id = ? AND kennelos_id = 'dog-moose'", site.id).outside, 1);
   assert.equal(row("SELECT COUNT(*) AS n FROM puppies WHERE site_id = ? AND source = 'kennelos'", site.id).n, 11);
   assert.equal(row("SELECT COUNT(*) AS n FROM partner_kennels WHERE site_id = ?", site.id).n, 3);
   assert.equal(row("SELECT status FROM puppies WHERE site_id = ? AND kennelos_id = 'dog-topaz'", site.id).status, 'coming_soon');

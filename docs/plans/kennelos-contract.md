@@ -249,9 +249,10 @@ rule that gives today's result by default.
 | C7 | `lineage` | On a dog: `breed`, `sire_id`, `dam_id`, and `ancestors`: up to four generations as `[{ id, role path ("sire", "sire.dam"…), call_name, registered_name, titles }]`, including pedigree-only dogs, by name only | A Pedigree block on a dog's page (off by default); `sire` and `dam` link to a dog on the site when it is one |
 | C9 | `waitlist_facts` | Her waitlist's settings as values: `online_form`, `has_fee`, `fee_due_days`, `respond_days`, `max_passes` | The steps' and the fee card's wording become templates in `rules.words` with those values filled in; today's sentences are the defaults. `steps` and `payment` are still taken when the section is absent. **Modified (2026-11-13):** a step's wording only starts it: once on her site its heading, body and place are hers, so a template fills only a new step |
 | — | `bag_items` | Her go-home bag's items for the family portal: `[{ id, name, cost (dollars, 12.5), expense?, origin?, product_id? (a `products` id) }]`. Built 2026-11-21 | KennelPort's go-home bag ([`portal-go-home-bag.md`](done/portal-go-home-bag.md) 4a): name, cost, expense, origin and program are KennelOS's; her on/off, order and button words stay hers; one not sent again is hidden. What went home comes back in the family feed's facts (4b) |
+| — | `outside_dogs` | A dog that isn't hers (External, Leased in), not archived, while it is the sire or dam of a litter or pairing she shows, as her own dogs go, with `outside: true` and `owner_name`, `owner_url` (its kennel, only when she ticked Name this kennel on my website). Built 2026-12-30 | An outside dog, KennelOS's to change: linked as the litter's parent, with its own page, in none of her groups, off the site when KennelOS stops sending it. One she added by hand is offered as a match. `kennelos_origin` marks it (4) and its owner (8) |
 
 Left as they are: a heat's month only; which records are sent (her Show on website
-marks); prices only with Use my KennelOS prices.
+marks, and the outside dogs that go with them); prices only with Use my KennelOS prices.
 
 **No `reserved` (the owner's decision, 2026-11-10).** KennelOS has no such status and
 sends nothing about picks or sales. A pup with an open sale is marked Placed there and
@@ -298,6 +299,9 @@ A tag is a field like any other: a condition, a grouping, a card item.
 - C7 names dogs that aren't on her site, some not hers. They go by call name,
   registered name and titles only: never an owner, a kennel she hasn't ticked, or a date
   of birth for a dog that isn't hers.
+- The one exception is an outside dog that is a parent of a litter or pairing she shows
+  (`outside_dogs`; the owner, 2026-12-30): it goes in full, date of birth and health
+  included, but its owner only as a kennel she has ticked, never a person.
 - C4's `import_country` is hers to leave blank.
 - B6's featured offspring are dog records she makes (Not my dog); their owner is only the name she types.
 - Nothing from a buyer, contact, contract or sale goes, as now.

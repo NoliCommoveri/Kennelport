@@ -208,7 +208,7 @@ export function createScreens({ env, request, url, site, user, page, say = defau
     const off = rows.filter((d) => !d.show_on_site || d.hidden_by_kennelos);
     if (!off.length) return '';
     return `<section class="card" id="not-on-site"><h2>${esc(say('doglist.not_on_your_site'))}</h2>
-      <p class="muted small">Switched off here${off.some((d) => d.hidden_by_kennelos) ? ', or unticked or archived in KennelOS' : ''}. They wait here, with their photos, until you put them back or remove them.</p>
+      <p class="muted small">Switched off here${off.some((d) => d.hidden_by_kennelos) ? ', or unticked or archived in KennelOS' : ''}${off.some((d) => d.hidden_by_kennelos && d.outside) ? ', or an outside dog whose litters are off your site' : ''}. They wait here, with their photos, until you put them back or remove them.</p>
       <ul class="items">${off.map((d) => `<li class="item"><a href="${base}/dogs/${d.id}"><b>${esc(d.call_name)}</b><span>${d.hidden_by_kennelos ? esc(say('doglist.not_sent_by_kennelos')) : esc(say('doglist.switched_off'))}</span></a>
         <form method="post" action="${base}/dogs/${d.id}/remove"><button class="link">${esc(say('doglist.remove'))}</button></form></li>`).join('')}</ul></section>`;
   }

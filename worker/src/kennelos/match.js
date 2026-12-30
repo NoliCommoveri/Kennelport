@@ -16,6 +16,7 @@ const WORDS = {
   ready_on: 'going home', deposits_on: 'deposits open', expected_label: 'expected',
   price_female: 'price for a girl', price_male: 'price for a boy', full_reg_female: 'full registration, girl', full_reg_male: 'full registration, boy',
   deposit_female: 'deposit for a girl', deposit_male: 'deposit for a boy',
+  owner_name: 'owned by', owner_url: 'owner\'s website',
 };
 const VALUE_WORDS = {
   sex: { female: 'female', male: 'male' }, status: { active: 'at home', retired: 'retired', remembered: 'in memory' },
@@ -26,6 +27,9 @@ export async function pendingMatches(env, siteId) {
   const { results } = await env.DB.prepare('SELECT * FROM link_pending WHERE site_id = ? ORDER BY kind, created_at').bind(siteId).all();
   return results.map((r) => ({ ...r, data: JSON.parse(r.data) }));
 }
+
+// An outside dog's owner, beside what KennelOS owns on every dog (bundle.js dogValues).
+const OUTSIDE_OWNER = { dogs: ['owner_name', 'owner_url'] };
 
 async function load(env, siteId, kind, kennelosId) {
   const row = await env.DB.prepare('SELECT * FROM link_pending WHERE site_id = ? AND kind = ? AND kennelos_id = ?').bind(siteId, kind, kennelosId).first();
@@ -42,14 +46,14 @@ async function load(env, siteId, kind, kennelosId) {
 export async function matchChanges(env, siteId, kind, kennelosId) {
   const { data, target, w, st, site } = await load(env, siteId, kind, kennelosId);
   if (!target) return { target: null, changes: [] };
-  const values = kind === 'dogs' ? w.dogValues(data) : w.litterValues(data, data.kind);
+  const values = kind === 'dogs' ? w.dogValues(data, target) : w.litterValues(data, data.kind);
   const dogName = (id) => st.dogs.find((d) => d.id === id)?.call_name ?? null;
   const show = (field, v) => {
     if (v === null || v === undefined || v === '') return null;
     if (field === 'dam_id' || field === 'sire_id') return dogName(v);
     return VALUE_WORDS[field]?.[v] ?? String(v);
   };
-  const fields = [...OWNED[kind], ...(site.use_kennelos_prices ? OWNED_PRICES[kind] ?? [] : [])].filter((f) => f in values);
+  const fields = [...OWNED[kind], ...(OUTSIDE_OWNER[kind] ?? []), ...(site.use_kennelos_prices ? OWNED_PRICES[kind] ?? [] : [])].filter((f) => f in values);
   const changes = [];
   for (const f of fields) {
     const from = show(f, target[f]);
@@ -68,11 +72,12 @@ export async function confirmMatch(env, siteId, kind, kennelosId, keep = []) {
     await env.DB.prepare('DELETE FROM link_pending WHERE site_id = ? AND kind = ? AND kennelos_id = ?').bind(siteId, kind, kennelosId).run();
     throw new MatchError('That website record is no longer there.');
   }
-  const allowed = new Set([...OWNED[kind], ...(OWNED_PRICES[kind] ?? [])]);
+  const allowed = new Set([...OWNED[kind], ...(OUTSIDE_OWNER[kind] ?? []), ...(OWNED_PRICES[kind] ?? [])]);
   const kept = keep.filter((f) => allowed.has(f));
   if (kind === 'dogs') {
     w.s.push(env.DB.prepare("UPDATE dogs SET source = 'kennelos', kennelos_id = ? WHERE id = ? AND site_id = ?").bind(data.id, target.id, siteId));
     w.updateDog({ ...target, source: 'kennelos', kennelos_id: data.id }, data, kept);
+    linkParent(env, siteId, w, data, target.id);
   } else {
     w.s.push(env.DB.prepare("UPDATE litters SET source = 'kennelos' WHERE id = ? AND site_id = ?").bind(target.id, siteId));
     w.updateLitter({ ...target, source: 'kennelos' }, data, data.kind, kept);
@@ -87,11 +92,20 @@ export async function confirmMatch(env, siteId, kind, kennelosId, keep = []) {
 export async function declineMatch(env, siteId, kind, kennelosId) {
   const { row, data, w } = await load(env, siteId, kind, kennelosId);
   w.s.push(env.DB.prepare('INSERT OR IGNORE INTO link_declines (site_id, kind, kennelos_id, kennelport_id) VALUES (?, ?, ?, ?)').bind(siteId, kind, kennelosId, row.kennelport_id));
-  if (kind === 'dogs') w.createDog(data);
+  if (kind === 'dogs') linkParent(env, siteId, w, data, w.createDog(data));
   else w.createLitter(data, data.kind);
   w.lineage();
   finish(env, siteId, w, row);
   await env.DB.batch(w.s);
+}
+
+// The litters KennelOS names this dog on, now that it has its website record: they came
+// with only its name while the match waited (bundle.js parent_of).
+function linkParent(env, siteId, w, data, dogId) {
+  for (const { kind, id, role } of data.parent_of ?? []) {
+    if (role !== 'dam' && role !== 'sire') continue;
+    w.s.push(env.DB.prepare(`UPDATE litters SET ${role}_id = ?, ${role}_name = NULL, updated_at = ? WHERE site_id = ? AND kennelos_kind = ? AND kennelos_id = ?`).bind(dogId, w.t, siteId, kind, id));
+  }
 }
 
 function finish(env, siteId, w, row) {

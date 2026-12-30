@@ -17,7 +17,7 @@ a field or value the sample doesn't use. Add it to the step-1 files.
 
 ## Step 1: what each record is for
 
-**Dogs** (10)
+**Dogs** (10 of hers, and Moose*, an outside dog who comes with litter E)
 - Clover*: titles, a registry, normal and not-normal health results, one with a verify link.
 - Maple*: UKC, an undated health result.
 - Juniper*: co-owned with Ridgeview* and Harbor Light*, living at home.
@@ -36,7 +36,7 @@ a field or value the sample doesn't use. Add it to the step-1 files.
   of each status (Pearl* available, Ruby* placed, sold and not yet home), registration limited, full and unset.
 - B, The Spice litter*: deposits still three weeks ahead; prices for girls only.
 - C, The Summer litter*: past its ready date, so Sunny* is an older puppy.
-- E, Wren* × Moose*: expected, no prices, an outside sire by name, a heat it used.
+- E, Wren* × Moose*: expected, no prices, an outside sire (Moose*, sent with it), a heat it used.
 
 **Pairings**: P1 (Juniper* × Atlas*, from an earlier heat not sent; becomes litter D in step 3).
 **Heats**: H1 (Maple*, becomes pairing P2 in step 3); H2 (a dam by name only).
