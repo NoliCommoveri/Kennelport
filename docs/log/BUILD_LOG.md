@@ -3617,3 +3617,23 @@ website").
 - The owner's answers the same day, in its section 8: Date of death and Role go; a dog shows its own
   breed; country of origin shows on the page, with a Foreign tag for a dog that lives abroad;
   fields appear only once their choice is made, with a warning before any are erased; one Save.
+
+## 2026-12-30: dog, litter and puppy editors, the prototype
+
+- `docs/reference/editor-prototype.html` (private artifact: https://claude.ai/artifact/AkqX7JRZDYUUKpx2EGKG4N), from the
+  portal prototype's stylesheet and components. The app isn't changed. Its README entry says what's
+  real, what's made up, and where things are.
+- One tile per subject; each choice shows only its own fields, in the same tile; a change that
+  would clear something filled in names it first (Keep is the main button). One Save, pinned, with
+  the list of what's changed; leaving with unsaved changes asks. KennelOS's facts are plain print
+  under one "From KennelOS" per tile. A new dog has every tile from the start.
+- The plan's proposed points are built in, numbered 1 to 5. Ours beyond the plan, also for a yes:
+  Sire lists only boys and Dam only girls (6); a Past litter puts its prices away without clearing
+  them (7); a small On your website card in place of help text (8). Within 1 and 2: a new dog starts
+  with Whose dog unanswered; a KennelOS dog has only "Not my dog?"; adding a second breed keeps the
+  first on the dogs she has; a breed taken off the list stays on its dogs.
+- Found while building: in a kennel with several breeds, a litter whose parent is only a typed name
+  can't have a breed, so the prototype offers Make a dog record there too (today only on a dog).
+- Checked at 390px and 1280px in light and dark: every example for overflow and clipped text, and
+  the choices, warnings and saving by script (142 checks). Real phones not tried.
+- Breeder wording is in the prototype only; it goes to `manage/wording.js` when the screens are built.

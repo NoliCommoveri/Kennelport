@@ -14,6 +14,7 @@ Published copies (claude.ai artifacts, with the photos):
   a portal change to refresh the Current look. The Handbook (a sample of four chapters) is
   the live flipbook in every look, `handbook.js` running in the shadow root with a stand-in
   for the document (`runHandbook`); the old prototype's handbook screen is no longer shown.
+- The dog, litter and puppy editors, for the owner's approval (private, 2026-12-30): https://claude.ai/artifact/AkqX7JRZDYUUKpx2EGKG4N
 
 To change either, update the file here and republish it to the same link (pass the link
 as the artifact's `url`) so the shared address keeps working.
@@ -52,6 +53,14 @@ then one `<script>`; CSS sections start with a `/* Name */` comment line.
 - Admin screens (`// ---------- Admin screens`): `aSites`, `aTemplates`, `aPages`,
   `blockRow`, `aPage`, `aMenu`, `aRules`, `aTiming`, `aPortal`, `aTemplate`, `shell`.
 - The breeder's side: `bWebsite`, `bPage`. Dialogs: `dlgAddBlock`, `dlgNewPage`, `dlgAddItem`.
+
+**`editor-prototype.html`** (the redesigned dog, litter and puppy editors)
+- CSS: the portal prototype's stylesheet, copied unchanged; the editors' own follows `The dog,
+  litter and puppy editors`: `Head`, `A switch on its own`, `A choice`, `KennelOS's facts`,
+  `Parents`, `Dates as calendar pages`, `Prices as one small table`, `Rows`, `Pedigree`.
+- Script: samples `seed`; what KennelOS owns `OWN`, `locked`; what each choice needs `NEEDS`,
+  and the warning `losing`, `setChoice`; the points to decide `Q`; pages `dogPage`, `litterPage`,
+  `pupPage`, `kennelPage`, `dogsPage`; the website card `siteCard`; `save`.
 
 **`ak-sample.html`** (her website)
 - CSS (lines 1–390), by comment: `Header + nested menu`, `Ornament`, `Hero`, `Story +
@@ -145,3 +154,18 @@ between Auto, Light and Dark.
   moving.
 - **Real:** A-K's name, its dogs from the AK sample and the Gem litter. **Made up:** names
   marked *, the second kennel (Hollow Creek Goldens*), prices and the FAQ list.
+
+**`editor-prototype.html`** is a clickable prototype of the redesigned dog, litter and puppy
+editors ([`../plans/editor-redesign.md`](../plans/editor-redesign.md), section 8), waiting for the
+owner's yes. A bar at the top switches between the examples, a kennel with one breed or two, From
+KennelOS or Added by hand for the record on screen, KennelOS prices, and Auto, Light and Dark.
+Everything is in memory; Start over resets it. "Today" is Dec 18, 2026, as in the portal prototype.
+Numbers in amber mark what the owner is asked to decide (**Read them** lists all eight). Unlike the
+others it's a whole HTML document, which publishing now needs.
+
+- **Real:** the kennel, Willow, Ziva, Peaches, the Gem litter and its puppies, and that Cassius is
+  owned by Crazy Cry's and lives in Romania. **Made up:** names marked *, and every other detail
+  (dates of birth, weights, colors, health results, registered names, prices, tags, Cassius's color
+  and breed). Photos are one drawn dog on six colours.
+- **Beyond the three editors:** a Dogs list (Life stage where Role was) and the two new parts of
+  Kennel details (Breeds, Your country). Families, Website and the rest aren't in it.
