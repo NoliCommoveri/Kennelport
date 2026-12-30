@@ -3637,3 +3637,10 @@ website").
 - Checked at 390px and 1280px in light and dark: every example for overflow and clipped text, and
   the choices, warnings and saving by script (142 checks). Real phones not tried.
 - Breeder wording is in the prototype only; it goes to `manage/wording.js` when the screens are built.
+- **Redone the same day** (the owner: tiles are tapped to open another view, and the first version was
+  2.5 phone screens long; the Whose dog answer should decide the tiles and stay at the top). A record
+  now opens on its tiles; each opens one part, with the one Save bar on every view. A tile shows its
+  current answer, a lock where it's all KennelOS's, Changed, or Needs you when Save finds something
+  missing. A new dog shows only Whose dog until it's answered. Another kennel's dog has no Life stage
+  tile. This replaces "every tile from the start" above. Every tile screen and view fits 390x844
+  without scrolling, From KennelOS and by hand; 154 checks by script.

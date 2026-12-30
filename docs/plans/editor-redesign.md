@@ -236,6 +236,12 @@ to show in the prototype for a yes.
    ("Owned by: Crazy Cry's"). No warning when nothing is filled in. This includes the asking price
    when Life stage leaves Looking for a home, and a litter's stage-only fields.
 6. **One Save, pinned at the bottom**, for the whole screen.
+7. **Tiles are tapped** (after the first prototype, same day). A tile opens its own view; it isn't a
+   section of a long page. A record's first screen is its tiles, on one phone screen.
+8. **Whose dog stays at the top level, above the tiles, and decides which tiles there are.** No
+   co-owner tile unless the dog is co-owned, and so on. *Proposed:* three answers (Mine, Co-owned,
+   Another kennel's), with who a co-owned dog lives with asked in its Co-owner tile (stored as in
+   section 3); no Life stage tile on another kennel's dog; Whose litter works the same way.
 
 ## Where the code is
 

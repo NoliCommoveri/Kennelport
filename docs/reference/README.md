@@ -56,11 +56,12 @@ then one `<script>`; CSS sections start with a `/* Name */` comment line.
 
 **`editor-prototype.html`** (the redesigned dog, litter and puppy editors)
 - CSS: the portal prototype's stylesheet, copied unchanged; the editors' own follows `The dog,
-  litter and puppy editors`: `Head`, `A switch on its own`, `A choice`, `KennelOS's facts`,
+  litter and puppy editors`: `Head`, `The tiles`, `Whose dog, Whose litter`, `A switch on its own`, `A choice`, `KennelOS's facts`,
   `Parents`, `Dates as calendar pages`, `Prices as one small table`, `Rows`, `Pedigree`.
 - Script: samples `seed`; what KennelOS owns `OWN`, `locked`; what each choice needs `NEEDS`,
-  and the warning `losing`, `setChoice`; the points to decide `Q`; pages `dogPage`, `litterPage`,
-  `pupPage`, `kennelPage`, `dogsPage`; the website card `siteCard`; `save`.
+  and the warning `losing`, `setChoice`; the points to decide `Q`; each record's tiles and views
+  `dogPage`, `litterPage`, `pupPage` (lists of `part`), drawn by `recordPage` and `hubTile`; which
+  tile holds which field `IN`; `kennelPage`, `dogsPage`; the website card `siteCard`; `save`.
 
 **`ak-sample.html`** (her website)
 - CSS (lines 1–390), by comment: `Header + nested menu`, `Ornament`, `Hero`, `Story +
@@ -157,7 +158,8 @@ between Auto, Light and Dark.
 
 **`editor-prototype.html`** is a clickable prototype of the redesigned dog, litter and puppy
 editors ([`../plans/editor-redesign.md`](../plans/editor-redesign.md), section 8), waiting for the
-owner's yes. A bar at the top switches between the examples, a kennel with one breed or two, From
+owner's yes. A record opens on its tiles, one phone screen; tapping a tile opens that part as its own
+view (`#cassius-owner`). Whose dog is asked above the tiles and decides which there are. A bar at the top switches between the examples, a kennel with one breed or two, From
 KennelOS or Added by hand for the record on screen, KennelOS prices, and Auto, Light and Dark.
 Everything is in memory; Start over resets it. "Today" is Dec 18, 2026, as in the portal prototype.
 Numbers in amber mark what the owner is asked to decide (**Read them** lists all eight). Unlike the

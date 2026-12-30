@@ -493,12 +493,11 @@ header.app .logo .kp { width: 1.9rem; height: 1.9rem; color: #034655; font: 600 
 @media (min-width: 900px) { .adm .actionbar { bottom: 0; left: 14rem; } .adm .actionbar .in { padding-left: 1.8rem; padding-right: 1.8rem; } .adm main { padding-bottom: 7rem; } .toast { bottom: 5.5rem !important; } }
 @media (min-width: 1100px) { .seeit { display: none !important; } }
 @media (max-width: 420px) { .actionbar .ico { display: none; } .actionbar .btn { padding: .35rem .75rem; } }
-/* Tiles in two columns on a computer, beside how it reads on the site */
+/* A record: its tiles, or the one part a tile opened, beside how it reads on the site */
 .ed { display: grid; gap: .7rem; align-items: start; }
 .ed > .col { display: grid; gap: .7rem; min-width: 0; }
-@media (min-width: 760px) { .ed { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1099px) { .ed > .side { display: none; } }
-@media (min-width: 1100px) { .ed { grid-template-columns: repeat(2, minmax(0, 1fr)) 16.5rem; } .ed > .side { position: sticky; top: 4.8rem; } }
+@media (min-width: 1100px) { .ed:not(.ken) { grid-template-columns: minmax(0, 1fr) 16.5rem; } .ed > .side { position: sticky; top: 4.8rem; } }
 .ed .tile { padding: 1rem; gap: .8rem; overflow: visible; }
 .ed .tile input, .ed .tile select, .ed .tile textarea { min-width: 0; }
 .ed .tile.tint input, .ed .tile.tint select, .ed .tile.tint textarea, .ed .tile.band input, .ed .tile.band select, .ed .tile.band textarea { background: var(--surface); border-color: transparent; }
@@ -512,14 +511,34 @@ header.app .logo .kp { width: 1.9rem; height: 1.9rem; color: #034655; font: 600 
 .bad input, .bad select { border-color: var(--bad) !important; }
 .bad .opts, .bad .seg { outline: 2px solid var(--bad); outline-offset: 3px; border-radius: 14px; }
 /* Head: the record at a glance */
-.top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-@media (min-width: 760px) { .top { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; } }
-.top .pname { font-size: 2.2rem; line-height: 1.1; overflow-wrap: anywhere; }
-.top .pup .ph.round { width: 5.6rem; height: 5.6rem; }
-.top .tile.green { align-content: center; }
-.top .tile.dark { align-content: center; gap: .6rem; }
-.top .tile.dark .btn { border-color: currentColor; color: inherit; }
-.onoff { display: flex; align-items: center; justify-content: space-between; gap: .8rem; font: 600 1.15rem/1.2 var(--f-display); cursor: pointer; }
+.ed .tile.rec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .35rem .8rem; align-items: center; padding: .75rem .9rem; }
+.rec .ph.round { width: 4.2rem; height: 4.2rem; border: 2px solid var(--head-ink); }
+.rec .duo .ph.round { width: 3.4rem; height: 3.4rem; }
+.rec .pname { font-size: 2rem; line-height: 1.05; overflow-wrap: anywhere; flex-wrap: wrap; }
+.rec .duo + .who .pname { font: 500 1.25rem/1.15 var(--f-display); }
+.rec .place { grid-column: 1 / -1; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: .45rem; }
+.onoff { display: grid; justify-items: center; gap: .3rem; font: 700 .7rem/1.1 var(--f-body); text-align: center; cursor: pointer; padding: .3rem 0; }
+@media (max-width: 420px) { .onoff { max-width: 4.4rem; } }
+/* The tiles: each opens one part */
+.hubs { grid-auto-rows: 1fr; }
+.ed .tile.hub { padding: .7rem .75rem; gap: .1rem; align-content: end; min-height: 6.6rem; overflow: hidden; }
+.hub h2 { font-size: 1.05rem; } .hub .sum { font-size: .8rem; line-height: 1.25; opacity: .85; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.hub .vis { margin-bottom: auto; padding-bottom: .4rem; } .hub .ico { width: 2.2rem; height: 2.2rem; border-radius: 10px; } .hub .ico svg.i { width: 1.3rem; height: 1.3rem; }
+.hub.green .ico { background: color-mix(in srgb, var(--accent-ink) 16%, transparent); color: inherit; }
+.hub .duo { justify-content: flex-start; } .hub .duo .ph.round { width: 2.3rem; height: 2.3rem; border: 2px solid var(--surface); } .hub .duo .ph.round + .ph.round { margin-left: -.6rem; }
+.hub .calpage { width: 2.5rem; border-radius: 8px; } .hub .calpage b { font-size: .5rem; padding: .1rem 0; } .hub .calpage span { font-size: 1.1rem; padding: .05rem 0; } .hub .calpage i { display: none; }
+.ed .tile.photo.hub { padding: 0; justify-content: flex-end; } .hub .cap { padding: 1.6rem .75rem .65rem !important; gap: .1rem !important; }
+.mk { position: absolute; top: .55rem; right: .55rem; font: 800 .66rem/1 var(--f-body); padding: .3rem .5rem; border-radius: 20px; background: #E8B04A; color: #2B1E05; z-index: 2; } .mk.bad { background: var(--bad); color: var(--bg); } .mk.lk { background: none; color: inherit; opacity: .7; padding: .1rem; } .mk.lk svg.i { width: 1rem; height: 1rem; }
+.hub > .q { position: absolute; right: .55rem; bottom: .55rem; width: 1.4rem; height: 1.4rem; font-size: .66rem; }
+.ed .tile.hub.slim { min-height: 2.9rem; padding: .5rem .75rem; display: flex; align-items: center; gap: .6rem; font-size: .88rem; } .slim b { flex: 1; } .slim .mk { position: static; }
+.hubs { grid-auto-rows: auto; }
+@media (min-width: 760px) { .ed .tile.hub:not(.slim) { min-height: 8.6rem; } }
+.ed .tile.view { padding: 1rem; gap: .9rem; } .view h1 { flex: 1; font-size: 1.45rem; outline: none; }
+@media (min-width: 760px) { .ed .tile.view { padding: 1.4rem 1.5rem 1.6rem; } .view .parents { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); align-items: start; } }
+.back { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.6rem; font-weight: 800; font-size: .95rem; text-decoration: none; padding-right: 1rem; } .back svg.i { transform: rotate(180deg); width: 1.1rem; height: 1.1rem; stroke-width: 2.4; } .backline { margin: -.35rem 0 -.45rem; }
+.adm main { gap: .55rem; }
+.proto .flip { display: none; }
+@media (max-width: 760px) { .proto .flip { display: inline-block; } .proto[data-open="false"] > :not(b, .flip) { display: none; } .proto .flip { margin-left: auto; } }
 .duo { display: flex; justify-content: center; }
 .duo .ph.round + .ph.round { margin-left: -1.4rem; }
 /* A switch on its own, or a row of them */
@@ -661,6 +680,23 @@ details.more > div { padding-top: .5rem; display: grid; gap: .8rem; }
 .ed .tile.pup { overflow: hidden; }
 .kfacts .factgrid { margin: 0; }
 .ed .tile .btn.text { padding: 0; }
+.hub.num .sum { padding-right: 1.6rem; }
+.hub.photo .ph.pic svg { left: auto; right: -.5rem; width: 8.5rem; }
+.hubs > .hub:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 760px) { .hubs > .hub:nth-last-child(2):nth-child(odd) { grid-column: auto; } .hubs > .hub:nth-last-child(2):nth-child(4n+3) { grid-column: span 2; } .hubs > .hub:nth-last-child(2):nth-child(4n+2) { grid-column: span 3; } }
+/* Whose dog, Whose litter: asked first */
+.ed .tile.ask { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .6rem; padding: .6rem .75rem .7rem; }
+.ask h2 { font-size: 1.05rem; flex: 1; } .ask .a { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; } .ask .a > .fld { flex: 1; }
+.ask .ans { display: flex; align-items: center; gap: .55rem; font: 500 1.15rem/1.15 var(--f-display); } .ask .ans .ico { width: 2rem; height: 2rem; border-radius: 9px; } .ask .ans .ico svg.i { width: 1.2rem; height: 1.2rem; } .ask .a .btn { margin-left: auto; }
+.ask .seg button { min-height: 2.75rem; padding: .4rem .3rem; }
+@media (min-width: 760px) { .ask .a { flex: 0 1 30rem; } }
+@media (max-width: 759px) { .ed > .col { gap: .55rem; } .ed .tile.hub { min-height: 6rem; } }
+@media (max-width: 759px) {
+  .ed .tile.hub { min-height: 5.4rem; padding: .5rem .7rem .55rem; gap: 0; } .hub .ico { width: 1.85rem; height: 1.85rem; border-radius: 9px; } .hub .ico svg.i { width: 1.15rem; height: 1.15rem; } .hub .vis { padding-bottom: .25rem; }
+  .hub .duo .ph.round { width: 1.95rem; height: 1.95rem; } .hub .calpage { width: 2.1rem; } .hub .calpage span { font-size: .95rem; }
+  .ed .tile.rec { padding: .55rem .8rem; } .rec .ph.round { width: 3.7rem; height: 3.7rem; } .ed .tile.hub.slim { min-height: 2.6rem; }
+  .ed .tile.ask { padding: .5rem .7rem .6rem; } .bento.hubs { gap: .5rem; } .ed .tile.view { padding: .8rem; gap: .75rem; } .prow.par { height: 4.4rem; }
+}
 </style>
 </head>
 <body>
@@ -758,9 +794,9 @@ function seed(two) {
   };
 }
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const SHAPE = 1;
+const SHAPE = 3;
 const fresh = () => { const w = {}; for (const k of ['one', 'two']) { const s = seed(k === 'two'); w[k] = { saved: s, draft: clone(s) }; } return w; };
-let S = { shape: SHAPE, kennel: 'one', at: 'willow', theme: 'auto', q: true, w: fresh(), errs: [] };
+let S = { shape: SHAPE, kennel: 'one', at: 'willow', sec: '', open: false, theme: 'auto', q: true, w: fresh(), errs: [] };
 
 // ---------- Reading records ----------
 const W = () => S.w[S.kennel];
@@ -847,7 +883,7 @@ function setChoice(f, v, extra) {
 
 // ---------- The owner's decisions shown in the page ----------
 const Q = [
-  ['Whose dog is one question', 'Four answers in place of three switches, each with only its own fields. A new dog starts with none picked, so she has to say. On a dog from KennelOS the answer is fixed, except “Not my dog?”, for a puppy she sold and wants to feature.'],
+  ['Whose dog comes first, and picks the tiles', 'Mine, Co-owned or Another kennel’s, on the first screen. Co-owned adds a Co-owner tile, where she says who it lives with. Another kennel’s adds Its owner and drops Life stage, since that dog is never in her groups. A new dog shows no other tiles until she answers. On a dog from KennelOS the answer is fixed, except “Not my dog?”, for a puppy she sold and wants to feature.'],
   ['Breeds, one or several', 'Kennel details takes a list. With one breed, a dog follows it unless hers differs. With several, she picks each dog’s, and one with none picked shows none. When she adds a second breed, the dogs she has keep the first.'],
   ['A litter’s breed comes from its parents', 'Never typed. Two different breeds read “Boston Terrier × French Bulldog”. If a parent’s breed isn’t known, none shows. The family’s portal uses the litter’s breed too.'],
   ['Where is this dog from?', 'Here, Imported or Lives abroad. Imported reads “Import • Romania”; Lives abroad reads “Foreign • Romania”.'],
@@ -861,7 +897,9 @@ const q = (n) => `<button type="button" class="q" data-act="q" data-n="${n}" ari
 // ---------- Pieces ----------
 const errOf = (f) => S.errs.find((e) => e.f === f);
 const errLine = (f) => (errOf(f) ? `<span class="err" id="e-${f}">${esc(errOf(f).t)}</span>` : '');
-const tile = (tone, ic, title, body, n = '') => `<section class="tile ${tone}"><div class="thead"><span class="ico">${icon(ic)}</span><h2>${title}</h2>${n ? q(n) : ''}</div>${body}</section>`;
+// One part of a record: a tile on the record's first screen, and the view it opens.
+const part = (k, tone, ic, title, body, { n = '', sum = '', vis = '', lock = false, to = '' } = {}) => ({ k, tone, ic, title, body, n, sum, vis, lock, to });
+const box = (tone, ic, title, body, n = '') => `<section class="tile ${tone}"><div class="thead"><span class="ico">${icon(ic)}</span><h2>${title}</h2>${n ? q(n) : ''}</div>${body}</section>`;
 const input = (f, lab, { half, type = 'text', hint, ph = '', list, mode } = {}) => `<div class="fld ${half ? 'half' : ''} ${errOf(f) ? 'bad' : ''}"><label for="f-${f}">${lab}</label><input id="f-${f}" data-f="${f}" type="${type}" value="${esc(R()[f])}" ${ph ? `placeholder="${esc(ph)}"` : ''} ${list ? `list="${list}"` : ''} ${mode ? `inputmode="${mode}"` : ''} ${errOf(f) ? `aria-invalid="true" aria-describedby="e-${f}"` : ''} autocomplete="off">${errLine(f)}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
 const area = (f, lab, ph = '') => `<div class="fld"><label for="f-${f}">${lab}</label><textarea id="f-${f}" data-f="${f}" placeholder="${esc(ph)}">${esc(R()[f])}</textarea></div>`;
 const money = (f, lab) => `<span class="money"><input id="f-${f}" data-f="${f}" data-num inputmode="numeric" value="${esc(R()[f])}" aria-label="${esc(lab)}" autocomplete="off"></span>`;
@@ -877,21 +915,24 @@ const fixed = (ic, t) => `<p class="fixed"><span class="ico">${icon(ic)}</span>$
 const thumbs = () => `<div class="fld"><span class="lab">Photo</span><div class="thumbs" role="group" aria-label="Photo">${[1, 2, 3, 4, 5, 6].map((n) => `<button type="button" id="ph-${n}" data-act="photo" data-n="${n}" aria-pressed="${R().photo === n}" aria-label="Photo ${n}">${pic(n)}</button>`).join('')}<button type="button" class="add" data-act="toast" data-msg="Opens your camera roll"><span>${icon('camera')}Add</span></button></div></div>`;
 const videos = () => { const v = R().videos; return `<div class="fld"><span class="lab">Videos and posts</span>${v.length ? `<ul class="rows">${v.map((x, i) => `<li><span class="ico">${icon('play')}</span><span class="main" style="cursor:default"><b>${esc(x.title)}</b><small>${esc(x.from)}</small></span>${i ? `<button type="button" class="ibtn" data-act="vup" data-i="${i}" aria-label="Move ${esc(x.title)} up">${icon('up')}</button>` : ''}<button type="button" class="ibtn" data-act="vdel" data-i="${i}" aria-label="Remove ${esc(x.title)}">${icon('x')}</button></li>`).join('')}</ul>` : ''}
   ${v.length < 12 ? `<div class="addline"><input id="v-new" type="url" inputmode="url" aria-label="Link to a video or post" placeholder="Paste a YouTube or Facebook link"><button type="button" class="btn line" data-act="vadd">Add</button></div>` : ''}</div>`; };
-const last = (r, what, name) => `<section class="tile"><details class="more"><summary>Web address and removing</summary><div><div class="fld"><label for="f-slug">Web address</label><input id="f-slug" data-f="slug" value="${esc(r.slug)}" placeholder="Made from the name" autocomplete="off"><span class="hint">Old addresses keep working.</span></div>${r.isNew ? '' : `<button type="button" class="btn danger" data-act="remove" data-what="${esc(name || what)}">Remove ${esc(name || what)}</button>`}</div></details></section>`;
-const onoff = () => `<label class="onoff" for="f-show"><span>Show on my website</span><input class="sw" type="checkbox" role="switch" id="f-show" data-f="show" ${R().show ? 'checked' : ''}></label>`;
+const last = (r, what, name) => part('address', '', 'link', 'Web address and removing', `<div class="fld"><label for="f-slug">Web address</label><input id="f-slug" data-f="slug" value="${esc(r.slug)}" placeholder="Made from the name" autocomplete="off"><span class="hint">Old addresses keep working.</span></div>${r.isNew ? '' : `<button type="button" class="btn danger" data-act="remove" data-what="${esc(name || what)}">Remove ${esc(name || what)}</button>`}`);
+const onoff = () => `<label class="onoff" for="f-show"><input class="sw" type="checkbox" role="switch" id="f-show" data-f="show" ${R().show ? 'checked' : ''}><span>On my website</span></label>`;
+const lockedAns = (ic, t) => `<p class="ans"><span class="ico">${icon(ic)}</span>${t}</p><span class="kos-tag">${icon('lock')}From KennelOS</span>`;
+const headCard = (photos, name, sex, line, place, end) => `<section class="tile dark rec">${photos}<div class="who"><h1 class="pname">${esc(name)} ${sexMark(sex)}</h1><p class="small">${line}</p></div>${end}<p class="small place">${esc(place)}</p></section>`;
 
-function parentTile(tone, r) {
+function parentPart(tone, r) {
   const one = (k) => {
     const p = parentOf(r, k), role = k === 'sire' ? 'Sire' : 'Dam', lock = locked(r, k), want = k === 'sire' ? 'Male' : 'Female';
     const row = p && p.name ? `<span class="prow par ${k === 'sire' ? 'boy' : ''}">${pic(p.dog?.photo ?? 0, '')}<span class="lab"><span>${esc(p.name)}<small>${role}${p.dog?.whose === 'other' && p.dog.owner ? ` · ${esc(p.dog.owner)}` : ''}</small></span>${sexMark(want)}</span></span>` : `<span class="prow par blank" style="grid-template-columns:1fr"><span class="lab">${role} not set</span></span>`;
     if (lock) return `<div class="fld">${row}</div>`;
     const list = dogs().filter(([id, d]) => id !== S.at && (d.sex === want || r[k] === id));
     return `<div class="fld">${row}<label class="sr" for="f-${k}">${role}</label><select id="f-${k}" data-choice="${k}"><option value="">Choose the ${role.toLowerCase()}…</option>${list.map(([id, d]) => `<option value="${id}" ${r[k] === id ? 'selected' : ''}>${esc(d.call)}</option>`).join('')}<option value="name" ${r[k] === 'name' ? 'selected' : ''}>A dog not on your site…</option></select>
-      ${r[k] === 'name' ? needs(`<div class="fld"><label for="f-${k}Name">${role}’s name</label><input id="f-${k}Name" data-f="${k}Name" value="${esc(r[k + 'Name'])}" autocomplete="off"></div>${r[k + 'Name'].trim() ? `<button type="button" class="btn line small" data-act="make" data-k="${k}">Make a dog record</button>` : ''}`) : ''}</div>`;
+      ${r[k] === 'name' ? needs(`<div class="fld"><label for="f-${k}Name">${role}’s name</label><input id="f-${k}Name" data-f="${k}Name" value="${esc(r[k + 'Name'])}" autocomplete="off"></div>${r[k + 'Name'].trim() ? `<button type="button" class="btn text small" style="justify-self:start" data-act="make" data-k="${k}">Make a dog record</button>` : ''}`) : ''}</div>`;
   };
   const both = ['dam', 'sire'], lk = both.filter((k) => locked(r, k)), mine = both.filter((k) => !locked(r, k));
-  return tile(tone, 'tree', 'Parents', `${lk.length ? kos(lk.map(one).join('')) : ''}${mine.length ? `<div class="parents">${mine.map(one).join('')}</div>` : ''}
-    ${r.kind === 'litter' ? `<hr class="sep">${live('litterBreed')}` : `<button type="button" class="btn line" data-act="pedigree">${icon('tree')}See its pedigree</button>`}`, r.kind === 'litter' ? 3 : lk.length === 2 ? '' : 6);
+  const pd = parentOf(r, 'dam'), ps = parentOf(r, 'sire'), names = [pd?.name, ps?.name].filter(Boolean);
+  return part('parents', tone, 'tree', 'Parents', `${lk.length ? kos(`<div class="parents">${lk.map(one).join('')}</div>`) : ''}${mine.length ? `<div class="parents">${mine.map(one).join('')}</div>` : ''}
+    ${r.kind === 'litter' ? `<hr class="sep">${live('litterBreed')}` : `<button type="button" class="btn line" data-act="pedigree">${icon('tree')}See its pedigree</button>`}`, { n: r.kind === 'litter' ? 3 : lk.length === 2 ? '' : 6, lock: lk.length === 2, sum: names.length ? esc(names.join(' × ')) : 'Not set', vis: names.length ? `<span class="duo">${pic(pd?.dog?.photo ?? 0, '', 'round')}${pic(ps?.dog?.photo ?? 0, '', 'round')}</span>` : '' });
 }
 
 // Lines that follow the typing.
@@ -933,9 +974,6 @@ function dogPage(r) {
   const L = (f) => locked(r, f), nm = r.call || 'New dog', K = KEN().breeds;
   const pick = r.breedPick && r.breedPick !== 'other' && !K.includes(r.breedPick) ? 'other' : r.breedPick;
   const cur = K.length === 1 && !pick ? K[0] : pick;
-  const head = `<div class="top"><div class="tile pup">${pic(r.photo, nm, 'round')}<h1 class="pname">${esc(nm)} ${sexMark(r.sex)}</h1><span class="small muted" data-live="headBreed">${esc(breedOf(r) || (r.isNew ? '' : 'No breed picked'))}</span></div>
-    <div class="tile green"><span class="eyebrow">Born</span><div class="calrow">${calPage(r.born)}<div><p class="bigline">${ymd(r.born) ? ymd(r.born)[0] : 'Not set'}</p><p class="small">${age(r.born)}</p></div></div></div>
-    <div class="tile dark s2">${onoff()}<p class="small" data-live="placeText">${esc(placeOf(r))}</p></div></div>`;
   const breedField = L('breed') ? '' : `<div class="fld"><div class="row"><span class="lab">Breed</span>${q(2)}</div><div class="pillpick" role="group" aria-label="Breed">${K.map((b) => `<button type="button" id="o-breed-${esc(b)}" data-choose="breedPick" data-v="${esc(b)}" aria-pressed="${cur === b}">${esc(b)}</button>`).join('')}<button type="button" id="o-breed-other" data-choose="breedPick" data-v="other" aria-pressed="${cur === 'other'}">Another breed</button></div>${pick === 'other' ? needs(input('breedText', 'Which breed?')) : ''}${live('breed')}</div>`;
   const about = L('call')
     ? kos(facts([['Call name', r.call], ['Sex', r.sex], ['Registered name', r.reg, 1], ['Born', dLong(r.born)], ['Color', r.color], ['Registry', r.registry], ['Titles', r.titles], ...(L('breed') ? [['Breed', breedOf(r), 1]] : [])])) + `<hr class="sep">${breedField}<div class="fgrid">${input('weight', 'Weight', { ph: '17 lb' })}</div>`
@@ -944,12 +982,15 @@ function dogPage(r) {
   const co = () => `<div class="fld"><span class="lab">Co-owned with</span><div class="pillpick">${PARTNERS.map((p) => `<label><input type="checkbox" id="co-${p.id}" data-multi="coWith" value="${p.id}" ${r.coWith.includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('')}</div></div>`;
   const livesIn = () => `<div class="fld"><label for="f-livesWith">Lives with</label><select id="f-livesWith" data-f="livesWith"><option value="">Choose a kennel…</option>${PARTNERS.map((p) => `<option value="${p.id}" ${r.livesWith === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>`;
   const owner = () => (L('owner') ? '' : needs(input('owner', 'Owned by', { ph: 'The kennel’s name' }) + input('ownerUrl', 'Their website', { type: 'url', mode: 'url', ph: 'https://' })));
-  const whose = L('whose')
-    ? kos(fixed(WHOSE[r.whose][1], WHOSE[r.whose][0]) + (r.whose === 'mine' ? '' : facts(r.whose === 'other' ? [['Owned by', r.owner, 1], ['Their website', r.ownerUrl, 1]] : [...(r.whose === 'coaway' ? [['Lives with', partner(r.livesWith), 1]] : []), ['Co-owned with', shown(r, 'coWith'), 1]]))) + (r.whose === 'other' ? '' : '<button type="button" class="btn text small" style="justify-self:start" data-act="notmine">Not my dog?</button>')
-    : r.linked ? fixed('link', 'Another kennel’s') + owner() + `<button type="button" class="btn text small" style="justify-self:start" data-act="minenow">It is my dog</button>`
-      : cards('whose', WHOSE) + ({ co: () => needs(co()), coaway: () => needs(livesIn() + co()), other: owner }[r.whose]?.() ?? '');
-
-  const stages = r.whose === 'other' ? OUT_STAGES : Object.keys(STAGES);
+  // Whose dog is asked on the record's first screen; the answer decides which tiles there are.
+  const top = L('whose')
+    ? `${lockedAns(WHOSE[r.whose][1], r.whose === 'mine' ? 'Mine' : r.whose === 'other' ? 'Another kennel’s' : 'Co-owned')}${r.whose === 'other' ? '' : '<button type="button" class="btn text small" data-act="notmine">Not my dog?</button>'}`
+    : r.linked ? `<p class="ans"><span class="ico">${icon('link')}</span>Another kennel’s</p><button type="button" class="btn text small" data-act="minenow">It is my dog</button>`
+      : seg('whose', [['mine', 'Mine'], ['co', 'Co-owned'], ['other', 'Another kennel’s']], '', r.whose === 'coaway' ? 'co' : r.whose);
+  const coBody = L('whose') ? kos(facts([['Lives with', r.whose === 'coaway' ? partner(r.livesWith) || 'Them' : 'Me', 1], ['Co-owned with', shown(r, 'coWith'), 1]]))
+    : seg('whose', [['co', 'With me'], ['coaway', 'With them']], 'Where does it live?') + needs((r.whose === 'coaway' ? livesIn() : '') + co());
+  const ownBody = L('owner') ? kos(facts([['Owned by', r.owner, 1], ['Their website', r.ownerUrl, 1]])) : owner();
+  const stages = Object.keys(STAGES);
   const stage = (L('stage') ? kos(fixed(STAGES[r.stage][1], STAGES[r.stage][0])) : cards('stage', STAGES, stages)) + (r.stage === 'for_sale' ? needs(`<div class="fld"><label for="f-price">Asking price</label>${money('price', 'Asking price')}<span class="hint">Empty reads “Contact us for pricing”.</span></div>`) : '') + live('place');
 
   const outs = `<details class="more" ${r.offImport || r.offChamp ? 'open' : ''}><summary>If its pedigree isn’t complete</summary><div class="swlist">${sw('offImport', 'Never call it import-descended')}${sw('offChamp', 'Never call it champion-descended')}</div></details>`;
@@ -958,18 +999,21 @@ function dogPage(r) {
     ? kos(fixed(r.from === 'here' ? 'home' : 'plane', FROM[r.from]) + (r.from === 'here' ? '' : facts([...(r.from === 'import' ? [['Imported from', r.importFrom]] : []), [r.from === 'abroad' ? 'Country' : 'Country of origin', r.country]]))) + live('origin') + outs
     : seg('from', Object.entries(FROM)) + (r.from === 'import' ? needs(input('importFrom', 'Imported from', { list: 'countries' }) + cfield('Country of origin', 'Only if it’s different.')) : r.from === 'abroad' ? needs(cfield('Country')) : '') + live('origin') + outs;
 
-  return head + `<div class="ed"><div class="col">
-      ${tile('', 'paw', 'About', about)}
-      ${tile('tint', 'people', 'Whose dog', whose, 1)}
-      ${tile('band', 'globe', 'Life stage', stage)}
-      ${tile('', 'camera', 'Photo and story', thumbs() + area('bio', 'About', `What makes ${r.call || 'this dog'} special?`) + videos())}
-    </div><div class="col">
-      ${parentTile('band', r)}
-      ${tile('', 'shield', 'Health', healthTile(r))}
-      ${tile('tint', 'plane', 'Where it’s from', from, 4)}
-      ${tile('band', 'tag', 'Tags', `<div class="pillpick">${TAGS.map((t, i) => `<label><input type="checkbox" id="tag-${i}" data-multi="tags" value="${esc(t)}" ${r.tags.includes(t) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div>`)}
-      ${last(r, 'this dog', r.call)}
-    </div>${side()}</div>`;
+  const seen = r.health.filter((x) => healthSeen(r, x)).length;
+  return { ask: 'Whose dog?', askN: 1, top, head: headCard(pic(r.photo, nm, 'round'), nm, r.sex, esc([breedOf(r) || (r.isNew ? '' : 'No breed picked'), age(r.born)].filter(Boolean).join(' · ')), r.whose ? placeOf(r) : 'Say whose dog this is, then fill in the rest.', onoff()),
+    parts: !r.whose ? [] : [
+      part('about', '', 'paw', 'About', about, { lock: L('call'), sum: esc(r.isNew && !r.call ? 'Name, sex, breed' : [r.color, r.weight].filter(Boolean).join(' · ') || breedOf(r)), n: L('breed') ? '' : 2 }),
+      part('photo', 'photo', 'camera', 'Photo and story', thumbs() + area('bio', 'About', `What makes ${r.call || 'this dog'} special?`) + videos(), { vis: r.photo, sum: r.photo ? r.bio ? (r.videos.length ? `${r.videos.length} video${r.videos.length > 1 ? 's' : ''}` : 'Written') : 'No story yet' : 'Add a photo' }),
+      ...(r.whose === 'co' || r.whose === 'coaway' ? [part('co', 'tint', 'people', 'Co-owner', coBody, { lock: L('whose'), sum: esc(shown(r, 'coWith') || partner(r.livesWith) || 'Say who') })] : []),
+      ...(r.whose === 'other' ? [part('owner', 'green', 'people', 'Its owner', ownBody, { lock: L('owner'), sum: esc(r.owner || 'Say who') })] : []),
+      // Another kennel's dog is never in her groups, so a life stage would change nothing.
+      ...(r.whose === 'other' ? [] : [part('stage', 'green', STAGES[r.stage][1], 'Life stage', stage, { lock: L('stage'), sum: STAGES[r.stage][0] + (r.stage === 'for_sale' && r.price ? `, ${usd(r.price)}` : '') })]),
+      parentPart('band', r),
+      part('health', '', 'shield', 'Health', healthTile(r), { sum: r.health.length ? `${seen} of ${r.health.length} on your site` : 'No results yet' }),
+      part('from', 'tint', 'plane', 'Where it’s from', from, { n: 4, lock: L('from'), sum: esc(originTag(r) || FROM[r.from]) }),
+      part('tags', 'band', 'tag', 'Tags', `<div class="pillpick">${TAGS.map((t, i) => `<label><input type="checkbox" id="tag-${i}" data-multi="tags" value="${esc(t)}" ${r.tags.includes(t) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div>`, { sum: r.tags.length ? esc(r.tags.join(', ')) : 'None' }),
+      last(r, 'this dog', r.call),
+    ] };
 }
 const healthSeen = (r, x) => x.show && r.healthShow !== 'none' && (x.normal || r.healthShow === 'all');
 function healthTile(r) {
@@ -983,10 +1027,6 @@ function healthTile(r) {
 // ---------- The litter ----------
 function litterPage(r) {
   const L = (f) => locked(r, f), dam = parentOf(r, 'dam'), sire = parentOf(r, 'sire');
-  const [ey, dt, big, sm] = r.stage === 'planned' ? ['Expected', '', r.expected || 'Not set', ''] : ['Born', r.born, dShort(r.born) || 'Not set', age(r.born)];
-  const head = `<div class="top"><div class="tile pup"><span class="duo">${pic(dam?.dog?.photo ?? 0, dam?.name, 'round')}${pic(sire?.dog?.photo ?? 0, sire?.name, 'round')}</span><h1 class="pname" style="font-size:1.8rem">${esc(r.name || 'New litter')}</h1><span class="small muted">${esc([dam?.name, sire?.name].filter(Boolean).join(' × ') === r.name ? litterBreed(r).breed : [dam?.name, sire?.name].filter(Boolean).join(' × '))}</span></div>
-    <div class="tile green"><span class="eyebrow">${ey}</span><div class="calrow">${r.stage === 'planned' ? '' : calPage(dt)}<div><p class="bigline">${esc(big)}</p><p class="small">${sm}</p></div></div></div>
-    <div class="tile dark s2">${onoff()}<p class="small" data-live="litterPlaceText">${esc(litterPlace(r))}</p></div></div>`;
   const date = (f, lab, hint) => (L(f) ? `<div class="calrow">${calPage(r[f])}<div><span class="lab">${lab}</span><p class="big ${r[f] ? '' : 'muted'}">${dLong(r[f]) || 'Not set'}</p></div></div>` : `<div class="calrow">${calPage(r[f])}${input(f, lab, { type: 'date', hint })}</div>`);
   const kDates = { planned: ['expected'], current: ['born', 'ready', 'deposits'], past: ['born', 'ready'] }[r.stage];
   const dl = { born: ['Born'], ready: ['Ready to go home'], deposits: ['Deposits open', 'Empty: open now.'] };
@@ -997,43 +1037,42 @@ function litterPage(r) {
   const table = `<div class="ptab"><span></span><span class="h">${sexMark('Female')}Girls</span><span class="h">${sexMark('Male')}Boys</span>${[['price', 'Price'], ['full', 'Full registration adds'], ['dep', 'Deposit']].map(([k, t]) => `<span class="r">${t}</span>${cell(k + 'F', `${t}, girls`)}${cell(k + 'M', `${t}, boys`)}`).join('')}</div>`;
   const prices = sw('showPrices', 'Show prices') + (r.showPrices ? (L('priceF') ? kos(table) : table + '<p class="hint">Same for both? Fill in one.</p>') + input('priceNote', 'A note under the prices') : '') + live('range');
   const linkOk = r.whose !== 'other' || has(r.waitlist);
-  const fam = [linkOk ? sw('askFull', 'Ask about full registration', 'A link on the litter and its puppies.') : `<div><span class="lab">Ask about full registration</span><p class="hint">Needs a waitlist link, under Whose litter.</p></div>`];
+  const fam = [linkOk ? sw('askFull', 'Ask about full registration', 'A link on the litter and its puppies.') : `<div><span class="lab">Ask about full registration</span><p class="hint">Needs a waitlist link, in Its breeder.</p></div>`];
   if (r.stage !== 'planned') fam.unshift(sw('showPlaced', 'Placed puppies', 'They read Reserved.')), fam.push(sw('tagged', 'Photos tagged as each puppy', 'Publishes photos that are private now.'));
   const pups = r.puppies.map(pupRow);
   const pupTile = `<div class="pups">${pups.map((p) => `<a class="tile pup" href="${p.id === 'opal' ? '#opal' : '#'}" ${p.id === 'opal' ? '' : `data-act="toast" data-msg="Opens ${esc(p.name)}. Opal is the puppy you can open here."`}>${pic(p.photo, p.name, 'round')}<span class="pname">${esc(p.name)}${sexMark(p.sex)}</span><span class="st ${{ available: 'ok', placed: 'next', coming_soon: 'warn' }[p.status] ?? ''}">${{ staying: 'Staying', coming_soon: 'Deciding' }[p.status] ?? PSTAT[p.status][0]}</span></a>`).join('')}${r.linked ? '' : `<button type="button" class="tile pup addpup" data-act="addpup">${icon('plus')}Add a puppy</button>`}</div>`;
-  return head + `<div class="ed"><div class="col">
-      ${tile('', 'pages', 'Name', `${input('name', 'Name')}${area('line', 'A line about the litter')}`)}
-      ${tile('tint', 'cal', 'Stage and dates', stage)}
-      ${parentTile('band', r)}
-      ${tile('tint', 'people', 'Whose litter', seg('whose', [['mine', 'My litter'], ['other', 'Another kennel’s']]) + (r.whose === 'other' ? needs(input('breeder', 'Bred by') + input('breederUrl', 'Their website', { type: 'url', mode: 'url', ph: 'https://' }) + input('waitlist', 'Waitlist link', { type: 'url', mode: 'url', ph: 'https://', hint: 'Its waitlist and Ask buttons open this.' })) : ''))}
-    </div><div class="col">
-      ${r.stage !== 'planned' || pups.length ? tile('band', 'paw', 'Puppies', pupTile) : ''}
-      ${r.stage === 'past' ? '' : tile('', 'dollar', 'Prices', prices, 7)}
-      ${tile('tint', 'eye', 'Families can see', `<div class="swlist">${fam.join('')}</div>`)}
-      ${tile('band', 'camera', 'Photos and videos', `${r.photos ? `<div class="gallery">${Array.from({ length: r.photos }, (_, i) => pic(i % 6 + 1)).join('')}</div>` : ''}<button type="button" class="btn line" data-act="toast" data-msg="Opens Photos, to choose this litter’s">Choose photos</button>${videos()}`)}
-      ${last(r, 'this litter', r.name)}
-    </div>${side()}</div>`;
+  const pair = [dam?.name, sire?.name].filter(Boolean).join(' × '), b = litterBreed(r).breed, on = r.stage === 'planned' ? [r.askFull && linkOk] : [r.showPlaced, r.askFull && linkOk, r.tagged];
+  return { ask: 'Whose litter?', top: seg('whose', [['mine', 'Mine'], ['other', 'Another kennel’s']]), head: headCard(`<span class="duo">${pic(dam?.dog?.photo ?? 0, dam?.name, 'round')}${pic(sire?.dog?.photo ?? 0, sire?.name, 'round')}</span>`, r.name || 'New litter', '', esc([pair === r.name ? '' : pair, b].filter(Boolean).join(' · ')), litterPlace(r), onoff()),
+    parts: [
+      part('stage', 'green', LSTAGE[r.stage][1], 'Stage and dates', stage, { lock: L('stage'), vis: r.stage === 'planned' ? '' : calPage(r.born), sum: r.stage === 'planned' ? `Planned${r.expected ? `, ${esc(r.expected)}` : ''}` : `${LSTAGE[r.stage][0]}${r.stage === 'current' && r.born ? ` ${dShort(r.born)}` : ''}` }),
+      ...(r.stage !== 'planned' || pups.length ? [part('puppies', 'band', 'paw', 'Puppies', pupTile, { vis: pups.length ? `<span class="duo">${pups.slice(0, 4).map((p) => pic(p.photo, '', 'round')).join('')}</span>` : '', sum: pups.length ? `${pups.length}, ${pups.filter((p) => p.status === 'available').length} available` : 'None yet' })] : []),
+      parentPart(r.stage === 'planned' ? 'band' : '', r),
+      ...(r.stage === 'past' ? [] : [part('prices', 'tint', 'dollar', 'Prices', prices, { n: 7, lock: L('priceF') && r.showPrices, sum: priceRange(r).replace(/Reads |<\/?b>/g, '') })]),
+      part('name', r.stage === 'planned' ? '' : 'tint', 'pages', 'Name', `${input('name', 'Name')}${area('line', 'A line about the litter')}`, { sum: r.line ? esc(r.line) : 'Add a line about it' }),
+      part('see', r.stage === 'planned' ? 'band' : '', 'eye', 'Families can see', `<div class="swlist">${fam.join('')}</div>`, { sum: `${on.filter(Boolean).length} of ${on.length} on` }),
+      part('photo', 'photo', 'camera', 'Photos and videos', `${r.photos ? `<div class="gallery">${Array.from({ length: r.photos }, (_, i) => pic(i % 6 + 1)).join('')}</div>` : ''}<button type="button" class="btn line" data-act="toast" data-msg="Opens Photos, to choose this litter’s">Choose photos</button>${videos()}`, { vis: r.photos ? dam?.dog?.photo || 5 : 0, sum: r.photos ? `${r.photos} photos` : 'None yet' }),
+      ...(r.whose === 'other' ? [part('breeder', r.stage === 'planned' ? '' : 'band', 'people', 'Its breeder', needs(input('breeder', 'Bred by') + input('breederUrl', 'Their website', { type: 'url', mode: 'url', ph: 'https://' }) + input('waitlist', 'Waitlist link', { type: 'url', mode: 'url', ph: 'https://', hint: 'Its waitlist and Ask buttons open this.' })), { sum: esc(r.breeder || 'Say who') })] : []),
+      last(r, 'this litter', r.name),
+    ] };
 }
 
 // ---------- The puppy ----------
 function pupPage(r) {
   const L = (f) => locked(r, f), l = saved(r.litter), b = litterBreed(l).breed;
-  const head = `<div class="top"><div class="tile pup">${pic(r.photo, r.name, 'round')}<h1 class="pname">${esc(r.name || 'New puppy')} ${sexMark(r.sex)}</h1><span class="small muted">${esc(b)}</span></div>
-    <div class="tile green"><span class="eyebrow">Goes home</span><div class="calrow">${calPage(l.ready)}<div><p class="bigline">${dShort(l.ready)}</p><p class="small">${age(l.born)}</p></div></div></div>
-    <a class="tile dark s2" href="#gem"><span class="eyebrow">Its litter</span><p class="bigline">${esc(l.name)}</p><p class="small">${esc(parentOf(l, 'dam')?.name)} × ${esc(parentOf(l, 'sire')?.name)}</p></a></div>`;
   const reads = says(r.status === 'hidden' ? 'Not on your website.' : `Reads <b>${PREADS[r.status]}</b>${r.status === 'placed' && !l.showPlaced ? ', but this litter hides placed puppies' : ''}`, r.status === 'hidden');
   const REG = [['', 'Not settled'], ['limited', 'Limited'], ['full', 'Full']];
   const regSays = says(r.registration ? `Reads <b>${r.registration === 'full' ? 'Full' : 'Limited'}</b>` : `Reads <b>Limited</b>${l.askFull ? ', and families can ask about full' : ''}`);
   const base = l.showPrices && either(l, 'price', r.sex) ? usd(either(l, 'price', r.sex)) : '';
-  return head + `<div class="ed"><div class="col">
-      ${tile('', 'paw', 'About', L('name') ? kos(facts([['Name', r.name], ['Sex', r.sex], ['Collar', r.collar], ['Color', r.color]])) : `<div class="fgrid">${input('name', 'Name')}<div>${seg('sex', [['Female', '♀ Girl'], ['Male', '♂ Boy']], 'Sex')}</div>${input('collar', 'Collar', { half: 1, ph: 'Pink' })}${input('color', 'Color', { half: 1 })}</div>`)}
-      ${tile('tint', 'globe', 'Status', (L('status') ? kos(fixed(PSTAT[r.status][1], PSTAT[r.status][0])) : cards('status', PSTAT)) + reads)}
-      ${tile('band', 'cert', 'Registration', (L('registration') ? kos(facts([['Registration', REG.find((x) => x[0] === r.registration)[1]], ['Registry', r.registry]])) : seg('registration', REG) + input('registry', 'Registry', { ph: 'AKC' })) + regSays)}
-    </div><div class="col">
-      ${tile('', 'dollar', 'Price', seg('priceKind', [['litter', `The litter’s${base ? `, ${base}` : ''}`], ['own', 'Its own']]) + (r.priceKind === 'own' ? needs(`<div class="fld"><label for="f-price">Its own price</label>${money('price', 'Its own price')}</div>`) : '') + live('pupPrice'))}
-      ${tile('band', 'camera', 'Photo and story', thumbs() + area('bio', 'About', `What’s ${r.name || 'this puppy'} like?`) + input('moreUrl', 'More photos link', { type: 'url', mode: 'url', ph: 'https://', hint: 'A Google Photos or Shutterfly album.' }))}
-      ${last(r, 'this puppy', r.name)}
-    </div>${side()}</div>`;
+  return { head: headCard(pic(r.photo, r.name, 'round'), r.name || 'New puppy', r.sex, esc([b, age(l.born)].filter(Boolean).join(' · ')), r.status === 'hidden' ? 'Not on your website.' : 'On its litter’s page, and its own.', ''),
+    parts: [
+      part('status', 'green', PSTAT[r.status][1], 'Status', (L('status') ? kos(fixed(PSTAT[r.status][1], PSTAT[r.status][0])) : cards('status', PSTAT)) + reads, { lock: L('status'), sum: PSTAT[r.status][0] }),
+      part('photo', 'photo', 'camera', 'Photo and story', thumbs() + area('bio', 'About', `What’s ${r.name || 'this puppy'} like?`) + input('moreUrl', 'More photos link', { type: 'url', mode: 'url', ph: 'https://', hint: 'A Google Photos or Shutterfly album.' }), { vis: r.photo, sum: r.bio ? 'Written' : 'No story yet' }),
+      part('about', '', 'paw', 'About', L('name') ? kos(facts([['Name', r.name], ['Sex', r.sex], ['Collar', r.collar], ['Color', r.color]])) : `<div class="fgrid">${input('name', 'Name')}<div>${seg('sex', [['Female', '♀ Girl'], ['Male', '♂ Boy']], 'Sex')}</div>${input('collar', 'Collar', { half: 1, ph: 'Pink' })}${input('color', 'Color', { half: 1 })}</div>`, { lock: L('name'), sum: esc([r.collar && `${r.collar} collar`, r.color].filter(Boolean).join(' · ')) || 'Name, sex, collar' }),
+      part('price', 'tint', 'dollar', 'Price', seg('priceKind', [['litter', `The litter’s${base ? `, ${base}` : ''}`], ['own', 'Its own']]) + (r.priceKind === 'own' ? needs(`<div class="fld"><label for="f-price">Its own price</label>${money('price', 'Its own price')}</div>`) : '') + live('pupPrice'), { sum: esc(pupPrice(r)) }),
+      part('registration', 'band', 'cert', 'Registration', (L('registration') ? kos(facts([['Registration', REG.find((x) => x[0] === r.registration)[1]], ['Registry', r.registry]])) : seg('registration', REG) + input('registry', 'Registry', { ph: 'AKC' })) + regSays, { lock: L('registration'), sum: REG.find((x) => x[0] === r.registration)[1] }),
+      part('litter', '', 'people', 'Its litter', '', { to: 'gem', vis: calPage(l.ready), sum: `${esc(l.name)}, home ${dShort(l.ready)}` }),
+      last(r, 'this puppy', r.name),
+    ] };
 }
 
 // ---------- On your website ----------
@@ -1053,15 +1092,15 @@ function siteCard(r) {
   return `<div class="pcard">${pic(r.photo, '')}<div class="body">${r.status === 'hidden' ? '' : `<span class="otag ${r.status === 'available' ? '' : 'warn'}">${PREADS[r.status]}</span>`}<h3>${esc(r.name || 'Name')}</h3><p class="muted">${esc([b, r.sex].filter(Boolean).join(' · '))}</p><ul class="plain">${[r.collar && `${r.collar} collar`, r.color, `${r.registration === 'full' ? 'Full' : 'Limited'} registration`].filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${r.status === 'available' ? `<p><b>${esc(pupPrice(r))}</b></p>` : ''}</div></div><p class="where small ${r.status === 'hidden' ? 'off' : ''}">${r.status === 'hidden' ? 'Not on your website.' : 'On its litter’s page, and its own.'}</p>${b ? `<p class="where small">In its family’s portal: ${esc(b)}</p>` : ''}`;
 }
 const side = () => `<section class="side site" aria-label="On your website"><div class="between"><p class="cap">On your website</p>${q(8)}</div><div data-live="site">${siteCard(R())}</div></section>`;
-LIVE.site = siteCard; LIVE.placeText = (r) => esc(placeOf(r)); LIVE.litterPlaceText = (r) => esc(litterPlace(r)); LIVE.headBreed = (r) => esc(breedOf(r) || (r.isNew ? '' : 'No breed picked'));
+LIVE.site = siteCard;
 
 // ---------- Kennel details (breeds and country only) and the Dogs list ----------
 function kennelPage(r) {
   const n = (b) => dogs().filter(([, d]) => breedOf(d) === b).length;
   return `<section class="sec sand bleed"><span class="eyebrow">A-K Boston Terriers</span><h1 style="font-size:1.9rem">Kennel details</h1><p class="small muted">Only the two parts that are new.</p></section>
-    <div class="ed" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))">
-      ${tile('', 'paw', 'Breeds', `<ul class="rows">${r.breeds.map((b, i) => `<li><span class="ico">${icon('paw')}</span><span class="main" style="cursor:default"><b>${esc(b)}</b><small>${n(b)} dog${n(b) === 1 ? '' : 's'}</small></span>${r.breeds.length > 1 ? `<button type="button" class="ibtn" data-act="breeddel" data-i="${i}" aria-label="Remove ${esc(b)}">${icon('x')}</button>` : ''}</li>`).join('')}</ul><div class="addline"><input id="b-new" aria-label="Add a breed" placeholder="Add a breed"><button type="button" class="btn line" data-act="breedadd">Add</button></div>${says(r.breeds.length === 1 ? 'Every dog is this breed unless you say otherwise.' : 'You pick each dog’s breed on its own screen.', false, 'paw')}`, 2)}
-      ${tile('tint', 'globe', 'Your country', input('home', 'Country', { list: 'countries' }) + `<p class="hint">A dog living anywhere else reads Foreign.</p>`, 5)}
+    <div class="ed ken" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))">
+      ${box('', 'paw', 'Breeds', `<ul class="rows">${r.breeds.map((b, i) => `<li><span class="ico">${icon('paw')}</span><span class="main" style="cursor:default"><b>${esc(b)}</b><small>${n(b)} dog${n(b) === 1 ? '' : 's'}</small></span>${r.breeds.length > 1 ? `<button type="button" class="ibtn" data-act="breeddel" data-i="${i}" aria-label="Remove ${esc(b)}">${icon('x')}</button>` : ''}</li>`).join('')}</ul><div class="addline"><input id="b-new" aria-label="Add a breed" placeholder="Add a breed"><button type="button" class="btn line" data-act="breedadd">Add</button></div>${says(r.breeds.length === 1 ? 'Every dog is this breed unless you say otherwise.' : 'You pick each dog’s breed on its own screen.', false, 'paw')}`, 2)}
+      ${box('tint', 'globe', 'Your country', input('home', 'Country', { list: 'countries' }) + `<p class="hint">A dog living anywhere else reads Foreign.</p>`, 5)}
     </div>`;
 }
 function dogsPage() {
@@ -1072,6 +1111,28 @@ function dogsPage() {
     <div class="between"><h2>Litters</h2></div><div class="prows">${['gem', 'planned', 'maple'].map((k) => row(k, saved(saved(k).dam)?.photo || 5, saved(k).name, LSTAGE[saved(k).stage][0] + (saved(k).whose === 'other' ? ` · ${saved(k).breeder}` : ''))).join('')}</div>
     <div class="between"><h2>Our dogs</h2><a class="btn line small" href="#new">${icon('plus')}Add a dog</a></div><div class="prows">${mine.map(([id, d]) => row(id, d.photo, d.call, line(d))).join('')}</div>
     ${other.length ? `<h2>From other kennels</h2><div class="prows">${other.map(([id, d]) => row(id, d.photo, d.call, line(d))).join('')}</div>` : ''}`;
+}
+
+// ---------- A record's first screen, and one part of it ----------
+// Which part holds which fields, to mark what's changed and open the one that needs her.
+const IN = {
+  dog: { about: ['call', 'sex', 'reg', 'born', 'color', 'weight', 'registry', 'titles', 'breedPick', 'breedText'], photo: ['photo', 'bio', 'videos'], co: ['coWith', 'livesWith'], owner: ['owner', 'ownerUrl'], stage: ['stage', 'price'], parents: ['sire', 'sireName', 'dam', 'damName'], health: ['health', 'healthShow'], from: ['from', 'importFrom', 'country', 'offImport', 'offChamp'], tags: ['tags'], address: ['slug'] },
+  litter: { stage: ['stage', 'born', 'ready', 'deposits', 'planLabel', 'expected', 'goingHome'], puppies: ['puppies'], parents: ['sire', 'sireName', 'dam', 'damName'], prices: ['showPrices', ...PRICES, 'priceNote'], name: ['name', 'line'], see: ['showPlaced', 'askFull', 'tagged'], photo: ['videos'], breeder: ['breeder', 'breederUrl', 'waitlist'], address: ['slug'] },
+  pup: { status: ['status'], photo: ['photo', 'bio', 'moreUrl'], about: ['name', 'sex', 'collar', 'color'], price: ['priceKind', 'price'], registration: ['registration', 'registry'], address: ['slug'] },
+};
+const partOf = (r, f) => Object.entries(IN[r.kind] ?? {}).find(([, l]) => l.includes(f))?.[0] ?? '';
+const touched = (r, k) => (IN[r.kind][k] ?? []).some((f) => JSON.stringify(r[f]) !== JSON.stringify(saved(S.at)[f]));
+function hubTile(r, p) {
+  const bad = S.errs.find((e) => partOf(r, e.f) === p.k), mark = bad ? '<span class="mk bad">Needs you</span>' : touched(r, p.k) ? '<span class="mk">Changed</span>' : p.lock ? `<span class="mk lk" role="img" aria-label="From KennelOS">${icon('lock')}</span>` : '';
+  const at = `href="#${p.to || `${S.at}-${p.k}`}" id="t-${p.k}"`, num = p.n ? `<span class="q" aria-hidden="true">${p.n}</span>` : '';
+  if (p.k === 'address') return `<a class="tile hub slim full" ${at}>${icon(p.ic)}<b>${p.title}</b>${mark}${icon('chev')}</a>`;
+  if (p.tone === 'photo' && p.vis) return `<a class="tile photo hub" ${at}>${pic(p.vis, '')}<div class="cap"><h2>${p.title}</h2><span class="sum">${p.sum}</span></div>${mark}</a>`;
+  return `<a class="tile hub ${p.tone === 'photo' ? 'tint' : p.tone} ${p.n ? 'num' : ''}" ${at}><span class="vis">${p.vis || `<span class="ico">${icon(p.ic)}</span>`}</span><h2>${p.title}</h2><span class="sum">${p.sum}</span>${mark}${num}</a>`;
+}
+function recordPage(r) {
+  const { head, parts, ask, askN, top } = { dog: dogPage, litter: litterPage, pup: pupPage }[r.kind](r), p = parts.find((x) => x.k === S.sec && !x.to);
+  if (!p) { S.sec = ''; return `<div class="ed"><div class="col">${head}${ask ? `<section class="tile ask" aria-label="${ask}"><h2>${ask}</h2>${askN ? q(askN) : ''}<div class="a">${top}</div></section>` : ''}<div class="bento hubs">${parts.map((x) => hubTile(r, x)).join('')}</div></div>${side()}</div>`; }
+  return `<div class="ed"><div class="col"><section class="tile view ${p.tone === 'photo' || p.tone === 'green' ? '' : p.tone}"><div class="thead"><span class="ico">${icon(p.ic)}</span><h1 id="vh" tabindex="-1">${p.title}</h1>${p.n ? q(p.n) : ''}</div>${p.body}</section></div>${side()}</div>`;
 }
 
 // ---------- Saving ----------
@@ -1089,6 +1150,7 @@ function save() {
   if (r.kind === 'litter') req('name', 'Give this litter a name.');
   if (r.kind === 'pup') { req('name', 'Give this puppy a name.'); req('sex', 'Girl or boy?'); }
   S.errs = e;
+  if (e.length && r.kind !== 'kennel' && !e.some((x) => partOf(r, x.f) === S.sec)) { S.sec = partOf(r, e[0].f); history.pushState(null, '', `#${S.at}${S.sec ? '-' + S.sec : ''}`); }
   if (e.length) { render(true); const el = document.querySelector('.bad'); el?.scrollIntoView({ block: 'center' }); el?.querySelector('input,button')?.focus({ preventScroll: true }); toast(e.map((x) => x.t).join(' ')); return false; }
   const before = saved(S.at);
   // A second breed: the dogs she has keep the one they've always shown.
@@ -1104,7 +1166,8 @@ const EX = [['Dogs', [['willow', 'Ours'], ['nala', 'Co-owned'], ['cassius', 'Cas
 const LOCKABLE = { willow: 1, nala: 1, cassius: 1, planned: 1, gem: 1, opal: 1, ziva: 1, peaches: 1, boone: 1 };
 function proto() {
   const b = (on, attr, t) => `<button type="button" ${attr} aria-pressed="${on}">${t}</button>`, r = R();
-  document.getElementById('proto').innerHTML = `<b>Prototype</b>${EX.map(([g, l]) => `<div class="grp">${g ? `<span class="note">${g}:</span>` : ''}${l.map(([k, t]) => b(S.at === k, `data-p="at" data-v="${k}"`, t)).join('')}</div>`).join('')}
+  document.getElementById('proto').dataset.open = S.open;
+  document.getElementById('proto').innerHTML = `<b>Prototype</b><button type="button" class="flip" data-p="open" aria-expanded="${S.open}">${S.open ? 'Close' : 'Switch example'}</button>${EX.map(([g, l]) => `<div class="grp">${g ? `<span class="note">${g}:</span>` : ''}${l.map(([k, t]) => b(S.at === k, `data-p="at" data-v="${k}"`, t)).join('')}</div>`).join('')}
     <div class="grp"><span class="note">Kennel with:</span>${b(S.kennel === 'one', 'data-p="kennel" data-v="one"', 'One breed')}${b(S.kennel === 'two', 'data-p="kennel" data-v="two"', 'Two breeds')}</div>
     ${r && LOCKABLE[S.at] ? `<div class="grp"><span class="note">This one:</span>${b(r.linked, 'data-p="linked" data-v="1"', 'From KennelOS')}${b(!r.linked, 'data-p="linked" data-v=""', 'Added by hand')}</div>` : ''}
     ${r?.kind === 'litter' && r.linked ? `<div class="grp">${b(r.kosPrices, 'data-p="kosPrices"', 'KennelOS prices')}</div>` : ''}
@@ -1113,7 +1176,7 @@ function proto() {
 }
 function render(keep) {
   const y = scrollY, had = document.activeElement?.id, r = R();
-  const pages = { dog: dogPage, litter: litterPage, pup: pupPage, kennel: kennelPage };
+  const pages = { dog: recordPage, litter: recordPage, pup: recordPage, kennel: kennelPage };
   document.documentElement.dataset.q = S.q ? 'on' : 'off';
   if (S.theme === 'auto') { if (render.themed) document.documentElement.removeAttribute('data-theme'); } else document.documentElement.dataset.theme = S.theme;
   render.themed = S.theme !== 'auto';
@@ -1121,7 +1184,7 @@ function render(keep) {
   const nav = [['Today', 'today'], ['Families', 'people'], ['Dogs', 'paw'], ['Website', 'globe'], ['Portal', 'heart'], ['Reports', 'chart']];
   const link = ([t, ic]) => `<a href="#dogs" ${t === 'Dogs' ? 'aria-current="page" data-act="crumb" data-to="dogs"' : `data-act="toast" data-msg="${t} isn’t in this prototype"`}>${icon(ic)}${t}</a>`;
   app.innerHTML = `<div class="adm"><header class="app"><div class="in"><a class="brand" href="#dogs" data-act="crumb" data-to="dogs"><span class="logo"><span class="kp">K</span></span><div><b>A-K Boston Terriers</b><span class="sub">${icon('globe')}Site Manager</span></div></a></div></header>
-    <div class="shell"><aside aria-label="Site Manager">${nav.map(link).join('')}</aside><main id="main">${r ? `${r.kind === 'kennel' ? '' : `<p class="crumb"><a href="#dogs" data-act="crumb" data-to="dogs">Dogs</a> › ${r.kind === 'pup' ? `<a href="#gem" data-act="crumb" data-to="gem">${esc(saved('gem').name)}</a> › ` : ''}${esc(name)}</p>`}${pages[r.kind](r)}` : dogsPage()}</main></div>
+    <div class="shell"><aside aria-label="Site Manager">${nav.map(link).join('')}</aside><main id="main">${r ? `${r.kind === 'kennel' ? '' : `<div class="backline">${S.sec ? `<a class="back" href="#${S.at}">${icon('chev')}${esc(name)}</a>` : `<a class="back" href="#dogs" data-act="crumb" data-to="${r.kind === 'pup' ? 'gem' : 'dogs'}">${icon('chev')}${r.kind === 'pup' ? esc(saved('gem').name) : 'Dogs and litters'}</a>`}</div>`}${pages[r.kind](r)}` : dogsPage()}</main></div>
     ${r ? `<div class="actionbar" role="region" aria-label="Save"><div class="in" id="bar">${barHtml()}</div></div>` : ''}<nav class="tabs" aria-label="Site Manager">${`<div class="in">${nav.map(link).join('')}</div>`}</nav></div>
     <datalist id="countries">${COUNTRIES.map((c) => `<option value="${c}">`).join('')}</datalist>`;
   proto();
@@ -1197,8 +1260,8 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a, summary'); if (!t) return;
   if (t.dataset.d) { settle(t.dataset.d); return; }
   if (t.dataset.p) { protoTap(t.dataset.p, t.dataset.v); return; }
-  if (t.dataset.choose) { let v = t.dataset.v; const r = R(), f = t.dataset.choose; if (f === 'breedPick' && KEN().breeds.length === 1 && v === KEN().breeds[0] && !r.breedPick) return; if (f === 'breedPick' && v === 'other' && r.breedPick && !KEN().breeds.includes(r.breedPick)) return; if (f === 'breedPick' && KEN().breeds.length === 1 && v !== 'other') v = ''; setChoice(f, v); return; }
-  const a = t.dataset.act; if (!a) { if (t.tagName === 'A' && t.getAttribute('href')?.startsWith('#') && R() && changed().length) { e.preventDefault(); leave(t.getAttribute('href').slice(1)); } return; }
+  if (t.dataset.choose) { let v = t.dataset.v; const r = R(), f = t.dataset.choose; if (f === 'whose' && v === 'co' && !S.sec && r.whose === 'coaway') return; if (f === 'breedPick' && KEN().breeds.length === 1 && v === KEN().breeds[0] && !r.breedPick) return; if (f === 'breedPick' && v === 'other' && r.breedPick && !KEN().breeds.includes(r.breedPick)) return; if (f === 'breedPick' && KEN().breeds.length === 1 && v !== 'other') v = ''; setChoice(f, v); return; }
+  const a = t.dataset.act; if (!a) { if (t.tagName === 'A' && t.getAttribute('href')?.startsWith('#') && t.getAttribute('href').slice(1).split('-')[0] !== S.at && R() && changed().length) { e.preventDefault(); leave(t.getAttribute('href').slice(1)); } return; }
   const r = R();
   if (t.tagName === 'A') e.preventDefault();
   if (a === 'toast') toast(t.dataset.msg);
@@ -1226,8 +1289,9 @@ document.addEventListener('click', (e) => {
 });
 function protoTap(p, v) {
   const r = R();
-  if (p === 'at') { go(v); return; }
-  if (p === 'kennel') S.kennel = v, S.errs = [], (W().draft[S.at] || S.at === 'dogs') || (S.at = 'dogs');
+  if (p === 'open') { S.open = !S.open; proto(); return; }
+  if (p === 'at') { S.open = false; go(v); return; }
+  if (p === 'kennel') S.kennel = v, S.errs = [], S.sec = '', (W().draft[S.at] || S.at === 'dogs') || (S.at = 'dogs');
   if (p === 'linked') { r.linked = !!v; if (S.at === 'planned' || S.at === 'gem') r.kosPrices = S.at === 'gem' && !!v; }
   if (p === 'kosPrices') r.kosPrices = !r.kosPrices;
   if (p === 'theme') S.theme = v;
@@ -1236,7 +1300,14 @@ function protoTap(p, v) {
   if (p === 'qlist') { open(`<h2>To decide</h2><ul class="qlist">${Q.map(([t, x], i) => `<li><span class="q">${i + 1}</span><div><b>${esc(t)}</b><br>${esc(x)}</div></li>`).join('')}</ul><div class="row">${close}</div>`); return; }
   render(p !== 'kennel');
 }
-function route() { const id = location.hash.slice(1); S.at = id === 'dogs' || W().draft[id] ? id : S.at in W().draft || S.at === 'dogs' ? S.at : 'willow'; S.errs = []; render(); }
+function route() {
+  const [id, sec = ''] = location.hash.slice(1).split('-'), was = S.at, from = S.sec;
+  S.at = id === 'dogs' || W().draft[id] ? id : S.at in W().draft || S.at === 'dogs' ? S.at : 'willow'; S.sec = sec;
+  if (S.at !== was) S.errs = [];
+  render();
+  // Into a part: its heading. Back out: the tile it was opened from.
+  if (S.sec) document.getElementById('vh')?.focus({ preventScroll: true }); else if (from && S.at === was) document.getElementById(`t-${from}`)?.focus({ preventScroll: true });
+}
 addEventListener('hashchange', route);
 // A new version of this page keeps what was typed in the old one.
 const start = (d) => { if (d?.shape === SHAPE) S = d; route(); };
