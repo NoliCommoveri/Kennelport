@@ -1,7 +1,8 @@
 # Dog and litter editor redesign: what every field does
 
 Grounding for the redesign of the dog, litter and puppy editors in the Site Manager.
-Read from the code on 2026-12-30, not from the older plans. The next step is a prototype of
+Read from the code on 2026-12-30, not from the older plans. The owner's decisions are in
+section 8. The next step is a prototype of
 the editors in `docs/reference/`, with clearly labelled tiles; build from it once the owner
 approves it.
 
@@ -167,8 +168,7 @@ Status can also be changed on the quick Puppies screen (`/puppies`).
 - **Every save sends the whole record.** A missing tick means off and a missing field means empty.
   A tile hidden or folded must still post its fields; a tile that saves by itself needs a
   partial save on the server first.
-- **Hiding is not clearing.** Decide what happens to typed text when a choice hides it; today it
-  is erased at save. Ask before losing it.
+- **Warn before erasing** (section 8, decision 5). Today the text is erased at save with no message.
 - **Locked fields** stay readable, and the server keeps KennelOS's values whatever is posted.
   Say "from KennelOS" once per tile, not on every line. On a linked dog most of About is locked,
   so a tile needs a good read-only state.
@@ -180,14 +180,15 @@ Status can also be changed on the quick Puppies screen (`/puppies`).
   change there needs the `APP_VERSION` question.
 - **The form code is shared.** `fields()` also draws reviews, extras, products, albums, partners
   and kennel details.
-- Nothing here needs a migration unless the redesign adds or drops a stored field.
+- Dropped fields come off the form only: leave their columns, and keep accepting what KennelOS
+  sends. The only migration this may need is for a kennel's list of breeds (decision 2).
 
 ## 7. A starting point for the tiles (a suggestion, not decided)
 
 - **Dog:** header with photo, name, life stage and on/off · *About* · *Whose dog* (section 3) ·
   *Where it shows* (Life stage; price only for Looking for a home) · *Parents and pedigree* (one
-  tile) · *Health* (the results with the setting beside them) · *Origin* (Imported with its
-  country, leave-outs under More) · *Story and videos* · Web address and Remove last.
+  tile) · *Health* (the results with the setting beside them) · *Where it's from* (decision 4;
+  leave-outs under More) · *Story and videos* · Web address and Remove last.
 - **Litter:** header with name, stage and on/off · *Parents* · *Dates* (only this stage's) ·
   *Prices* (Show prices at its top) · *Puppies* · *Families can see* (placed puppies, full
   registration, tagged photos) · *Photos, words and videos* · *Whose litter* · address and Remove.
@@ -197,14 +198,41 @@ Status can also be changed on the quick Puppies screen (`/puppies`).
 Components to reuse, from `docs/reference/portal-prototype.html`: `admEdit` (the puppy editor),
 `admDogs`, the tile grid, segmented toggle, calendar page, photo rows and pinned action bar.
 
-## 8. Questions for the owner
+## 8. The owner's decisions (2026-12-30)
 
-1. Date of death does nothing today: show it for dogs In memory, or drop the field?
-2. Breed on a dog: should its page print it, or should the field go?
-3. Keep Role, or let Life stage and sex say it?
-4. Country of origin and Imported from: one field or two?
-5. When a choice hides filled-in fields, keep the text for later or erase it?
-6. One Save for the whole screen, or a Save on each tile?
+These win over sections 1 to 7, which describe today's code. Points marked *proposed* are ours,
+to show in the prototype for a yes.
+
+1. **Date of death goes.** KennelPort doesn't need it.
+2. **A dog shows its own breed** where it differs from the kennel's, on its card and page. Today
+   the kennel's breed is one text box in Kennel details (`sites.breed`), printed on every dog, so a
+   kennel with two breeds can't be right. The owner calls that a bad design. *Proposed:*
+   - Kennel details takes one or more breeds.
+   - With one, a dog follows it unless hers differs. With several, each dog's breed is picked
+     from the list (or typed, for an outside dog); one with none set shows none, never a guess.
+   - A litter's breed is worked out from its parents, never typed.
+   - Family Home prints the kennel's breed too (`portal/family.js`): use the puppy's litter's.
+3. **Role goes.** The line beside the name is the breed alone; the light card's line is the sex
+   alone. The Dogs list shows Life stage in its place. Before removing it, check whether any
+   site's blocks or tags by rule use Role (`content/fields.js`).
+4. **Country of origin and Imported from stay two things**, and country of origin shows on the
+   dog's page. The case: Cassius lives in Romania. She imported a dam already pregnant by him, so
+   he is foreign but was never imported. He should show his country, with a "Foreign" tag or
+   similar. *Proposed:* one question, Where is this dog from?, revealing only what it needs:
+
+   | Choice | Fields | Stored as | On its page |
+   |---|---|---|---|
+   | Here | none | `imported` off, no foreign country | nothing |
+   | Imported | Imported from; Country of origin if different | `imported` on | "Import • Romania" |
+   | Lives abroad | Country | `imported` off, `country_of_origin` | "Foreign • Romania" |
+
+   Foreign means not imported, with a country of origin other than the kennel's own country. That
+   country is an owner setting (`rules.dogs.home_country`), empty by default, so it must be set.
+5. **A field that needs a choice isn't displayed until the choice is made.** If she changes
+   the choice and something filled in would be erased, warn her first and name what goes
+   ("Owned by: Crazy Cry's"). No warning when nothing is filled in. This includes the asking price
+   when Life stage leaves Looking for a home, and a litter's stage-only fields.
+6. **One Save, pinned at the bottom**, for the whole screen.
 
 ## Where the code is
 

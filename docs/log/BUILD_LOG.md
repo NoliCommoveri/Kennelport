@@ -3614,3 +3614,6 @@ website").
 - Found while reading, not changed: Date of death shows nowhere; a dog's own Breed is never
   printed (its page says the kennel's); Owned by, Lives with, Co-owned with and Bred by are erased
   on save when their switch is off, with no message; Dam and Sire lists offer dogs of either sex.
+- The owner's answers the same day, in its section 8: Date of death and Role go; a dog shows its own
+  breed; country of origin shows on the page, with a Foreign tag for a dog that lives abroad;
+  fields appear only once their choice is made, with a warning before any are erased; one Save.
