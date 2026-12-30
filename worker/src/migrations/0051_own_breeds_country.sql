@@ -1,4 +1,4 @@
--- The dog, litter and puppy editors (docs/plans/editor-redesign.md, section 8). Additive
+-- The dog, litter and puppy editors (docs/plans/done/editor-redesign.md, section 8). Additive
 -- only: three new columns, and values filled in only where there was none.
 --
 -- sites.country: the breeder's own country, hers to set in Kennel details. It starts as

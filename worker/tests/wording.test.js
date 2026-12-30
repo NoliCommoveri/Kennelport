@@ -3,6 +3,7 @@
 // wording, for every site and per site, with today's wording as the default.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { editorOf } from './helpers/editor.js';
 import { makeEnv, call, addSite } from './helpers/env.js';
 
 const { CATALOG, sayer, defaultSay, cleanWording, withWording, NOTE_KEYS, SCREENS, itemsOn } = await import('../src/manage/wording.js');
@@ -82,8 +83,8 @@ test('the owner sets it in her admin view; the breeder reads it in her Site Mana
   let r = await save('/admin/wording/dogs', { 'w.f.dogs.call_name': 'Pet name', 'w.f.dogs.call_name.hint': 'What {kennel} calls her at home.' });
   assert.equal(r.headers.get('location'), '/admin/wording/dogs?saved=1');
   await save('/admin/wording/home', { 'w.home.tile.dogs': 'Our dogs', 'w.home.tile.dogs.note': '' });
-  const dogForm = await as(breeder, '/s/akbostons/dogs/new');
-  assert.match(dogForm, /Pet name What AK Boston Terriers calls her at home\./);
+  const ed = editorOf(await (await call(env, M, '/s/akbostons/dogs/new', { headers: { cookie: breeder } })).text());
+  assert.deepEqual([ed.words.l_call, ed.words.h_call], ['Pet name', 'What AK Boston Terriers calls her at home.']);
   assert.match(await as(breeder, '/s/akbostons'), /Our dogs Cards, health results/);
   // Refused: a name it can't use; nothing saved.
   r = await save('/admin/wording/home', { 'w.home.tile.dogs': 'Dogs of {dog}' });

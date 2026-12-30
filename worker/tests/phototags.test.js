@@ -3,6 +3,7 @@
 // chosen, and the Photos screen filters by it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { editorOf } from './helpers/editor.js';
 import { makeEnv, call, addSite } from './helpers/env.js';
 import { webp } from './helpers/images.js';
 
@@ -53,15 +54,11 @@ test("a dog's photo spot shows only its photo; Replace opens the library, which 
   const row = b.env.DB.raw.prepare('SELECT * FROM dogs WHERE id = ?').get(willow);
   b.env.DB.raw.prepare('UPDATE dogs SET photo_id = ? WHERE id = ?').run(mine, willow);
   const html = await (await b.get(`/dogs/${willow}`)).text();
-  const s = spot(html, 'photo_id');
-  assert.ok(s, 'the photo spot');
-  assert.deepEqual(held(s), [mine]);
-  assert.ok(!s.includes(other), 'no other photo in the form');
-  assert.match(s, /data-replace>Replace</);
-  assert.match(s, /data-remove>Remove</);
-  assert.match(s, new RegExp(`data-tags="dog:${willow}"`));
-  assert.match(s, /data-library="\/s\/akbostons\/photos\/library"/);
-  assert.match(s, /data-upload="\/s\/akbostons\/photos\/upload"/);
+  const { rec, ctx } = editorOf(html);
+  assert.equal(rec.photo, mine);
+  assert.deepEqual(ctx.photos, [mine], 'no other photo offered');
+  assert.ok(!html.includes(other));
+  assert.deepEqual([ctx.library.tags, ctx.library.list, ctx.library.upload], [`dog:${willow}`, '/s/akbostons/photos/library', '/s/akbostons/photos/upload']);
   assert.doesNotMatch(html, /data-add-photos|ph-grid/);
   assert.match(html, /\/_kp\/m\/photos\.js\?v=/);
   assert.ok(row);
@@ -94,21 +91,18 @@ test("a puppy's spot uploads tagged with the puppy and its litter; saving tags w
   const opal = b.id('puppies', "slug = 'opal'");
   const litterPhoto = await b.upload(`litter:${gem}`);
   const page = await (await b.get(`/litters/${gem}`)).text();
-  assert.match(page, /Photos of this litter/);
-  assert.ok(page.includes(litterPhoto));
-  // Chosen on the Photos screen, the one place to upload.
-  assert.match(page, /href="\/s\/akbostons\/photos\?tab=profile">Open Photos</);
+  assert.deepEqual(editorOf(page).ctx.photos, [litterPhoto]);
   assert.doesNotMatch(page, /data-add-photos/);
 
   const html = await (await b.get(`/litters/${gem}/puppies/${opal}`)).text();
-  assert.match(spot(html, 'photo_id'), new RegExp(`data-tags="puppy:${opal},litter:${gem}"`));
+  assert.equal(editorOf(html).ctx.library.tags, `puppy:${opal},litter:${gem}`);
 
   const row = b.env.DB.raw.prepare('SELECT * FROM puppies WHERE id = ?').get(opal);
   const body = Object.fromEntries(['slug', 'name', 'collar', 'sex', 'color', 'status', 'bio'].map((k) => [k, row[k] ?? '']));
   assert.equal((await b.post(`/litters/${gem}/puppies/${opal}`, { ...body, photo_id: litterPhoto })).status, 303);
   assert.deepEqual(b.tagsOf(litterPhoto), [`litter:${gem}`, `puppy:${opal}`].sort());
   // Now it's the puppy's spot's one photo.
-  assert.deepEqual(held(spot(await (await b.get(`/litters/${gem}/puppies/${opal}`)).text(), 'photo_id')), [litterPhoto]);
+  assert.equal(editorOf(await (await b.get(`/litters/${gem}/puppies/${opal}`)).text()).rec.photo, litterPhoto);
 });
 
 test('Home and Our story spots: no photo yet reads Choose a photo; saving tags the chosen photo', async () => {

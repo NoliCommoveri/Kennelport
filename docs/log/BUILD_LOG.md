@@ -3649,3 +3649,34 @@ website").
   can be typed over; the breeder sets her country, starting as United States. The prototype has
   them, and its numbered points are gone. 155 checks by script.
 - **Approved by the owner** (2026-12-30). The real screens are next, in a fresh session.
+
+## 2026-12-30: dog, litter and puppy editors, the real screens
+
+Built to the approved prototype (`docs/plans/done/editor-redesign.md`, section 8). Branch
+`claude/dog-litter-puppy-editors`.
+
+- **The editors:** a record opens on its tiles; each opens one view (`#about`), with one pinned Save
+  for the whole record, its health results and videos included. `public/_kp/m/editor.js` draws it,
+  on the server for the first screen and then in the browser; `manage/screens/editor.js` saves it.
+  All or nothing: something wrong anywhere saves nothing and says which field. KennelOS's fields are
+  kept on the server whatever is sent. A choice that would clear something names it first. A result,
+  video or puppy added elsewhere while the page was open isn't removed by its Save.
+- **Migration 0051** (one, adding only): `sites.country`, `litters.breed`, `portal_pups.breed`. It
+  fills an empty dog's breed with the kennel's, and a litter's only where it lacks a parent record,
+  so nothing live loses the breed it shows. `kennelos_origin` gets a 16 bit: this breed is KennelOS's.
+- **Breed:** a dog's own; a litter's from its parents (`content/breeds.js`) unless she types one. A
+  site published before this keeps reading as it did until she publishes (`site.own_breeds`).
+- **Country:** Kennel details, starting as United States, or as the owner's old rule for the site
+  (`rules.dogs.home_country`), which it replaces. Because every site now has a country, the owner's
+  Import-descended and Foreign bloodlines conditions work on sites where none was set.
+- **Role** is no longer in the editor nor offered for new conditions or groups. Ones already using it
+  keep working and what's stored stays. Production can't be read from here; to see who uses it:
+  `SELECT s.subdomain FROM site_builds b JOIN sites s ON s.id = b.site_id WHERE b.build LIKE '%"field":"role"%' OR b.build LIKE '%.role"%'`.
+- **Different from the prototype:** the website card beside a litter or puppy shows no breed, because
+  the website prints none there (asked). The Dogs list has the round photo, life stage and breed but
+  keeps its order arrows.
+- **Wording:** `manage/wording-editor.js` (`ed.*`); field labels in `forms.js` LABELS.
+- **Checked** at 390px and 1280px, light and dark, beside the prototype; saving, warnings, refusals,
+  leaving unsaved and being signed out, by script; the portal's Home in its three looks. Real phones
+  not tried. `tests/editor.test.js` is new; tests that read the old forms now read the editor.
+- **Not bumped:** `APP_VERSION` (21 is out), so `versions.test.js` fails until the owner says yes.

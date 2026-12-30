@@ -4,6 +4,7 @@
 // (docs/plans/kennelos-contract.md B6, as the owner set it on 2026-11-12).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { editorOf, saveEditor, pedigreeWith } from './helpers/editor.js';
 import { makeEnv, addSite } from './helpers/env.js';
 
 const { buildSnapshot } = await import('../src/publish.js');
@@ -147,35 +148,33 @@ async function formOf(get, p, changes) {
   return { ...body, ...changes };
 }
 
-test('her dog form: one Life stage for its status and two flags; KennelOS\'s on a dog it sends', async () => {
+test('her dog: one Life stage for its status and two flags; KennelOS\'s on a dog it sends', async () => {
   const { env, get, post, dog } = await signedIn();
-  const pearl = dog('pearl');
-  const html = await get(`/dogs/${pearl.id}`);
-  assert.match(html, /<select id="f-life_stage" name="life_stage"[^>]*>[^]*<option value="breeding" selected>Breeding dog<\/option>/);
-  assert.doesNotMatch(html, /name="upcoming"|name="for_sale"|name="status"/);
-  assert.equal((await post(`/dogs/${pearl.id}`, await formOf(get, `/dogs/${pearl.id}`, { life_stage: 'for_sale' }))).status, 303);
-  assert.deepEqual([dog('pearl').status, dog('pearl').upcoming, dog('pearl').for_sale], ['active', 0, 1]);
-  await post(`/dogs/${pearl.id}`, await formOf(get, `/dogs/${pearl.id}`, { life_stage: 'remembered' }));
-  assert.deepEqual([dog('pearl').status, dog('pearl').upcoming, dog('pearl').for_sale], ['remembered', 0, 0]);
+  const at = `/dogs/${dog('pearl').id}`;
+  assert.equal(editorOf(await get(at)).rec.stage, 'breeding');
+  await saveEditor(get, post, at, { stage: 'for_sale', price: '900' });
+  assert.deepEqual([dog('pearl').status, dog('pearl').upcoming, dog('pearl').for_sale, dog('pearl').price], ['active', 0, 1, 900]);
+  await saveEditor(get, post, at, { stage: 'remembered' });
+  assert.deepEqual([dog('pearl').status, dog('pearl').upcoming, dog('pearl').for_sale, dog('pearl').price], ['remembered', 0, 0, null]);
+  // A plain form's Life stage saves the same way.
+  assert.equal((await post(at, { call_name: 'Pearl', sex: 'female', slug: 'pearl', life_stage: 'upcoming' })).status, 303);
+  assert.equal(dog('pearl').upcoming, 1);
   // A dog from KennelOS: shown, not editable, and kept whatever is sent.
   env.DB.raw.prepare("UPDATE dogs SET source = 'kennelos', upcoming = 1 WHERE id = ?").run(dog('ziva').id);
-  const ziva = dog('ziva');
-  const form = await get(`/dogs/${ziva.id}`);
-  assert.match(form, /<p class="locked"><b>Life stage<\/b><br>Up and coming <span class="muted small">· from KennelOS/);
-  await post(`/dogs/${ziva.id}`, { ...(await formOf(get, `/dogs/${ziva.id}`, {})), life_stage: 'retired' });
+  const ziva = editorOf(await get(`/dogs/${dog('ziva').id}`));
+  assert.deepEqual([ziva.rec.stage, ziva.ctx.lock.includes('stage')], ['upcoming', true]);
+  await saveEditor(get, post, `/dogs/${dog('ziva').id}`, { stage: 'retired' });
   assert.deepEqual([dog('ziva').status, dog('ziva').upcoming], ['active', 1]);
 });
 
-test('the pedigree card: her records four generations back; a name made a dog record, linked', async () => {
+test('its pedigree: her records four generations back; a name made a dog record, linked', async () => {
   const { get, post, dog } = await signedIn();
   const comet = dog('comet');
-  const card = (html) => html.slice(html.indexOf('id="pedigree"'));
-  const html = card(await get(`/dogs/${comet.id}`));
+  const tree = async (id) => { const d = editorOf(await get(`/dogs/${id}`)); return pedigreeWith(d); };
   // Rocket (a record), his sire Boone and dam Willow; Luna, typed by name.
-  assert.match(html, /<b>Rocket<\/b><span>Sire<\/span>/);
-  assert.match(html, /<b>Boone\*<\/b><span>Sire&#39;s sire<\/span>/);
-  assert.match(html, /<b>Willow<\/b><span>Sire&#39;s dam<\/span>/);
-  assert.match(html, /<b>Luna<\/b><span>Dam · name only<\/span><\/a>\s*<form method="post" action="\/s\/akparents\/dogs\/[0-9a-f-]{36}\/make-dam"><button class="button small">Make a dog record<\/button>/);
+  let p = await tree(comet.id);
+  assert.deepEqual(['sire', 'sire.sire', 'sire.dam', 'dam'].map((k) => p.get(k)?.name), ['Rocket', 'Boone*', 'Willow', 'Luna']);
+  assert.equal(p.get('dam').id, '', 'known by name only');
   // Made: a Not my dog record, a female called Luna, linked as Comet's dam.
   const made = await post(`/dogs/${comet.id}/make-dam`, {});
   assert.equal(made.status, 303);
@@ -184,12 +183,12 @@ test('the pedigree card: her records four generations back; a name made a dog re
   assert.deepEqual([luna.call_name, luna.sex, luna.outside, luna.status], ['Luna', 'female', 1, 'active']);
   assert.deepEqual([dog('comet').dam_id, dog('comet').dam_name], [luna.id, null]);
   assert.match(await get(`/dogs/${luna.id}?note=made_parent`), /Made a dog record for this parent and linked it/);
-  assert.match(card(await get(`/dogs/${comet.id}`)), /<b>Luna<\/b><span>Dam<\/span>/);
+  p = await tree(comet.id);
+  assert.equal(p.get('dam').id, luna.id);
   // Again: nothing more is made.
   await post(`/dogs/${comet.id}/make-dam`, {});
   assert.equal(dog('luna-2'), undefined);
-  // A dog with no parents says so.
-  assert.match(card(await get(`/dogs/${dog('boone').id}`)), /No sire or dam yet/);
+  assert.equal((await tree(dog('boone').id)).size, 0);
 });
 
 // The owner's defect (2026-11-25): saving a KennelOS puppy said "puppies.disposition: not
@@ -224,7 +223,8 @@ test('a KennelOS litter, puppy, health result and product save, their raw Kennel
     for (const m of f.matchAll(/<textarea[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/textarea>/g)) body[m[1]] = m[2];
     return body;
   };
-  for (const p of [`/litters/${litter.id}`, `/litters/${pup.litter_id}/puppies/${pup.id}`, `/dogs/${result.dog_id}/health/${result.id}`, '/lists/products/0000000a-0000-4000-8000-00000000f00d']) {
+  for (const p of [`/litters/${litter.id}`, `/litters/${pup.litter_id}/puppies/${pup.id}`, `/dogs/${result.dog_id}`]) assert.ok((await saveEditor(get, post, p)).data, p);
+  for (const p of [`/dogs/${result.dog_id}/health/${result.id}`, '/lists/products/0000000a-0000-4000-8000-00000000f00d']) {
     const res = await post(p, await formAt(p));
     assert.equal(res.status, 303, `${p}: ${res.status === 200 ? (await res.text()).match(/Not saved:[^<]*/)?.[0] : res.status}`);
   }

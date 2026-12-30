@@ -3,6 +3,7 @@
 // groups it brought (3.2, 3.6, 3.7).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { editorOf } from './helpers/editor.js';
 import { makeEnv, call, addSite } from './helpers/env.js';
 
 const { importContent } = await import('../src/content/io.js');
@@ -196,11 +197,10 @@ test('KennelOS fields are read-only while linked; her own fields are hers', asyn
   await api(b.env, '/v1/bundle', { body: bundle({ dogs: [DOG('d1', 'Nova', { color: 'Brindle' })] }), token });
   const id = b.row("SELECT id FROM dogs WHERE kennelos_id = 'd1'").id;
   const form = await (await b.get(`/dogs/${id}`)).text();
-  assert.match(form, /comes from KennelOS/);
-  assert.match(form, /Brindle <span class="muted small">· from KennelOS/);
-  assert.doesNotMatch(form, /name="call_name"/);
-  assert.match(form, /name="bio"/);
-  assert.match(form, /name="weight"/);
+  const { ctx, rec } = editorOf(form);
+  assert.match(form, /From KennelOS/);
+  assert.equal(rec.color, 'Brindle');
+  assert.deepEqual(['call', 'color', 'sex', 'bio', 'weight'].map((f) => ctx.lock.includes(f)), [true, true, true, false, false]);
   assert.equal((await b.post(`/dogs/${id}`, { call_name: 'Changed', color: 'Red', sex: 'male', bio: 'Her words', weight: '22 lb', slug: 'nova', show_on_site: '1' })).status, 303);
   const d = b.row('SELECT * FROM dogs WHERE id = ?', id);
   assert.equal(d.call_name, 'Nova');
@@ -406,7 +406,8 @@ test('Use my KennelOS prices: off, KennelOS sends none here; on, they arrive rea
   assert.equal(b.row("SELECT price_female FROM litters WHERE kennelos_id = 'l1'").price_female, 3000);
   assert.equal(b.row("SELECT price_from FROM extras WHERE kennelos_id = 'x1'").price_from, 90);
   const id = b.row("SELECT id FROM litters WHERE kennelos_id = 'l1'").id;
-  assert.match(await (await b.get(`/litters/${id}`)).text(), /3000 <span class="muted small">· from KennelOS/);
+  const ed = editorOf(await (await b.get(`/litters/${id}`)).text());
+  assert.deepEqual([ed.rec.priceF, ed.ctx.lock.includes('priceF')], ['3000', true]);
 });
 
 test("KennelOS's link-code link opens Link KennelOS", async () => {
@@ -565,7 +566,7 @@ test('Unlink: every device stops and everything from KennelOS is hers to edit', 
   assert.equal(res.status, 401);
   assert.match((await res.json()).message, /no longer linked/);
   const id = b.row("SELECT id FROM dogs WHERE call_name = 'Nova'").id;
-  assert.match(await (await b.get(`/dogs/${id}`)).text(), /name="call_name"/);
+  assert.deepEqual(editorOf(await (await b.get(`/dogs/${id}`)).text()).ctx.lock, []);
 });
 
 test('stopping one device leaves the others; KennelOS can stop its own', async () => {
@@ -1049,13 +1050,12 @@ test('matches waiting for her answer show at the top of Home and Publish', async
   }
 });
 
-test('a new dog or litter starts on "Choose…", not on the first sex or stage', async () => {
+test('a new dog starts with whose and its sex not chosen; a new litter is planned', async () => {
   const b = await breeder();
-  assert.match(await (await b.get('/dogs/new')).text(), /name="sex" required><option value="" selected disabled>Choose…<\/option><option value="female">Female/);
-  assert.match(await (await b.get('/litters/new')).text(), /name="stage" required><option value="" selected disabled>Choose…<\/option>/);
+  const fresh = async (p) => editorOf(await (await b.get(p)).text()).rec;
+  assert.deepEqual((({ whose, sex }) => [whose, sex])(await fresh('/dogs/new')), ['', '']);
+  assert.deepEqual((({ whose, stage }) => [whose, stage])(await fresh('/litters/new')), ['mine', 'planned']);
   assert.notEqual((await b.post('/dogs/new', { call_name: 'Rex', show_on_site: '1' })).status, 303, 'no sex chosen: not saved');
-  const willow = b.row("SELECT id FROM dogs WHERE slug = 'willow'").id;
-  assert.doesNotMatch(await (await b.get(`/dogs/${willow}`)).text(), /Choose…/);
 });
 
 test("an undecided puppy reads Limited and is priced as limited, and can still be asked about", async () => {
@@ -1106,7 +1106,7 @@ test('registration on the puppy card; Ask about full registration on undecided p
   assert.doesNotMatch(html, /Ask about full registration/, 'tick off: no ask anywhere');
 
   const form = await (await b.get(`/litters/${gem}`)).text();
-  assert.match(form, /name="ask_full_reg" value="1"> <span>Families can ask about full registration/);
+  assert.equal(editorOf(form).rec.askFull, false);
   b.env.DB.raw.prepare('UPDATE litters SET ask_full_reg = 1 WHERE id = ?').run(gem);
   await b.post('/publish');
   html = await b.page('/litters/gem-2026');
@@ -1187,10 +1187,11 @@ test('registry: from KennelOS on dogs and puppies, shown where set, read-only wh
   assert.match(await b.page(`/litters/${l}/fern`), /<dt>Registry<\/dt><dd>CKC<\/dd>/);
   // Read-only while linked.
   const id = b.row("SELECT id FROM dogs WHERE kennelos_id = 'd-nova'").id;
-  assert.match(await (await b.get(`/dogs/${id}`)).text(), /<b>Registry<\/b><br>AKC <span class="muted small">· from KennelOS/);
+  const reg = async (x) => { const d = editorOf(await (await b.get(`/dogs/${x}`)).text()); return [d.rec.registry, d.ctx.lock.includes('registry')]; };
+  assert.deepEqual(await reg(id), ['AKC', true]);
   // Her own dog: typed here.
   const willow = b.row("SELECT id FROM dogs WHERE slug = 'willow'").id;
-  assert.match(await (await b.get(`/dogs/${willow}`)).text(), /name="registry"/);
+  assert.equal((await reg(willow))[1], false);
 });
 
 test("Remove now: a leaving litter goes today instead of waiting the 30 days", async () => {

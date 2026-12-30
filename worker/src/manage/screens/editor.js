@@ -1,4 +1,4 @@
-// The dog, litter and puppy editors on the server (docs/plans/editor-redesign.md, section
+// The dog, litter and puppy editors on the server (docs/plans/done/editor-redesign.md, section
 // 8): what a record looks like to the editor (toEditor), what it needs around it
 // (partners, parents, tags, photos, what KennelOS owns), and its Save. The screen itself is
 // public/_kp/m/editor.js, which this draws first and the browser then runs.

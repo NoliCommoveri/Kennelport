@@ -1,4 +1,4 @@
-// The dog, litter and puppy editors (docs/plans/editor-redesign.md, section 8; the look
+// The dog, litter and puppy editors (docs/plans/done/editor-redesign.md, section 8; the look
 // is docs/reference/editor-prototype.html, and its styles are editor.css).
 //
 // A record's first screen is its tiles; a tile opens one part of it, at #<part>. One Save,
@@ -162,7 +162,7 @@ const PLACES = { 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'facebook.com'
 const videos = () => {
   const v = R().videos;
   return `<div class="fld ${errOf('videos') ? 'bad' : ''}"><span class="lab">${esc(t('videos'))}</span>${v.length ? `<ul class="rows">${v.map((x, i) => `<li><span class="ico">${icon('play')}</span><span class="main still"><b>${esc(x.title || x.link || x.from)}</b><small>${esc(x.from)}</small></span>${i ? `<button type="button" class="ibtn" data-act="vup" data-i="${i}" aria-label="${esc(t('move_up', { name: x.title || x.from }))}">${icon('up1')}</button>` : ''}<button type="button" class="ibtn" data-act="vdel" data-i="${i}" aria-label="${esc(t('remove', { name: x.title || x.from }))}">${icon('x')}</button></li>`).join('')}</ul>` : ''}
-  ${v.length < C().videosMax ? `<div class="addline"><input id="v-new" type="url" inputmode="url" aria-label="${esc(t('video_label'))}" placeholder="${esc(t('video_ph'))}"><button type="button" class="btn line" data-act="vadd">${esc(t('add'))}</button></div>` : ''}${errLine('videos')}</div>`;
+  ${v.length < C().videosMax ? `<div class="addline"><input id="v-new" type="url" inputmode="url" aria-label="${esc(t('video_label'))}" placeholder="${esc(t('video_ph'))}" value="${esc($().vnew ?? '')}"><button type="button" class="btn line" data-act="vadd">${esc(t('add'))}</button></div>` : ''}${errLine('videos')}</div>`;
 };
 const last = (r, what) => {
   const name = nameOr(r, what);
@@ -420,7 +420,7 @@ function recordPage(r) {
 const SKIP = ['notMine', 'isNew', 'linked', 'kosWas', 'kind', 'id'];
 function changed() {
   const a = $().saved, b = $().draft;
-  return [...new Set(Object.keys(b).filter((k) => !SKIP.includes(k) && !same(a[k], b[k])).map((k) => (k === 'videos' ? t('videos') : k === 'puppies' ? t('puppies') : k === 'health' ? t('health') : label(k))))];
+  return [...new Set([...($().vnew?.trim() ? [t('videos')] : []), ...Object.keys(b).filter((k) => !SKIP.includes(k) && !same(a[k], b[k])).map((k) => (k === 'videos' ? t('videos') : k === 'puppies' ? t('puppies') : k === 'health' ? t('health') : label(k)))])];
 }
 function barHtml() {
   const c = changed(), r = R(), dirty = c.length > 0;
@@ -458,7 +458,8 @@ export function editorHtml(data) {
 // ---------- The pedigree, four generations ----------
 // Each dog's sent ancestors (anc, by path: "sire.dam") on the side KennelOS sent, else
 // its own parents, as src/manage/screens/dogform.js pedigreeOf reads them.
-export function pedigree(r) {
+export function pedigree(r, ctx) {
+  if (ctx) ALL.S = { ctx }; // on its own, away from a page
   const out = new Map();
   const walk = (x, prefix, left, seen) => {
     for (const k of ['sire', 'dam']) {
@@ -489,9 +490,17 @@ function boot() {
   let going = false; // leaving on purpose: the browser doesn't ask again
 
   function render(keep) {
-    const y = scrollY, had = document.activeElement?.id;
+    const y = scrollY, was = document.activeElement, had = was?.id, caret = was?.selectionStart, end = was?.selectionEnd;
     app.innerHTML = pageHtml();
-    if (keep) { scrollTo(0, y); if (had) document.getElementById(had)?.focus({ preventScroll: true }); } else scrollTo(0, 0);
+    if (!keep) { scrollTo(0, 0); return; }
+    scrollTo(0, y);
+    const el = had && document.getElementById(had);
+    if (!el || el === was) return;
+    el.focus({ preventScroll: true });
+    // She may be typing in it: the caret stays where it was (a link's box can't say
+    // where that is, so it goes to the end).
+    if (typeof caret === 'number') el.setSelectionRange(caret, end);
+    else if (el.type === 'url') { el.type = 'text'; el.setSelectionRange(el.value.length, el.value.length); el.type = 'url'; }
   }
   function soft() {
     const r = R();
@@ -542,9 +551,21 @@ function boot() {
     (el?.matches('input,button') ? el : el?.querySelector('input,button,select,textarea'))?.focus({ preventScroll: true });
     toast(errs.map((x) => x.t).join(' '), true);
   }
+  const parses = (u) => { try { return Boolean(new URL(u)); } catch { return false; } };
+  // The link in the box, added to its videos; false when it isn't one.
+  function addVideo() {
+    const u = ($().vnew ?? '').trim();
+    if (!/^https?:\/\/\S+\.\S+/.test(u) || !parses(u)) return false;
+    const host = new URL(u).hostname.replace(/^(www|m)\./, '');
+    R().videos.push({ id: `new${Date.now()}`, link: u, from: PLACES[host] ?? host, title: t('video_new') });
+    $().vnew = '';
+    return true;
+  }
   async function save() {
     if ($().busy) return false;
     const errs = missing(R());
+    // A link typed and not yet added is saved too.
+    if (R().videos && $().vnew?.trim() && !addVideo()) errs.push({ f: 'videos', t: t('video_bad') });
     if (errs.length) { showErrs(errs); return false; }
     const s = $(), sent = clone(s.draft);
     s.busy = true; s.errs = []; s.note = ''; soft();
@@ -568,6 +589,7 @@ function boot() {
     // What she typed while it was saving stays, still unsaved.
     const now = s.draft, sec = s.sec;
     start(out.data, sec);
+    if (s.vnew) $().vnew = s.vnew;
     for (const k of Object.keys(now)) if (!SKIP.includes(k) && !same(now[k], sent[k])) $().draft[k] = now[k];
     if (!location.pathname.endsWith(out.data.rec.id)) history.replaceState(null, '', out.data.ctx.url + location.hash);
     render(true);
@@ -615,9 +637,12 @@ function boot() {
   };
   root.addEventListener('input', (e) => {
     const el = e.target, f = el.dataset.f;
+    if (el.id === 'v-new') { $().vnew = el.value; soft(); }
     if (!f || el.type === 'checkbox' || el.tagName === 'SELECT') return;
     if (el.dataset.num !== undefined) { const v = el.value.replace(/[^\d]/g, ''); if (v !== el.value) el.value = v; }
     R()[f] = el.value; drop(f, el); soft();
+    // A date's calendar page follows it; the page isn't drawn again under a date half typed.
+    if (el.type === 'date') { const c = el.closest('.calrow')?.querySelector('.calpage'); if (c) c.outerHTML = calPage(el.value); }
   });
   root.addEventListener('change', (e) => {
     const el = e.target, r = R();
@@ -629,7 +654,7 @@ function boot() {
     const f = el.dataset.f;
     if (!f) return;
     if (el.type === 'checkbox') { r[f] = el.checked; render(true); return; }
-    if (el.tagName === 'SELECT' || el.type === 'date' || ['call', 'name', 'sireName', 'damName', 'waitlist'].includes(f)) {
+    if (el.tagName === 'SELECT' || ['call', 'name', 'sireName', 'damName', 'waitlist'].includes(f)) {
       r[f] = el.value;
       // Let the tap that ended the typing land before the page is drawn again.
       setTimeout(() => render(true), 160);
@@ -662,16 +687,14 @@ function boot() {
     close: () => { pending = null; dlg.close(); },
     open: (el) => { dlg.close(); leave(() => { location.href = `${C().base}/dogs/${el.dataset.to}`; }); },
     save: () => save(),
-    undo: () => ask({ title: t('undo_q'), body: goes(changed()), yes: t('undo_yes'), no: t('undo_no'), danger: true, go: () => { $().draft = clone($().saved); $().errs = []; render(true); } }),
+    undo: () => ask({ title: t('undo_q'), body: goes(changed()), yes: t('undo_yes'), no: t('undo_no'), danger: true, go: () => { $().draft = clone($().saved); $().vnew = ''; $().errs = []; render(true); } }),
     see: () => open(`<p class="eyebrow">${esc(t('site_cap'))}</p><div class="site">${siteCard(R())}</div><div class="row">${close()}</div>`),
     // Tapping the chosen photo again leaves it with none.
     photo: (el) => { const r = R(), id = el.dataset.id; if (!C().photos.includes(id)) C().photos.unshift(id); r.photo = r.photo === id ? '' : id; render(true); },
     vadd: () => {
-      const i = document.getElementById('v-new'), u = i.value.trim();
-      if (!/^https?:\/\/\S+\.\S+/.test(u)) { toast(t('video_bad')); i.focus(); return; }
-      const host = new URL(u).hostname.replace(/^(www|m)\./, '');
+      if (!addVideo()) { toast(t('video_bad')); document.getElementById('v-new').focus(); return; }
       $().errs = $().errs.filter((x) => x.f !== 'videos');
-      R().videos.push({ id: `new${Date.now()}`, link: u, from: PLACES[host] ?? host, title: t('video_new') }); render(true);
+      render(true);
     },
     vdel: (el) => { R().videos.splice(+el.dataset.i, 1); $().errs = $().errs.filter((x) => x.f !== 'videos'); render(true); },
     vup: (el) => { const v = R().videos, i = +el.dataset.i; v.splice(i - 1, 0, v.splice(i, 1)[0]); render(true); },

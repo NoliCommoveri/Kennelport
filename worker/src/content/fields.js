@@ -347,9 +347,7 @@ export const NOT_FOR_BLOCKS = Object.freeze({
   litter: ['slug', 'dam', 'sire', 'dam_name', 'sire_name', 'expected_label', 'ready_label', 'summary', 'price_female', 'price_male',
     'full_reg_female', 'full_reg_male', 'deposit_female', 'deposit_male', 'price_note', 'show_placed', 'ask_full_reg', 'show_puppy_photos', 'show_on_site',
     // outside is read as kennel; the kennel's name and links are its card's and page's.
-    'outside', 'outside_name', 'outside_url', 'outside_waitlist_url',
-    // No page of the site prints a litter's breed; its parents' are dam.breed and sire.breed.
-    'breed'],
+    'outside', 'outside_name', 'outside_url', 'outside_waitlist_url'],
   // price_from is read as price.
   extra: ['description', 'site_description', 'details', 'photo_id', 'price_from', 'price_to', 'lead_in', 'closing', 'show_on_site'],
 });

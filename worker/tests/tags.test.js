@@ -145,9 +145,12 @@ test("a dog's tag as the ribbon across its card's photo; tags and Origin on its 
   await owner('/tags', await formOf(owner));
   assert.equal((await tags()).rules[0].ribbon, undefined);
 
-  // His page: neither, as today, until the owner places Tags and ticks Origin.
+  // His page: Import with no one asking (the owner, 2026-12-30); his tags once the owner
+  // places them. A page published before that says neither until the owner ticks Origin.
   const page = (s) => renderPage(s, { path: '/dogs/boone', origin: 'https://x', today: TODAY, preview: true }).html;
-  assert.doesNotMatch(page(snap), /line1 tags|<dt>Origin/);
+  assert.doesNotMatch(page(snap), /line1 tags/);
+  assert.match(page(snap), /<dt>Origin<\/dt><dd>Import • Romania<\/dd>/);
+  assert.doesNotMatch(page({ ...snap, site: { ...snap.site, own_breeds: undefined } }), /<dt>Origin/);
   const { cleanProfile, PROFILE_DEFAULT } = await import('../src/content/blocks.js');
   const D = PROFILE_DEFAULT.dog;
   const profiles = { dog: cleanProfile('dog', { parts: { ...D.parts, side: [...D.parts.side, 'tags'] }, facts: [...D.facts, 'origin'] }) };

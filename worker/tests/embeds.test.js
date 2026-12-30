@@ -2,6 +2,7 @@
 // item, never HTML; a preview stored on the site; the player only on a tap.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { saveEditor } from './helpers/editor.js';
 import { makeEnv, call, addSite } from './helpers/env.js';
 import { jpeg } from './helpers/images.js';
 
@@ -92,8 +93,9 @@ test('on a litter, a dog and an album; a refused link says why; removing the lit
   const back = `/s/akbostons/litters/${b.litter}`;
   const bad = await b.add(`litter:${b.litter}`, 'https://evil.example/x', '', back);
   assert.match(decodeURIComponent(bad.headers.get('location')), /embed_error=That link isn't one KennelPort can show/);
-  const shown = await (await b.get(bad.headers.get('location').replace('/s/akbostons', '').replace('#videos', ''))).text();
-  assert.match(shown, /<p class="error" role="alert">Not added: That link isn(&#39;|')t one KennelPort can show/);
+  const get = async (p) => (await b.get(p)).text();
+  const refused = await saveEditor(get, b.post, `/litters/${b.litter}`, { videos: [{ id: 'new1', link: 'https://evil.example/x' }] });
+  assert.deepEqual([refused.field, /That link isn't one KennelPort can show/.test(refused.error)], ['videos', true]);
   await b.add(`litter:${b.litter}`, 'https://vimeo.com/123456789', 'Gem litter at play', back);
   assert.equal((await b.add(`litter:${b.litter}`, 'https://vimeo.com/123456789', '', back)).headers.get('location').includes('already'), true);
   await b.add(`litter:${b.litter}`, 'https://www.facebook.com/AKBostonTerriers', '', back);

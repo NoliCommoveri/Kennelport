@@ -1,4 +1,4 @@
-// Which breed a dog or a litter is (docs/plans/editor-redesign.md, section 8). A dog's
+// Which breed a dog or a litter is (docs/plans/done/editor-redesign.md, section 8). A dog's
 // is its own (dogs.breed); a litter's comes from its parents unless she typed one
 // (litters.breed). The kennel's breed (sites.breed) is a line about the kennel.
 const t = (v) => String(v ?? '').trim();

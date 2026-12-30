@@ -3,6 +3,7 @@
 // section, the Site Manager's screens, and the import document.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { editorOf } from './helpers/editor.js';
 import { makeEnv, call, addSite } from './helpers/env.js';
 import { webp } from './helpers/images.js';
 
@@ -177,7 +178,8 @@ test('KennelOS: partner kennels come by name and website, dogs follow where they
 
   // Read-only in the manage app while they come from KennelOS.
   assert.match(await (await b.get(`/lists/partners/${mine}`)).text(), /Kennel name<\/b><br>oakridge bostons <span class="muted small">· from KennelOS/);
-  assert.match(await (await b.get(`/dogs/${nova.id}`)).text(), /Lives with<\/b><br>oakridge bostons/);
+  const novaEd = editorOf(await (await b.get(`/dogs/${nova.id}`)).text());
+  assert.deepEqual([novaEd.rec.whose, novaEd.rec.livesWith, novaEd.ctx.lock.includes('livesWith')], ['coaway', mine, true]);
 
   // Nova moves back home, and Pinehill is no longer ticked: it is hidden (its dogs
   // name it no more), never deleted.
@@ -227,8 +229,7 @@ test('the Site Manager: partner kennels from Dogs, a badge code for the logo, an
   // The dog form offers it.
   const willow = b.row("SELECT * FROM dogs WHERE slug = 'willow'");
   const form = await (await b.get(`/dogs/${willow.id}`)).text();
-  assert.match(form, /name="lives_with_kennel_id"[\s\S]*Oakridge Bostons/);
-  assert.match(form, /name="co_owned_with_ids" value="[^"]+"> <span>Oakridge Bostons/);
+  assert.deepEqual(editorOf(form).ctx.partners, [{ id: oak.id, name: 'Oakridge Bostons' }]);
   const saved = await b.post(`/dogs/${willow.id}`, new URLSearchParams([
     ['call_name', 'Willow'], ['sex', 'female'], ['status', 'active'], ['health_display', 'normal_only'], ['slug', 'willow'], ['show_on_site', '1'],
     ['co_owned', '1'], ['lives_away', '1'], ['lives_with_kennel_id', oak.id],
