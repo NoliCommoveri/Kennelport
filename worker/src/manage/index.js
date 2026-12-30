@@ -73,14 +73,25 @@ const SPRITE = `<svg class="sprite" width="0" height="0" aria-hidden="true">${Ob
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   book: '<path d="M3 5h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  play: '<path d="M7 4.5v15l13-7.5z"/>',
+  chev: '<path d="m9 5 7 7-7 7"/>',
+  dollar: '<circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-1-1.600-1.500-3-1.500-1.700 0-3 .8-3 2.200 0 3 6 1.600 6 4.600 0 1.400-1.300 2.200-3 2.200-1.500 0-2.700-.6-3.200-1.700M12 6v12"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plane: '<path d="M21 3 3 10.500l6.500 3L12.500 21z"/><path d="M21 3 9.500 13.500"/>',
+  tree: '<rect x="2.500" y="9" width="6" height="6" rx="1.500"/><rect x="15.500" y="3" width="6" height="6" rx="1.500"/><rect x="15.500" y="15" width="6" height="6" rx="1.500"/><path d="M8.500 12H12M15.500 6H12v12h3.500"/>',
+  alert: '<path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4.500M12 17.300v.2"/>',
+  cert: '<circle cx="12" cy="9" r="6"/><path d="m8.500 14-1.500 7 5-2.500 5 2.500-1.500-7"/><path d="m9.700 9 1.700 1.700 3-3.200"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><circle cx="9.3" cy="10.3" r=".9"/><circle cx="11.2" cy="8.6" r=".9"/><circle cx="12.8" cy="8.6" r=".9"/><circle cx="14.7" cy="10.3" r=".9"/><path d="M12 11.2c-1.3 0-2.6 1.7-2.6 2.8 0 .7.7.9 1.3.7.5-.1.9-.3 1.3-.3s.8.2 1.3.3c.6.2 1.3 0 1.3-.7 0-1.1-1.3-2.8-2.6-2.8z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 }).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('')}</svg>`;
 const ic = (n) => `<span class="ic" aria-hidden="true"><svg class="i"><use href="#i-${n}"/></svg></span>`;
 
 // nav: { sub, tab } puts her tabs on the page (sites with the puppy portal, plan 7.3).
+// editor: a dog, litter or puppy's editor, which draws its own heading and way back.
 // admin: { nav, site } is the owner's build view (builder.js): the site builder's
 // header with the Admin pill, and its own nav.
-function page(title, body, { status = 200, back = null, headers = {}, nav: tabs = null, brand = null, backLabel = 'Back', admin = null } = {}) {
+function page(title, body, { status = 200, back = null, headers = {}, nav: tabs = null, brand = null, backLabel = 'Back', admin = null, editor = false } = {}) {
   const header = admin
     ? `<header class="top adminhead"><a class="brand" href="/admin"><span class="logo" aria-hidden="true"><span class="kp">KP</span></span><span class="title"><b>KennelPort</b><small><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Site builder</small></span></a>
 <span class="adminpill">Admin</span>${admin.site ? `<a class="button small onfill" href="/s/${esc(admin.site.subdomain)}"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>As ${esc((admin.site.kennel_name || admin.site.subdomain).split(' ')[0])}</a>` : ''}</header>`
@@ -90,8 +101,8 @@ function page(title, body, { status = 200, back = null, headers = {}, nav: tabs 
     : `<header class="top">${back ? `<a class="back" href="${esc(back)}" aria-label="Back">‹</a>` : '<img class="mark" src="/_kp/m/icon-64.png" alt="" width="32" height="32">'}<span class="title"><small>Site Manager</small><b>${esc(title)}</b></span></header>`;
   // With her header, the title opens the page (unless the screen has its own), and
   // a sub-screen's way back is a crumb above it.
-  const head = brand && !/<h1[\s>]/.test(body) ? `<div class="pagehead">${back ? '' : `<span class="eyebrow">${esc(brand.name)}</span>`}<h1>${esc(title)}</h1></div>` : '';
-  const crumb = brand && back ? `<p class="crumb"><a href="${esc(back)}">‹ ${esc(backLabel)}</a></p>` : '';
+  const head = brand && !editor && !/<h1[\s>]/.test(body) ? `<div class="pagehead">${back ? '' : `<span class="eyebrow">${esc(brand.name)}</span>`}<h1>${esc(title)}</h1></div>` : '';
+  const crumb = brand && back && !editor ? `<p class="crumb"><a href="${esc(back)}">‹ ${esc(backLabel)}</a></p>` : '';
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -103,8 +114,10 @@ function page(title, body, { status = 200, back = null, headers = {}, nav: tabs 
 <meta name="apple-mobile-web-app-title" content="Site Manager">
 <link rel="stylesheet" href="/_kp/m/app.css?v=${APP_VERSION}">
 <script src="/_kp/m/app.js?v=${APP_VERSION}" defer></script>
-<script src="/_kp/m/photos.js?v=${APP_VERSION}" defer></script>
-</head><body${admin ? ' class="tabbed admin"' : tabs ? ' class="tabbed"' : ''}>
+<script src="/_kp/m/photos.js?v=${APP_VERSION}" defer></script>${editor ? `
+<link rel="stylesheet" href="/_kp/m/editor.css?v=${APP_VERSION}">
+<script type="module" src="/_kp/m/editor.js?v=${APP_VERSION}"></script>` : ''}
+</head><body${admin ? ' class="tabbed admin"' : tabs || editor ? ` class="${[tabs && 'tabbed', editor && 'editing'].filter(Boolean).join(' ')}"` : ''}>
 ${SPRITE}
 ${admin ? admin.nav : tabs ? nav(tabs.sub, tabs.tab, tabs.say) : ''}
 ${header}

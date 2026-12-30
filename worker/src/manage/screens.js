@@ -43,13 +43,18 @@ import { queueScreens } from './screens/queue.js';
 import { accountScreens } from './screens/account.js';
 import { pagesScreens } from './screens/pages.js';
 import { picksScreens, isPicksPath } from './screens/picks.js';
-import { dogFormFields, withLifeStage, fromLifeStage, lockLifeStage, pedigreeCard } from './screens/dogform.js';
+import { dogFormFields, fromLifeStage } from './screens/dogform.js';
+import { COUNTRIES } from '../../public/_kp/m/editor.js';
+import { sharedBreed } from '../content/breeds.js';
+import { lifeStage } from '../content/fields.js';
+import { EDITED, editorScreens } from './screens/editor.js';
 
 // The note after a change, and a form's error, in the owner's wording (wording.js).
 // A homegoing package saved with nothing under What's included: saved all the same,
 // with a note saying so (she can save before she's typed the list).
 const bareKit = (v) => v.kind === 'homegoing' && !(v.checklist ?? []).length;
-const noteFor = (url, say) => (NOTE_KEYS.includes(url.searchParams.get('note')) ? `<p class="notice" role="status">${esc(say(`note.${url.searchParams.get('note')}`))}</p>` : '');
+const noteText = (url, say) => (NOTE_KEYS.includes(url.searchParams.get('note')) ? say(`note.${url.searchParams.get('note')}`) : '');
+const noteFor = (url, say) => (noteText(url, say) ? `<p class="notice" role="status">${esc(noteText(url, say))}</p>` : '');
 const errorFor = (err, say) => (err ? `<p class="error" role="alert">${esc(say('list.error', { error: sayError(err, say, fieldLabel(say)) }))}</p>` : '');
 // A field's label on her forms, by its name, for {field} in an error.
 const fieldLabel = (say) => (name) => {
@@ -60,7 +65,7 @@ const fieldLabel = (say) => (name) => {
 // How one item reads in each list: its name, and the line under it in the owner's
 // wording (wording.js, lists.sub.*), as are the lists' names.
 const LISTS = {
-  dogs: { name: (r) => r.call_name, sub: (r, say) => [r.outside ? say('doglist.outside') : null, r.role, r.show_on_site ? null : say('lists.sub.hidden')].filter(Boolean).join(' · ') },
+  dogs: { name: (r) => r.call_name, sub: (r, say) => [r.outside ? say('doglist.outside') : say(`c.life_stage.${lifeStage(r)}`), r.sub_breed, r.show_on_site ? null : say('lists.sub.hidden')].filter(Boolean).join(' · ') },
   litters: { name: (r) => r.name, sub: (r, say) => [r.outside ? say('lists.sub.outside_litter') : null, ['planned', 'current', 'past'].includes(r.stage) ? say(`lists.sub.stage.${r.stage}`) : null].filter(Boolean).join(' · ') },
   puppies: { name: (r) => r.name, sub: (r, say) => statusText(r.status) ?? say('lists.sub.hidden_puppy') },
   health: { name: (r) => r.test, sub: (r, say) => `${r.result}${r.show ? '' : ` · ${say('lists.sub.not_shown')}`}` },
@@ -365,13 +370,19 @@ export function createScreens({ env, request, url, site, user, page, say = defau
 
   const { shareScreen } = shareScreens({ base, env, request, say, site, url });
 
+  const editor = editorScreens({ base, env, say, site, lockedFor, library, photos, tags });
+
   // ---------- one list of records, generic ----------
-  async function collection(path, kind, scopeId, { back, parentTitle } = {}) {
+  async function collection(path, kind, scopeId, { back, parentTitle, parent = null } = {}) {
     const k = KINDS[kind];
     const L = LISTS[kind];
     const rest = url.pathname.slice(path.length).replace(/^\//, '');
     const post = request.method === 'POST';
     const formKind = FORM_KIND[kind] ?? kind;
+    // Dogs, litters and puppies have their own editor (screens/editor.js); a plain form
+    // posted to one of them still saves, and comes back there with its error.
+    const edited = Boolean(EDITED[kind]);
+    const litter = kind === 'puppies' ? parent : null;
     const allFields = Object.fromEntries(Object.entries(k.fields).filter(([n]) => !(kind === 'reviews' && n === 'photo_id')));
     // A dog's form has one Life stage for its status and two flags (screens/dogform.js).
     const dogs = kind === 'dogs';
@@ -394,11 +405,12 @@ export function createScreens({ env, request, url, site, user, page, say = defau
     };
 
     const form = async (rec, err, values) => {
+      if (edited) return editor.screen(kind, rec, { litter, values, error: err ? say('list.error', { error: sayError(err, say, fieldLabel(say)) }) : null, note: noteText(url, say) });
       const action = rec ? `${path}/${rec.id}` : `${path}/new`;
-      const lock = rec ? (dogs ? lockLifeStage(await lockedFor(kind, rec)) : await lockedFor(kind, rec)) : null;
+      const lock = rec ? await lockedFor(kind, rec) : null;
       const shown = values ?? rec ?? { ...(k.defaults ?? {}) };
       const from = lock ? `<p class="notice">This ${esc(oneOf(kind))} comes from KennelOS. What's marked "from KennelOS" changes there, then Update website; everything else here is yours.</p>` : '';
-      const body = `${from}${errorBox(err)}<form method="post" action="${esc(action)}" data-save class="card">${fields(formFields, dogs ? withLifeStage(shown) : shown, { ...await ctxFor(formKind, pickFor(rec)), locked: lock })}
+      const body = `${from}${errorBox(err)}<form method="post" action="${esc(action)}" data-save class="card">${fields(formFields, shown, { ...await ctxFor(formKind, pickFor(rec)), locked: lock })}
         ${kind === 'products' ? BADGE_CODE_FIELD(say) : kind === 'partners' ? PARTNER_BADGE_FIELD(say) : ''}<button class="primary">${esc(rec ? say('list.save') : say('list.add', { one: oneOf(kind) }))}</button></form>
         ${rec ? `<form method="post" action="${esc(`${path}/${rec.id}/remove`)}" class="card danger"><p class="muted small">${esc(say('lists.removing_takes_it_off'))}</p><button>Remove this ${esc(oneOf(kind))}</button></form>` : ''}`;
       return { title: rec ? L.name(rec) : say('list.new', { one: oneOf(kind) }), back: path, body };
@@ -408,7 +420,11 @@ export function createScreens({ env, request, url, site, user, page, say = defau
       if (post) return null;
       const rows = await listRecords(env, site.id, kind, scopeId);
       const where = kind === 'faq' ? await places() : null;
-      const items = rows.map((r, i) => `<li class="item"><a href="${esc(`${path}/${r.id}`)}"><b>${esc(L.name(r))}</b><span>${esc(L.sub(r, say, where) ?? '')}</span></a>
+      // Her dogs: a round photo each, and the breed where she has more than one.
+      const live = dogs ? new Set((await photos()).map((x) => x.id)) : null;
+      if (dogs && !sharedBreed(rows)) for (const r of rows) r.sub_breed = r.breed;
+      const face = (r) => (dogs ? `<span class="ic face" aria-hidden="true">${live.has(r.photo_id) ? `<img src="${esc(photoUrl(r.photo_id))}" alt="" loading="lazy">` : '<svg class="i"><use href="#i-paw"/></svg>'}</span>` : '');
+      const items = rows.map((r, i) => `<li class="item"><a href="${esc(`${path}/${r.id}`)}">${face(r)}<b>${esc(L.name(r))}</b><span>${esc(L.sub(r, say, where) ?? '')}</span></a>
         <span class="order">${i ? `<form method="post" action="${esc(`${path}/${r.id}/up`)}"><button aria-label="Move ${esc(L.name(r))} up">↑</button></form>` : '<span></span>'}${i < rows.length - 1 ? `<form method="post" action="${esc(`${path}/${r.id}/down`)}"><button aria-label="Move ${esc(L.name(r))} down">↓</button></form>` : '<span></span>'}</span></li>`).join('');
       const intro = kind === 'questions' ? `${(await kos()).online ? `<p class="error">${esc(say('lists.not_used_right_now'))}</p>` : ''}<p class="muted">${esc(say('lists.the_application_form_on'))}</p>` : '';
       const extra = kind === 'policies' ? await waitlistPoliciesCard() : kind === 'litters' ? await leavingCard() : kind === 'dogs' ? `${await offSiteDogsCard(rows)}${partnersLink()}` : kind === 'partners' ? await partnersIntro() : kind === 'reviews' ? '<p><a class="button" href="' + base + '/reviews-queue">Reviews families sent</a></p>' : '';
@@ -417,6 +433,7 @@ export function createScreens({ env, request, url, site, user, page, say = defau
     if (rest === 'new') {
       if (!post) return form(null);
       const fd = await request.formData();
+      if (edited && fd.has('_ed')) return editor.save(kind, null, fd, { litter });
       const values = parsed(fd);
       let saved;
       try {
@@ -448,20 +465,21 @@ export function createScreens({ env, request, url, site, user, page, say = defau
     if (!rec || (k.scope && rec[k.scope] !== scopeId)) return null;
     if (m[2]) {
       if (!post) return null;
-      if (m[2] === 'remove') { await removeRecord(env, site.id, kind, rec.id); return redirect(`${path}?note=removed`); }
+      if (m[2] === 'remove') { await removeRecord(env, site.id, kind, rec.id); return redirect(litter ? `${back}?note=removed#puppies` : `${path}?note=removed`); }
       await moveRecord(env, site.id, kind, rec.id, m[2] === 'up' ? -1 : 1, scopeId);
       return redirect(`${path}?note=moved`);
     }
     if (!post) {
       const view = await form(rec);
+      if (edited) return view;
       view.body = note(url) + view.body;
       if (kind === 'albums') view.body += await whosInCard(rec, `${path}/${rec.id}`);
-      const place = { dogs: 'dog', litters: 'litter', albums: 'album' }[kind];
+      const place = { albums: 'album' }[kind];
       if (place) view.body += await embedsCard(`${place}:${rec.id}`, `${path}/${rec.id}`, embedErr());
-      if (dogs) view.body += pedigreeCard(rec, await listRecords(env, site.id, 'dogs'), base, say);
       return { ...view, rec };
     }
     const fd = await request.formData();
+    if (edited && fd.has('_ed')) return editor.save(kind, rec, fd, { litter });
     const values = parsed(fd);
     // KennelOS's fields keep what's stored, whatever the form sent. Only the form's own:
     // KennelOS's raw values (a pup's disposition, a litter's status there, a test type,
@@ -502,30 +520,6 @@ export function createScreens({ env, request, url, site, user, page, say = defau
       ${tagManyBar(subs, { back: `${back}#whos-in`, first })}<ul class="ph-list">${list.map(card).join('')}</ul></section>`;
   }
 
-  // A record's page plus the list under it (a dog's health results, a litter's puppies).
-  async function withChildren(view, childPath, childKind, label) {
-    if (!view?.rec) return view;
-    const rows = await listRecords(env, site.id, childKind, view.rec.id);
-    const L = LISTS[childKind];
-    view.body += `<section class="card"><h2>${esc(label)}</h2><ul class="items">${rows.map((r) => `<li class="item"><a href="${esc(`${childPath}/${r.id}`)}"><b>${esc(L.name(r))}</b><span>${esc(L.sub(r, say) ?? '')}</span></a></li>`).join('') || `<li class="muted">${esc(say('lists.none_yet'))}</li>`}</ul>
-      <p><a class="button" href="${esc(childPath)}">${esc(say('lists.edit_the_list'))}</a> <a class="button" href="${esc(`${childPath}/new`)}">${esc(say('list.add', { one: oneOf(childKind) }))}</a></p></section>`;
-    return view;
-  }
-
-  // A litter has no photo field of its own: the photos shown on its profile (tagged
-  // with it) are listed here, and chosen on the Photos screen (Show on a profile), the one
-  // place to upload (decision 20). They're its row in the photo library's Profile photos.
-  async function litterPhotos(view) {
-    if (!view?.rec) return view;
-    const subject = `litter:${view.rec.id}`;
-    const t = await tags();
-    const mine = (await photos()).filter((p) => (t.get(p.id) ?? []).includes(subject));
-    view.body += `<section class="card photos"><h2>${esc(say('photos.photos_of_this_litter'))}</h2><p class="muted small">${esc(say('photos.photos_added_here_are'))}</p>
-      ${mine.length ? `<div class="pm-peek pm-litter">${mine.slice(0, 12).map((p) => `<img src="${esc(photoUrl(p.id))}" alt="${esc(p.alt || say('photos.photo_2'))}" loading="lazy">`).join('')}</div>` : ''}
-      <p><a class="button small" href="${esc(`${base}/photos?tab=profile`)}">${esc(say('photos.see_them_on_the'))}</a></p></section>`;
-    return view;
-  }
-
   // ---------- puppies: the quick screen ----------
   async function puppies() {
     const post = request.method === 'POST';
@@ -558,7 +552,7 @@ export function createScreens({ env, request, url, site, user, page, say = defau
   async function details() {
     const row = await env.DB.prepare('SELECT * FROM sites WHERE id = ?').bind(site.id).first();
     const logoPick = { groups: [{ label: say('site.your_logo'), subject: 'page:logo' }], tags: ['page:logo'], alt: `${row.kennel_name ?? ''} logo` };
-    const render = async (err, values) => ({ title: say('site.kennel_details'), back: base, body: `${note(url)}${errorBox(err)}<form method="post" action="${base}/details" data-save class="card">${fields(SITE_FIELDS, values ?? row, await ctxFor('site', logoPick))}<button class="primary">${esc(say('site.save'))}</button></form>` });
+    const render = async (err, values) => ({ title: say('site.kennel_details'), back: base, body: `${note(url)}${errorBox(err)}<form method="post" action="${base}/details" data-save class="card">${fields(SITE_FIELDS, values ?? row, { ...await ctxFor('site', logoPick), lists: { country: COUNTRIES } })}<button class="primary">${esc(say('site.save'))}</button></form>` });
     if (request.method !== 'POST') return render();
     const fd = await request.formData();
     const values = parseForm(SITE_FIELDS, fd);
@@ -997,17 +991,15 @@ export function createScreens({ env, request, url, site, user, page, say = defau
         const dog = await getRecord(env, site.id, 'dogs', hm[1]);
         if (dog) view = await collection(`${base}/dogs/${dog.id}/health`, 'health', dog.id, { back: `${base}/dogs/${dog.id}`, parentTitle: dog.call_name });
       } else {
-        view = await collection(`${base}/dogs`, 'dogs', null);
-        if (view && !(view instanceof Response)) view = await withChildren(view, `${base}/dogs/${view.rec?.id}/health`, 'health', say('lists.health_results'));
+        view = p === '/dogs/make' && request.method === 'POST' ? await editor.make(request) : await collection(`${base}/dogs`, 'dogs', null);
       }
     } else if (p.startsWith('/litters')) {
       const pm = p.match(/^\/litters\/([0-9a-f-]{36})\/puppies/);
       if (pm) {
         const litter = await getRecord(env, site.id, 'litters', pm[1]);
-        if (litter) view = await collection(`${base}/litters/${litter.id}/puppies`, 'puppies', litter.id, { back: `${base}/litters/${litter.id}`, parentTitle: litter.name });
+        if (litter) view = await collection(`${base}/litters/${litter.id}/puppies`, 'puppies', litter.id, { back: `${base}/litters/${litter.id}`, parentTitle: litter.name, parent: litter });
       } else {
         view = await collection(`${base}/litters`, 'litters', null);
-        if (view && !(view instanceof Response)) view = await litterPhotos(await withChildren(view, `${base}/litters/${view.rec?.id}/puppies`, 'puppies', say('lists.puppies')));
       }
     } else {
       const lm = p.match(/^\/lists\/(reviews|steps|extras|products|policies|faq|waitlist_help|questions|albums|partners)(\/|$)/);
@@ -1015,6 +1007,6 @@ export function createScreens({ env, request, url, site, user, page, say = defau
     }
     if (!view) return null;
     if (view instanceof Response) return view;
-    return page(view.title, view.body, { back: view.back });
+    return page(view.title, view.body, { back: view.back, editor: view.editor, ...(view.tab ? { nav: { sub: site.subdomain, tab: view.tab } } : {}) });
   };
 }

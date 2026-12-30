@@ -16,7 +16,7 @@ const WORDS = {
   ready_on: 'going home', deposits_on: 'deposits open', expected_label: 'expected',
   price_female: 'price for a girl', price_male: 'price for a boy', full_reg_female: 'full registration, girl', full_reg_male: 'full registration, boy',
   deposit_female: 'deposit for a girl', deposit_male: 'deposit for a boy',
-  owner_name: 'owned by', owner_url: 'owner\'s website',
+  breed: 'breed', owner_name: 'owned by', owner_url: 'owner\'s website',
 };
 const VALUE_WORDS = {
   sex: { female: 'female', male: 'male' }, status: { active: 'at home', retired: 'retired', remembered: 'in memory' },
@@ -28,8 +28,9 @@ export async function pendingMatches(env, siteId) {
   return results.map((r) => ({ ...r, data: JSON.parse(r.data) }));
 }
 
-// An outside dog's owner, beside what KennelOS owns on every dog (bundle.js dogValues).
-const OUTSIDE_OWNER = { dogs: ['owner_name', 'owner_url'] };
+// An outside dog's owner, and a breed KennelOS sent, beside what KennelOS owns on every
+// dog (bundle.js dogValues).
+const OUTSIDE_OWNER = { dogs: ['breed', 'owner_name', 'owner_url'] };
 
 async function load(env, siteId, kind, kennelosId) {
   const row = await env.DB.prepare('SELECT * FROM link_pending WHERE site_id = ? AND kind = ? AND kennelos_id = ?').bind(siteId, kind, kennelosId).first();

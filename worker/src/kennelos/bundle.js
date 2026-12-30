@@ -61,6 +61,7 @@ import { loadSnapshot } from '../publish.js';
 import { siteBase, siteFacts } from './link.js';
 import { litterClockStatements } from './clock.js';
 import { coOwnedRules } from '../content/records.js';
+import { sharedBreed } from '../content/breeds.js';
 import { DEFAULT_RULES, DOG_PLACES, PUP_DISPOSITIONS, ACCOUNT_TYPES, rulesFor, loadBuild } from '../content/rules.js';
 import { sayer, everyWording, siteWording } from '../manage/wording.js';
 import { suggestedButtonKey } from '../portal/bag.js';
@@ -352,9 +353,13 @@ export const OWNED_PRICES = { litters: LITTER_PRICE_FIELDS, extras: ['price_from
 // origin with the origin section (kennelos_origin); its breed with lineage; a parent
 // with lineage that names it (an ancestor at "sire" or "dam"). A parent KennelOS
 // doesn't know stays hers.
-// kennelos_origin's bits: 1 origin, 2 origin_country, 4 outside, 8 the outside dog's owner.
+// kennelos_origin's bits: 1 origin, 2 origin_country, 4 outside, 8 the outside dog's
+// owner, 16 its breed.
 const OUTSIDE_BIT = 4;
 const OWNER_BIT = 8;
+// 16: its breed (migration 0051). KennelOS's only where it sent one: a dog it sent with
+// no breed keeps the one it has here, and that one is hers to change.
+const BREED_BIT = 16;
 export function ownedLineage(rec) {
   const out = [];
   if (rec?.kennelos_origin & 1) out.push('imported', 'import_country');
@@ -362,10 +367,10 @@ export function ownedLineage(rec) {
   // An outside dog KennelOS sent as one (outside_dogs), and its owner where it named one.
   if (rec?.kennelos_origin & OUTSIDE_BIT) out.push('outside');
   if (rec?.kennelos_origin & OWNER_BIT) out.push('owner_name', 'owner_url');
+  if (rec?.kennelos_origin & BREED_BIT) out.push('breed');
   let anc = null;
   try { anc = rec?.ancestors ? JSON.parse(rec.ancestors) : null; } catch { anc = null; }
   if (Array.isArray(anc)) {
-    out.push('breed');
     for (const role of ['sire', 'dam']) if (anc.some((a) => a.path === role)) out.push(`${role}_id`, `${role}_name`);
   }
   return out;
@@ -474,7 +479,7 @@ export class Writer {
     if (origin) Object.assign(v, { imported: bd.imported ? 1 : 0, import_country: bd.imported ? bd.import_country : null });
     if (country) v.country_of_origin = bd.country_of_origin;
     if (origin || country) v.kennelos_origin = (origin ? 1 : 0) | (country ? 2 : 0);
-    if (bd.sent?.has('breed')) v.breed = bd.breed;
+    if (bd.sent?.has('breed') && bd.breed) v.breed = bd.breed;
     // Co-owned, only from a bundle with partner_kennels (this.partnerByKos).
     if (this.partnerByKos) {
       const kennel = (kos) => (kos ? this.partnerByKos.get(kos) ?? null : null);
@@ -491,6 +496,7 @@ export class Writer {
     // dog KennelOS never called outside is left alone.
     const was = cur?.kennelos_origin ?? 0;
     let bits = v.kennelos_origin ?? (was & 3);
+    if (bd.sent?.has('breed') ? bd.breed : was & BREED_BIT) bits |= BREED_BIT;
     if (bd.outside) {
       bits |= OUTSIDE_BIT;
       Object.assign(v, { outside: 1, status: 'active', upcoming: 0, for_sale: 0, died_on: null, co_owned: 0, lives_away: 0, lives_with_kennel_id: null, co_owned_with_ids: null });
@@ -542,7 +548,7 @@ export class Writer {
     const sort = this.nextSort('dogs');
     const display = this.L.health_display;
     this.insert('dogs', {
-      id, site_id: this.siteId, slug: this.slug(this.dogSlugs, bd.call_name), ...this.dogValues(bd), health_display: display, show_on_site: 1,
+      id, site_id: this.siteId, slug: this.slug(this.dogSlugs, bd.call_name), breed: sharedBreed(this.st.dogs) || null, ...this.dogValues(bd), health_display: display, show_on_site: 1,
       sort, source: 'kennelos', kennelos_id: bd.id, hidden_by_kennelos: 0, created_at: this.t, updated_at: this.t, ...extra,
     });
     this.dogByKos.set(bd.id, id);

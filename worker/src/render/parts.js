@@ -1,6 +1,7 @@
 // Pieces of the "ak" template shared by its pages: formatting, photos, cards and
 // the menu. Every value from a snapshot passes through esc() (or attr()) here.
 import { SHOW_DEFAULT, isCustom, hersOn, BLOCK_TYPES, defaultMenu, MENU_PLACES, PAGE_DEFAULTS, recordsOf, pageBlocks, DOGS_ALL } from '../content/blocks.js';
+import { shownBreed } from '../content/breeds.js';
 import { BLOCK_KIND, matches, ordered, grouped, GENERATIONS, tagsOf, originOf, outsideAsked, isOutside } from '../content/fields.js';
 import { applyPicks } from '../content/picks.js';
 import { escapeHtml as esc } from '../lib/html.js';
@@ -238,7 +239,7 @@ export function recordCtx(snap, today = null) {
     championGens: rulesOf(snap).dogs?.champion_generations ?? DEFAULT_RULES.dogs.champion_generations,
     championTitles: rulesOf(snap).dogs?.champion_titles ?? DEFAULT_RULES.dogs.champion_titles,
     // The breeder's country, and how far back a foreign ancestor counts.
-    homeCountry: rulesOf(snap).dogs?.home_country ?? '',
+    homeCountry: snap.site.own_breeds ? snap.site.country ?? '' : rulesOf(snap).dogs?.home_country ?? '',
     foreignGens: rulesOf(snap).dogs?.foreign_generations ?? DEFAULT_RULES.dogs.foreign_generations,
   };
 }
@@ -655,12 +656,12 @@ function dogItems(snap, d, { sale = null, link = true } = {}) {
   // face, it's the last Details row (faceOf), not a row of its own.
   const tests = (withOrigin = false) => `<span class="eyebrow">Details</span><ul class="tests" data-cols><li><span>Sex</span><span>${sexWord(d.sex)}</span></li>${d.color ? `<li><span>Color</span><span>${esc(d.color)}</span></li>` : ''}${registryRow(snap, d.registry)}${weight}${withOrigin ? originLi(snap, d) : ''}</ul>`
     + (d.health.length ? `<span class="eyebrow">Health testing</span><ul class="tests" data-cols>${healthRows(snap, d.health)}</ul>` : '');
-  const line = [snap.site.breed, d.role].filter(Boolean).join(' · ');
   return {
     call: () => `<span class="call">${esc(d.call_name)}</span>`,
     reg: () => (d.registered_name ? `<span class="reg">${esc(d.registered_name)}</span>` : ''),
-    role: () => `<span>${esc(line)}</span>`,
-    line: () => `<span class="small muted">${esc([sexWord(d.sex), d.role].filter(Boolean).join(' · '))}</span>`,
+    // Its breed. (The key is 'role' from when a dog's role was beside it: stored in builds.)
+    role: () => { const b = shownBreed(snap, d); return b ? `<span>${esc(b)}</span>` : ''; },
+    line: () => `<span class="small muted">${esc(sexWord(d.sex))}</span>`,
     titles: () => (d.titles ? `<span>${esc(d.titles)}</span>` : ''),
     tests,
     bio: () => (d.bio ? `<p class="bio">${esc(d.bio)}</p>` : ''),
@@ -674,13 +675,15 @@ function dogItems(snap, d, { sale = null, link = true } = {}) {
 }
 
 // A dog's Origin (docs/plans/kennelos-contract.md C4, the owner's words of 2026-11-13):
-// "Import • Romania" for an imported dog, "Import Ancestry • Romania, Hungary" for an
+// "Import • Romania" for an imported dog, "Foreign • Romania" for one that lives abroad, "Import Ancestry • Romania, Hungary" for an
 // import-descended one, the word alone with no country; '' for neither. In the card's
 // details rows, as its registry and weight are.
 export function originText(snap, d, rc = null) {
   const o = originOf(d, rc ?? snapCtx(snap));
   if (!o) return '';
-  const w = word(snap, o.kind === 'import' ? 'origin_import' : 'origin_ancestry');
+  // Published before Foreign was a word on her site: as it read then, until she publishes.
+  if (o.kind === 'foreign' && !snap.site.own_breeds) return '';
+  const w = word(snap, `origin_${o.kind}`);
   return o.countries.length ? `${w} • ${o.countries.join(', ')}` : w;
 }
 function originLi(snap, d) {
@@ -708,7 +711,7 @@ export function whereLine(snap, d, link = true) {
   return '';
 }
 
-// A face's items in order; breed and role, and titles, next to each other share a line.
+// A face's items in order; its breed, and titles, next to each other share a line.
 // A dog's Origin on a face with its Details goes in among them (dogItems).
 function faceOf(item, items) {
   let out = '';

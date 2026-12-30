@@ -300,7 +300,7 @@ export async function importContent(env, siteId, doc) {
   const dogId = (slug) => (slug ? db.prepare('SELECT id FROM dogs WHERE site_id = ? AND slug = ?').bind(siteId, slug) : null);
 
   if (clean.site) {
-    for (const k of ['dark_mode', 'show_other_prices', 'group_health', 'pill_style']) if (clean.site[k] === null) delete clean.site[k];
+    for (const k of ['country', 'dark_mode', 'show_other_prices', 'group_health', 'pill_style']) if (clean.site[k] === null) delete clean.site[k];
     const cols = Object.keys(clean.site);
     if (cols.length) s.push(db.prepare(`UPDATE sites SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).bind(...cols.map((c) => clean.site[c]), siteId));
   }
@@ -338,6 +338,8 @@ export async function importContent(env, siteId, doc) {
   }
 
   if (clean.dogs) {
+    // A copy made before dogs had their own breed: each reads as the kennel's, as it did.
+    const kennelBreed = clean.dogs.some((d) => d.breed) ? null : clean.site ? clean.site.breed : await db.prepare('SELECT breed FROM sites WHERE id = ?').bind(siteId).first('breed');
     clean.dogs.forEach((d, i) => {
       const { health, lives_with, co_owned_with, sire, dam, ...rest } = d;
       const dog = outsideRules(stageRules({ ...rest, outside: rest.outside ?? 0 }));
@@ -347,7 +349,7 @@ export async function importContent(env, siteId, doc) {
         co_owned_with_ids: (co_owned_with ?? []).map((n) => partnerId.get(n.toLowerCase())),
       });
       s.push(upsert(db, 'dogs', ['site_id', 'slug'], {
-        id: uuid(), site_id: siteId, ...dog, status: dog.status ?? 'active', health_display: dog.health_display ?? 'normal_only',
+        id: uuid(), site_id: siteId, ...dog, breed: dog.breed ?? kennelBreed ?? null, status: dog.status ?? 'active', health_display: dog.health_display ?? 'normal_only',
         show_on_site: dog.show_on_site ?? 1, upcoming: dog.upcoming ?? 0, for_sale: dog.for_sale ?? 0, sort: i, created_at: t, updated_at: t,
         ...kennels, co_owned_with_ids: kennels.co_owned_with_ids.length ? JSON.stringify(kennels.co_owned_with_ids) : null,
       }));

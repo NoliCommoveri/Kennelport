@@ -10,6 +10,7 @@ import { vetDeadline, validTimeZone, zonedToUtc, parseVetRule } from './vet.js';
 import { portalTimingFor } from './timing.js';
 import { portalHomeFor } from './home.js';
 import { loadBuild } from '../content/rules.js';
+import { litterBreed } from '../content/breeds.js';
 import { dropFiles, familyAlbumFiles, albumDeletes } from './albums.js';
 
 export class PortalError extends Error {}
@@ -333,10 +334,14 @@ export async function placementFor(env, siteId, familyId) {
 // The puppy, its litter and its photo, for both sides' pages.
 export async function puppyFor(env, siteId, puppyId) {
   if (!puppyId) return null;
-  return env.DB.prepare(`SELECT p.id, p.name, p.sex, p.color, p.registration, p.registry, p.photo_id, p.litter_id, l.name AS litter_name, l.born_on, l.ready_on, l.dam_name, l.sire_name,
-      dam.call_name AS dam_call, sire.call_name AS sire_call
+  const row = await env.DB.prepare(`SELECT p.id, p.name, p.sex, p.color, p.registration, p.registry, p.photo_id, p.litter_id, l.name AS litter_name, l.born_on, l.ready_on, l.dam_name, l.sire_name,
+      dam.call_name AS dam_call, sire.call_name AS sire_call, l.breed AS litter_breed, dam.breed AS dam_breed, sire.breed AS sire_breed
     FROM puppies p JOIN litters l ON l.id = p.litter_id LEFT JOIN dogs dam ON dam.id = l.dam_id LEFT JOIN dogs sire ON sire.id = l.sire_id
     WHERE p.id = ? AND p.site_id = ?`).bind(puppyId, siteId).first();
+  if (!row) return null;
+  // Its breed: its litter's (content/breeds.js).
+  const { litter_breed, dam_breed, sire_breed, ...pup } = row;
+  return { ...pup, breed: litterBreed(litter_breed, dam_breed, sire_breed) || null };
 }
 
 // Puppies she can place: every puppy on her site, newest litter first, with any open placement.

@@ -14,6 +14,7 @@
 // messages about KennelPort itself failing (a lost connection).
 import { LABELS, SHARED, ENUM_WORDS } from './forms.js';
 import { PORTAL_SCREENS, PORTAL_LINES, PORTAL_ERRORS } from './wording-portal.js';
+import { EDITOR_LINES } from './wording-editor.js';
 
 export class WordingError extends Error {}
 
@@ -294,14 +295,6 @@ const SCREEN_LINES = {
   "doglist.not_on_your_site": ["doglist", "Heading", "Not on your site"],
   "doglist.remove": ["doglist", "Button", "Remove"],
   "doglist.outside": ["doglist", "Line", "Outside dog"],
-  "dogform.pedigree": ["dogs", "Heading", "Pedigree"],
-  "dogform.pedigree_hint": ["dogs", "Line", "Its sire and dam, and theirs, from KennelOS where it sends them, else from your dog records. A parent known only by name can be made a dog record of its own, with a page and its own parents."],
-  "dogform.no_parents": ["dogs", "Empty", "No sire or dam yet. Set them above, under Parents."],
-  "dogform.name_only": ["dogs", "Line", "name only"],
-  "dogform.make_record": ["dogs", "Button", "Make a dog record"],
-  "dogform.sire": ["dogs", "Line", "Sire"],
-  "dogform.dam": ["dogs", "Line", "Dam"],
-  "dogform.from_kennelos": ["dogs", "Line", "from KennelOS"],
   "kennelos.your_code": ["kennelos", "Notice", "Your code:"],
   "kennelos.each_phone_or_computer": ["kennelos", "Help line", "Each phone or computer you use KennelOS on links once, with its own code."],
   "kennelos.devices": ["kennelos", "Heading", "Devices"],
@@ -958,6 +951,7 @@ const DIFF = {
   'publish.diff.site.tagline': ['A kennel detail in {fields}: the line under the name', 'line under the name'],
   'publish.diff.site.blurb': ['A kennel detail in {fields}: the about-you line', 'about-you line'],
   'publish.diff.site.breed': ['A kennel detail in {fields}: breed', 'breed'],
+  'publish.diff.site.country': ['A kennel detail in {fields}: her country', 'your country'],
   'publish.diff.site.monogram': ['A kennel detail in {fields}: monogram', 'monogram'],
   'publish.diff.site.logo_photo_id': ['A kennel detail in {fields}: logo', 'logo'],
   'publish.diff.site.town': ['A kennel detail in {fields}: town', 'town'],
@@ -1175,7 +1169,7 @@ function homeWhere(k, t) {
   return parent === k ? (parts[1] === 'tile' || parts[1] === 'setup' ? what : `The ${name.includes('{') ? 'line' : 'button or line'} ${what}`) : `${what}: ${SUFFIX[last]}`;
 }
 for (const [k, t] of Object.entries(HOME)) add(k, 'home', homeWhere(k, t), t, [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
-for (const [k, [screen, what, t]] of [...Object.entries(SCREEN_LINES), ...Object.entries(PORTAL_LINES)]) add(k, screen, what, t, [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).filter((v) => v !== 'kennel'));
+for (const [k, [screen, what, t]] of [...Object.entries(SCREEN_LINES), ...Object.entries(EDITOR_LINES), ...Object.entries(PORTAL_LINES)]) add(k, screen, what, t, [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).filter((v) => v !== 'kennel'));
 for (const [k, [where, t]] of Object.entries(DIFF)) add(k, 'publish', where, t, [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
 for (const [k, , t, where] of ERRORS) add(`error.${k}`, 'errors', where, t, ['path', 'field', ...[...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).filter((v) => !['path', 'field'].includes(v))]);
 for (const [group, list] of Object.entries(MESSAGES)) {
