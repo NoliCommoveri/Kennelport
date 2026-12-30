@@ -3604,3 +3604,16 @@ website").
 - The linked sample's Moose* is now sent as an outside dog in all five bundles.
 - No migration, no version bump (no app, template or portal file changed).
 - Tests: `outside-kennelos.test.js`; counts in `demo`, `rules` and `linked-sample`.
+
+## 2026-12-30: dog and litter editor redesign, the grounding
+
+- Asked for: the dog and litter editors look bad (switches for Co-owned and Outside dog as well as
+  a section for each, walls of help text); before a prototype, what every field does, from the code.
+- `docs/plans/editor-redesign.md`: every field of the dog, litter and puppy editors, what it
+  controls on the site and portal, who owns it, and what the redesign must keep. Docs only.
+- Found while reading, not changed: Date of death shows nowhere; a dog's own Breed is never
+  printed (its page says the kennel's); Owned by, Lives with, Co-owned with and Bred by are erased
+  on save when their switch is off, with no message; Dam and Sire lists offer dogs of either sex.
+- The owner's answers the same day, in its section 8: Date of death and Role go; a dog shows its own
+  breed; country of origin shows on the page, with a Foreign tag for a dog that lives abroad;
+  fields appear only once their choice is made, with a warning before any are erased; one Save.
