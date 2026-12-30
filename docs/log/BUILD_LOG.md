@@ -3617,3 +3617,35 @@ website").
 - The owner's answers the same day, in its section 8: Date of death and Role go; a dog shows its own
   breed; country of origin shows on the page, with a Foreign tag for a dog that lives abroad;
   fields appear only once their choice is made, with a warning before any are erased; one Save.
+
+## 2026-12-30: dog, litter and puppy editors, the prototype
+
+- `docs/reference/editor-prototype.html` (private artifact: https://claude.ai/artifact/AkqX7JRZDYUUKpx2EGKG4N), from the
+  portal prototype's stylesheet and components. The app isn't changed. Its README entry says what's
+  real, what's made up, and where things are.
+- One tile per subject; each choice shows only its own fields, in the same tile; a change that
+  would clear something filled in names it first (Keep is the main button). One Save, pinned, with
+  the list of what's changed; leaving with unsaved changes asks. KennelOS's facts are plain print
+  under one "From KennelOS" per tile. A new dog has every tile from the start.
+- The plan's proposed points are built in, numbered 1 to 5. Ours beyond the plan, also for a yes:
+  Sire lists only boys and Dam only girls (6); a Past litter puts its prices away without clearing
+  them (7); a small On your website card in place of help text (8). Within 1 and 2: a new dog starts
+  with Whose dog unanswered; a KennelOS dog has only "Not my dog?"; adding a second breed keeps the
+  first on the dogs she has; a breed taken off the list stays on its dogs.
+- Found while building: in a kennel with several breeds, a litter whose parent is only a typed name
+  can't have a breed, so the prototype offers Make a dog record there too (today only on a dog).
+- Checked at 390px and 1280px in light and dark: every example for overflow and clipped text, and
+  the choices, warnings and saving by script (142 checks). Real phones not tried.
+- Breeder wording is in the prototype only; it goes to `manage/wording.js` when the screens are built.
+- **Redone the same day** (the owner: tiles are tapped to open another view, and the first version was
+  2.5 phone screens long; the Whose dog answer should decide the tiles and stay at the top). A record
+  now opens on its tiles; each opens one part, with the one Save bar on every view. A tile shows its
+  current answer, a lock where it's all KennelOS's, Changed, or Needs you when Save finds something
+  missing. A new dog shows only Whose dog until it's answered. Another kennel's dog has no Life stage
+  tile. This replaces "every tile from the start" above. Every tile screen and view fits 390x844
+  without scrolling, From KennelOS and by hand; 154 checks by script.
+- **The ten open points, answered by the owner** (plan section 8). As built except: a dog's breed is
+  the one KennelOS already sends, so no list of breeds; a litter's breed comes from its parents and
+  can be typed over; the breeder sets her country, starting as United States. The prototype has
+  them, and its numbered points are gone. 155 checks by script.
+- **Approved by the owner** (2026-12-30). The real screens are next, in a fresh session.

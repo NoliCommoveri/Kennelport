@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KennelPort editors prototype</title>
+<meta name="claude:search" content="Clickable prototype of the dog, litter and puppy editors in a dog breeder's website manager. A person switches between sample records, changes choices and sees which fields each one needs, with a warning before anything filled in is cleared. Green and sand tiles with a small website preview and a pinned Save bar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Mulish:wght@400;600;700;800&family=Pinyon+Script&display=swap">
+<style>
+/* Prototype of the redesigned dog, litter and puppy editors (docs/plans/editor-redesign.md, section 8).
+   The first part of this stylesheet is portal-prototype.html's, copied unchanged. */
+:root {
+  --bg: #F5F2EA; --surface: #FFFDF8; --ink: #1E1D1A; --muted: #625C51; --line: #DED7C8;
+  --accent: #34523C; --accent-ink: #FFFFFF; --accent-soft: #E3EADF; --brass: #8A6B2C; --band: #ECE6D8;
+  --head: #1F3A2A; --head-ink: #F5F2EA; --head-muted: #B9C8BC; --tab-on: #CFE3C4; --tab-on-ink: #1F3A2A;
+  --ok: #3E7A4B; --warn: #8A5A1E; --bad: #A3261E; --warn-soft: #F3E6D3; --bad-soft: #F6DEDB;
+  --cal: #B5462F; --girl: #A8456F; --girl-soft: #F6E1EA; --boy: #2F6690; --boy-soft: #DDEAF5;
+  --shadow: 0 1px 2px rgba(30,29,26,.06), 0 6px 18px rgba(30,29,26,.08);
+  --f-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --f-body: "Mulish", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-script: "Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
+  --r: 8px; --rc: 14px; --gut: 10px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141412; --surface: #1D1C19; --ink: #ECE7DC; --muted: #A9A294; --line: #35332D;
+  --accent: #8FB998; --accent-ink: #0F1A12; --accent-soft: #233127; --brass: #CFAE66; --band: #24221E;
+  --head: #10201A; --head-ink: #ECE7DC; --head-muted: #8FA596; --tab-on: #2E4A36; --tab-on-ink: #ECE7DC;
+  --ok: #86C495; --warn: #E0A65A; --bad: #F08A80; --warn-soft: #33281A; --bad-soft: #3A2220;
+  --cal: #C9583F; --girl: #E79BBB; --girl-soft: #3A2430; --boy: #8DB8DE; --boy-soft: #1F2C3A;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #141412; --surface: #1D1C19; --ink: #ECE7DC; --muted: #A9A294; --line: #35332D;
+  --accent: #8FB998; --accent-ink: #0F1A12; --accent-soft: #233127; --brass: #CFAE66; --band: #24221E;
+  --head: #10201A; --head-ink: #ECE7DC; --head-muted: #8FA596; --tab-on: #2E4A36; --tab-on-ink: #ECE7DC;
+  --ok: #86C495; --warn: #E0A65A; --bad: #F08A80; --warn-soft: #33281A; --bad-soft: #3A2220;
+  --cal: #C9583F; --girl: #E79BBB; --girl-soft: #3A2430; --boy: #8DB8DE; --boy-soft: #1F2C3A;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); color-scheme: dark; }
+
+/* Text size: everything is in rem, so the Aa steps scale the whole page. */
+html { font-size: 14px; -webkit-text-size-adjust: 100%; }
+html[data-zoom="2"] { font-size: 16.5px; }
+html[data-zoom="3"] { font-size: 19px; }
+@media (min-width: 720px) { html { font-size: 15px; } html[data-zoom="2"] { font-size: 17.5px; } html[data-zoom="3"] { font-size: 20px; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.45 var(--f-body); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 500; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+img { max-width: 100%; }
+img.gone { display: none; }
+svg.i { width: 1.3rem; height: 1.3rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.eyebrow { font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.script { font-family: var(--f-script); font-size: 2rem; line-height: 1; font-weight: 400; }
+.muted { color: var(--muted); }
+.small { font-size: .84rem; }
+.stack { display: grid; gap: .6rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.between { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.6rem; padding: .5rem 1rem; border-radius: var(--r); font: 700 .86rem/1.1 var(--f-body); letter-spacing: .02em; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; text-decoration: none; text-align: center; }
+.btn.solid { background: var(--accent); color: var(--accent-ink); }
+.btn.solid:hover { filter: brightness(1.08); }
+.btn.line:hover { background: var(--accent); color: var(--accent-ink); }
+.btn.text { border: 0; padding: 0; min-height: 2rem; }
+.btn.text:hover { text-decoration: underline; }
+.btn.small { min-height: 2.2rem; padding: .35rem .7rem; font-size: .78rem; }
+.btn.danger { border-color: var(--bad); color: var(--bad); }
+.btn.onfill { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
+.btn svg.i { width: 1.1rem; height: 1.1rem; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.st { display: inline-flex; align-items: center; gap: .35rem; font-size: .7rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.st::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+.st.ok { color: var(--ok); } .st.warn { color: var(--warn); } .st.bad { color: var(--bad); } .st.next { color: var(--accent); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--rc); padding: .9rem; display: grid; gap: .6rem; min-width: 0; }
+.card.feature { border-color: var(--accent); border-width: 1.5px; box-shadow: var(--shadow); }
+.card.band { background: var(--band); border-color: transparent; }
+.disclose { font-size: .76rem; color: var(--muted); padding: .2rem .2rem 0; }
+.ext::after { content: " \2197"; }
+input, select, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: var(--r); padding: .55rem .7rem; min-height: 2.6rem; width: 100%; }
+textarea { min-height: 6rem; resize: vertical; }
+label { display: grid; gap: .3rem; font-weight: 700; font-size: .84rem; }
+label.check { display: flex; align-items: flex-start; gap: .55rem; font-weight: 600; font-size: .9rem; cursor: pointer; }
+label.check input { width: 1.2rem; height: 1.2rem; min-height: 0; margin: .1rem 0 0; flex: none; accent-color: var(--accent); }
+dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .9rem; margin: 0; }
+dl.kv dt { color: var(--muted); font-size: .84rem; }
+dl.kv dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th { text-align: left; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 800; padding: .35rem .5rem .35rem 0; border-bottom: 1px solid var(--line); }
+td { padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tablewrap { overflow-x: auto; }
+details.ch { border-bottom: 1px solid var(--line); }
+details.ch summary { list-style: none; cursor: pointer; padding: .75rem 0; display: flex; justify-content: space-between; gap: .6rem; font-family: var(--f-display); font-size: 1.02rem; }
+details.ch summary::-webkit-details-marker { display: none; }
+details.ch summary::after { content: "+"; font-family: var(--f-body); color: var(--accent); font-weight: 700; }
+details.ch[open] summary::after { content: "\2013"; }
+details.ch .body { padding: 0 0 .9rem; display: grid; gap: .5rem; }
+.sprig { width: 5rem; height: 2.5rem; color: var(--brass); opacity: .55; }
+.toast { position: fixed; left: 50%; bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: var(--r); font-size: .86rem; z-index: 50; max-width: calc(100vw - 32px); }
+
+.ph { position: relative; display: block; overflow: hidden; background: var(--band); border-radius: var(--r); }
+.ph::before { content: ""; position: absolute; inset: 0; background: center / 42% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239C7A34' stroke-width='1.2' stroke-linecap='round'%3E%3Ccircle cx='6' cy='10' r='2'/%3E%3Ccircle cx='10' cy='6' r='2'/%3E%3Ccircle cx='14' cy='6' r='2'/%3E%3Ccircle cx='18' cy='10' r='2'/%3E%3Cpath d='M12 12c-3 0-6 4-6 6.5 0 1.5 1.5 2 3 1.6 1.2-.3 2-.6 3-.6s1.8.3 3 .6c1.5.4 3-.1 3-1.6C18 16 15 12 12 12z'/%3E%3C/svg%3E"); opacity: .5; }
+.ph img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.ph.round { border-radius: 50%; }
+
+.proto { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: #2B2A27; color: #EDE9DF; font: 600 .72rem/1.2 var(--f-body); padding: .4rem var(--gut); display: flex; flex-wrap: wrap; gap: .35rem .7rem; align-items: center; }
+.proto b { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .64rem; color: #CFAE66; }
+.proto .grp { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.proto button { font: inherit; background: transparent; color: inherit; border: 1px solid #5A574F; border-radius: 3px; padding: 4px 7px; cursor: pointer; }
+.proto button[aria-pressed="true"] { background: #EDE9DF; color: #2B2A27; border-color: #EDE9DF; }
+.proto .note { color: #A9A294; font-weight: 400; }
+
+header.app { background: var(--head); color: var(--head-ink); }
+header.app .in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: .6rem; padding: .5rem max(var(--gut), env(safe-area-inset-right, 0px)) .5rem max(var(--gut), env(safe-area-inset-left, 0px)); }
+header.app .brand { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; min-width: 0; margin-right: auto; }
+header.app .logo { width: 2.7rem; height: 2.7rem; border-radius: 50%; background: #fff; flex: none; overflow: hidden; display: grid; place-items: center; }
+header.app .logo img { width: 100%; height: 100%; object-fit: cover; }
+header.app .logo svg { width: 1.9rem; height: 1.9rem; color: #1E1D1A; }
+header.app .logo img:not(.gone) + svg { display: none; }
+header.app .brand b { font: 500 1.05rem/1.1 var(--f-display); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header.app .sub { display: flex; align-items: center; gap: .3rem; font-size: .64rem; letter-spacing: .13em; text-transform: uppercase; color: var(--head-muted); font-weight: 700; margin-top: 2px; }
+header.app .sub svg.i { width: .9rem; height: .9rem; }
+header.app .hb { flex: none; background: none; border: 1px solid transparent; color: inherit; min-width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font: 700 1rem var(--f-display); }
+header.app .hb:hover { border-color: var(--head-muted); }
+header.app .hb svg.i { width: 1.6rem; height: 1.6rem; }
+
+.fam main { max-width: 1080px; margin: 0 auto; padding: var(--gut) max(var(--gut), env(safe-area-inset-right, 0px)) 6rem max(var(--gut), env(safe-area-inset-left, 0px)); display: grid; gap: .55rem; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--head); padding-bottom: env(safe-area-inset-bottom, 0px); }
+nav.tabs .in { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; padding: .35rem max(var(--gut), env(safe-area-inset-right, 0px)) .35rem max(var(--gut), env(safe-area-inset-left, 0px)); }
+nav.tabs a { display: grid; justify-items: center; gap: 2px; padding: .4rem 2px .45rem; color: var(--head-muted); text-decoration: none; font-size: .68rem; font-weight: 700; border-radius: var(--r); }
+nav.tabs a[aria-current="page"] { color: var(--tab-on-ink); background: var(--tab-on); }
+nav.tabs svg.i { width: 1.4rem; height: 1.4rem; }
+
+/* The tile grid */
+.bento { --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: .55rem; grid-auto-flow: row dense; }
+@media (min-width: 720px) { .bento { --cols: 4; gap: .7rem; } }
+.s2 { grid-column: span 2; }
+.full { grid-column: 1 / -1; }
+html[data-zoom="3"] .bento { --cols: 1; }
+html[data-zoom="3"] .bento > .s2 { grid-column: 1 / -1; }
+@media (min-width: 720px) { html[data-zoom="3"] .bento { --cols: 2; } html[data-zoom="3"] .bento > .s2 { grid-column: span 2; } }
+.tile { min-width: 0; border-radius: var(--rc); padding: .8rem; display: grid; gap: .45rem; align-content: start; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; position: relative; overflow: hidden; }
+a.tile:hover, button.tile:hover { box-shadow: var(--shadow); }
+button.tile { font: inherit; text-align: left; cursor: pointer; }
+.tile.green { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.tile.green .eyebrow, .tile.dark .eyebrow { color: inherit; opacity: .85; }
+.tile.tint { background: var(--accent-soft); border-color: transparent; }
+.tile.band { background: var(--band); border-color: transparent; }
+.tile.warm { background: var(--warn-soft); border-color: transparent; }
+.tile.dark { background: var(--head); color: var(--head-ink); border-color: transparent; }
+.tile.photo { padding: 0; border: 0; min-height: 10.5rem; display: flex; flex-direction: column; justify-content: flex-end; background: #222; }
+.tile.photo > .ph { position: absolute; inset: 0; border-radius: 0; }
+.tile.photo .cap { position: relative; z-index: 1; padding: 2.6rem .8rem .75rem; color: #FFF8EC; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55) 45%, rgba(0,0,0,.78)); text-shadow: 0 1px 3px rgba(0,0,0,.5); display: grid; gap: .25rem; }
+.tile.photo .cap .script { color: #F2DFAE; }
+.tile.photo .cap h1, .tile.photo .cap h2 { color: #fff; }
+.tile.photo .cap .btn { justify-self: start; background: #FFF8EC; color: #1F3A2A; border-color: #FFF8EC; }
+.hero { min-height: 13rem; }
+@media (min-width: 720px) { .hero { min-height: 15rem; } }
+.hero .ph img { object-position: center 38%; }
+.ico { width: 2.6rem; height: 2.6rem; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.ico svg.i { width: 1.5rem; height: 1.5rem; }
+.ico.big { width: 3.4rem; height: 3.4rem; border-radius: 14px; }
+.ico.big svg.i { width: 2.1rem; height: 2.1rem; stroke-width: 1.4; }
+.tile.tint .ico { background: var(--surface); }
+.tile.band .ico { background: var(--surface); }
+.tile.warm .ico { background: var(--surface); color: var(--warn); }
+/* Pup card */
+.pup { justify-items: center; text-align: center; gap: .3rem; }
+.pup .ph.round { width: 4.8rem; height: 4.8rem; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--line); }
+.pname { font-family: var(--f-script); font-size: 2.1rem; line-height: 1; display: inline-flex; align-items: center; gap: .35rem; }
+.sex { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; font: 700 1rem/1 var(--f-body); }
+.sex.f { background: var(--girl-soft); color: var(--girl); }
+.sex.m { background: var(--boy-soft); color: var(--boy); }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .8rem; justify-items: center; }
+.facts li { display: flex; gap: .35rem; align-items: center; }
+.facts svg.i { width: .95rem; height: .95rem; color: var(--accent); }
+/* Calendar page */
+.calrow { display: flex; gap: .65rem; align-items: center; }
+.calpage { width: 3.6rem; flex: none; border-radius: 10px; overflow: hidden; background: var(--surface); color: var(--ink); text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.18); display: grid; }
+.calpage b { background: var(--cal); color: #fff; font-size: .66rem; letter-spacing: .12em; padding: .2rem 0; }
+.calpage span { font: 500 1.7rem/1.1 var(--f-display); padding-top: .15rem; }
+.calpage i { font-style: normal; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-bottom: .3rem; }
+.bigline { font: 500 1.45rem/1.05 var(--f-display); }
+/* Ring */
+.ring { width: 4.6rem; height: 4.6rem; }
+.ring circle { fill: none; stroke-width: 7; }
+.ring .bg { stroke: rgba(255,255,255,.18); }
+.ring .fg { stroke: #CFE3C4; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ring text { fill: currentColor; font: 600 15px var(--f-display); }
+/* Quick links */
+.qgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+@media (min-width: 720px) { .qgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.qtile { display: grid; justify-items: center; gap: .35rem; padding: .65rem .2rem .55rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; text-align: center; font-size: .76rem; font-weight: 700; line-height: 1.15; }
+.qtile:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+/* Steps */
+.stepper { display: grid; grid-template-columns: repeat(var(--n), 1fr); position: relative; }
+.stepper::before { content: ""; position: absolute; left: calc(50% / var(--n)); right: calc(50% / var(--n)); top: .85rem; height: 3px; background: var(--line); }
+.stepper .s { position: relative; display: grid; justify-items: center; gap: .3rem; text-align: center; font-size: .68rem; font-weight: 700; line-height: 1.15; color: var(--muted); padding: 0 1px; }
+.stepper .dot { width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 2.5px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--surface); }
+.stepper .dot svg.i { width: 1rem; height: 1rem; stroke-width: 2.4; }
+.stepper .s.done .dot { background: var(--accent); border-color: var(--accent); }
+.stepper .s.now .dot { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.stepper .s.now, .stepper .s.done { color: var(--ink); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.steps li { display: flex; gap: .5rem; align-items: flex-start; font-size: .9rem; }
+.steps .n { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font-size: .7rem; font-weight: 800; flex: none; opacity: .8; }
+.steps .n.done { background: var(--ok); border-color: var(--ok); color: var(--surface); opacity: 1; }
+.task { display: grid; grid-template-columns: 2.9rem 1fr; gap: .6rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.task:last-child { border-bottom: 0; }
+.task .d { display: grid; align-content: start; justify-items: center; border-radius: 9px; background: var(--band); padding: .25rem 0 .3rem; font-size: .62rem; font-weight: 800; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.task .d b { font: 500 1.2rem/1 var(--f-display); color: var(--ink); letter-spacing: 0; }
+.task.done h3 { color: var(--muted); }
+.task h3 { font-size: .95rem; }
+.progress { height: 6px; background: var(--band); border-radius: 3px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); }
+.checks { columns: 2 11rem; column-gap: 1rem; }
+.checks > div { break-inside: avoid; padding: .25rem 0; display: flex; justify-content: space-between; gap: .4rem; align-items: flex-start; }
+.checks label.check { font-size: .84rem; }
+/* Photo-top cards */
+.pcard { padding: 0; gap: 0; }
+.pcard > .ph { aspect-ratio: 4 / 3; border-radius: 0; }
+.pcard > .body { padding: .65rem .75rem .75rem; display: grid; gap: .3rem; }
+.pcard > .body p { font-size: .88rem; }
+.filters { display: flex; gap: .35rem; flex-wrap: wrap; }
+.filters button { font: 700 .78rem var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 20px; padding: .4rem .8rem; cursor: pointer; }
+.filters button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+/* Stay */
+.weeks { display: flex; gap: 4px; }
+.weeks span { flex: 1; height: .45rem; border-radius: 4px; background: rgba(127,127,127,.3); }
+.weeks span.on { background: currentColor; }
+.weeks span.now { background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px); }
+.skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .45rem; }
+.skill { background: var(--bg); border-radius: 10px; padding: .55rem .65rem; display: grid; gap: .3rem; font-size: .86rem; font-weight: 600; }
+.lvl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.lvl i { height: .45rem; border-radius: 3px; background: var(--line); }
+.lvl i.on { background: var(--accent); }
+.skill .w { font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.skill .w b { color: var(--ok); }
+/* Gallery */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 4px; }
+.gallery .ph { aspect-ratio: 1; border-radius: 6px; }
+.gallery button.ph { border: 0; padding: 0; cursor: pointer; width: 100%; }
+.collage { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.collage .ph { aspect-ratio: 1; border-radius: 6px; }
+.play { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; }
+.play span { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; color: #fff; }
+.play svg.i { width: 1.2rem; height: 1.2rem; fill: #fff; stroke: none; margin-left: 2px; }
+.vlen { position: absolute; right: 4px; bottom: 4px; z-index: 1; background: rgba(0,0,0,.6); color: #fff; font-size: .66rem; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+.pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.pipeline span { text-align: center; font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: .4rem 1px; border-radius: 6px; background: var(--band); color: var(--muted); }
+.pipeline span.done { background: var(--accent); color: var(--accent-ink); }
+.pipeline span.now { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.factgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .4rem; }
+.factgrid div { background: var(--bg); border-radius: 10px; padding: .45rem .6rem; }
+.factgrid dt { font-size: .64rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.factgrid dd { margin: 0; font-weight: 700; font-size: .9rem; overflow-wrap: anywhere; }
+
+dialog { border: 1px solid var(--line); border-radius: var(--rc); background: var(--surface); color: var(--ink); padding: 0; width: min(440px, calc(100vw - 20px)); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog .in { padding: 1.1rem; display: grid; gap: .8rem; }
+
+/* Her Site Manager */
+.adm { --head: #034655; --head-muted: #A9C9CE; --tab-on: #CFE6EA; --tab-on-ink: #034655; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .adm { --head: #0A2A31; --head-muted: #8FB0B5; --tab-on: #1F4A52; --tab-on-ink: #ECE7DC; } }
+:root[data-theme="dark"] .adm { --head: #0A2A31; --head-muted: #8FB0B5; --tab-on: #1F4A52; --tab-on-ink: #ECE7DC; }
+.adm .shell { display: grid; min-height: calc(100vh - 110px); }
+.adm main { padding: var(--gut) max(var(--gut), env(safe-area-inset-right, 0px)) 6rem max(var(--gut), env(safe-area-inset-left, 0px)); display: grid; gap: .7rem; align-content: start; max-width: 1040px; width: 100%; }
+.adm aside { display: none; }
+.adm header.app .in, .adm nav.tabs .in { max-width: none; }
+.adm nav.tabs .in { grid-template-columns: repeat(6, 1fr); }
+.adm nav.tabs a { font-size: .62rem; }
+@media (min-width: 900px) {
+  .adm .shell { grid-template-columns: 14rem 1fr; }
+  .adm aside { display: grid; align-content: start; gap: 2px; background: var(--head); padding: .9rem .6rem; }
+  .adm aside a { display: flex; align-items: center; gap: .7rem; padding: .65rem .7rem; color: var(--head-ink); text-decoration: none; border-radius: var(--r); font-weight: 700; font-size: .92rem; }
+  .adm aside a:hover { background: rgba(255,255,255,.08); }
+  .adm aside a[aria-current="page"] { background: var(--tab-on); color: var(--tab-on-ink); }
+  .adm aside .cnt { margin-left: auto; font-size: .74rem; min-width: 1.4rem; text-align: center; padding: 1px 6px; border-radius: 10px; background: #E8B04A; color: #2B1E05; }
+  .adm nav.tabs { display: none; }
+  .adm main { padding: 1.4rem 1.8rem 3rem; }
+}
+.needs { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr)); gap: .5rem; }
+.need { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--rc); padding: .7rem; display: grid; grid-template-columns: auto 1fr; gap: .15rem .6rem; align-items: center; cursor: pointer; text-decoration: none; }
+.need:hover { box-shadow: var(--shadow); }
+.need .ic { grid-row: span 2; width: 2.5rem; height: 2.5rem; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.need.bad .ic { background: var(--bad-soft); color: var(--bad); }
+.need.warn .ic { background: var(--warn-soft); color: var(--warn); }
+.need b { font: 500 1.5rem/1 var(--f-display); }
+.need span { font-size: .8rem; font-weight: 700; line-height: 1.2; }
+.cols { display: grid; gap: .7rem; }
+@media (min-width: 1100px) { .cols { grid-template-columns: 3fr 2fr; align-items: start; } }
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li { padding: .6rem 0; border-bottom: 1px solid var(--line); display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.list > li:last-child { border-bottom: 0; }
+.list .grow { flex: 1 1 11rem; min-width: 0; }
+.list .ph.round { width: 2.8rem; height: 2.8rem; flex: none; }
+.list a.rowlink { color: inherit; text-decoration: none; }
+.list a.rowlink:hover b { text-decoration: underline; }
+.tag { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: .04em; padding: 2px 7px; border-radius: 20px; background: var(--band); color: var(--brass); margin: 2px 4px 0 0; }
+.crumb { font-size: .84rem; }
+.pick { display: grid; gap: .5rem; padding: .8rem; border: 1.5px solid var(--accent); border-radius: var(--rc); background: var(--surface); }
+.pf { display: flex; gap: .8rem; align-items: center; min-width: 0; }
+.pf .ph.round { width: 4rem; height: 4rem; flex: none; }
+.lvlpick { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; gap: .4rem .7rem; align-items: center; }
+.lvlpick select { min-height: 2.3rem; padding: .3rem .5rem; }
+@media (max-width: 440px) { .lvlpick { grid-template-columns: 1fr; } }
+.fgroup { display: grid; gap: .6rem; }
+.fgroup + .fgroup { border-top: 1px solid var(--line); padding-top: .9rem; }
+.fgroup > h2, .fgroup > summary { font: 600 1rem/1.2 var(--f-display); display: flex; align-items: center; gap: .5rem; }
+.fgroup > h2::before { content: ""; width: 5px; height: 1.1rem; border-radius: 3px; background: var(--accent); }
+.fgroup > summary { cursor: pointer; color: var(--accent); list-style: none; min-height: 2.4rem; }
+.fgroup > summary::before { content: "+"; font-weight: 800; }
+.fgroup[open] > summary::before { content: "\2013"; }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; align-items: start; }
+.fgrid > * { grid-column: 1 / -1; min-width: 0; }
+.fgrid > .half { grid-column: auto; }
+.fgrid .hint { font-size: .74rem; font-weight: 400; color: var(--muted); }
+.switches { background: var(--bg); border-radius: 12px; padding: 0 .8rem; }
+.switches label.check { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: .8rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.switches label.check:last-child { border-bottom: 0; }
+.switches label.check input { appearance: none; -webkit-appearance: none; width: 2.8rem; height: 1.65rem; border-radius: 1rem; background: var(--line); position: relative; cursor: pointer; margin: 0; }
+.switches label.check input::after { content: ""; position: absolute; top: 3px; left: 3px; width: calc(1.65rem - 6px); height: calc(1.65rem - 6px); border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .2s; }
+.switches label.check input:checked { background: var(--accent); }
+.switches label.check input:checked::after { transform: translateX(1.15rem); }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.chips label { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 700; border: 1.5px solid var(--line); border-radius: 20px; padding: .35rem .7rem; cursor: pointer; }
+.chips label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.chips input { width: 1rem; height: 1rem; min-height: 0; margin: 0; accent-color: var(--accent); }
+.thumbs { display: flex; gap: .4rem; overflow-x: auto; }
+.thumbs label { flex: none; width: 4.6rem; height: 4.6rem; border-radius: 10px; overflow: hidden; position: relative; border: 2.5px solid transparent; cursor: pointer; }
+.thumbs label:has(input:checked) { border-color: var(--accent); }
+.thumbs input { position: absolute; top: 4px; left: 4px; z-index: 2; width: 1rem; height: 1rem; min-height: 0; margin: 0; }
+.thumbs .ph { width: 100%; height: 100%; border-radius: 0; }
+.tile.dark .eyebrow, .sec.deep h1 { color: inherit; }
+/* Reports: thin marks, rounded data ends, labels in text colours, a quiet grid. */
+:root { --mark: var(--accent); --mark-before: #B4AC9D; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mark-before: #6A655B; } }
+:root[data-theme="dark"] { --mark-before: #6A655B; }
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--muted); font: 600 11px var(--f-body); }
+.chart text.v { fill: var(--ink); font-weight: 700; }
+.chart text.h { fill: var(--ink); font: 700 12px var(--f-body); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .base { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.chart .m { fill: var(--mark); }
+.chart .m.before { fill: var(--mark-before); }
+.chart [data-tip] { cursor: default; }
+.chart .hit { fill: transparent; }
+.chart .hit:hover + .m, .chart g:hover .m { opacity: .85; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .8rem; font-weight: 700; color: var(--ink); }
+.legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.legend i { width: .85rem; height: .85rem; border-radius: 3px; background: var(--mark); }
+.legend i.before { background: var(--mark-before); }
+.legend i.base { height: 0; border-radius: 0; border-top: 2px dashed var(--ink); background: none; }
+.stat b { font: 600 1.9rem/1 var(--f-display); display: block; }
+.stat .vs { font-size: .78rem; color: var(--muted); }
+.stat .vs b { display: inline; font: 800 .78rem var(--f-body); color: var(--ok); }
+#tip { position: fixed; z-index: 60; pointer-events: none; background: var(--ink); color: var(--bg); font-size: .78rem; font-weight: 700; padding: .35rem .55rem; border-radius: 6px; max-width: 16rem; box-shadow: var(--shadow); }
+.mini { display: grid; gap: .3rem; }
+.mini + .mini { border-top: 1px solid var(--line); padding-top: .7rem; }
+@media (min-width: 720px) { .minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; } .mini + .mini { border-top: 0; padding-top: 0; } }
+@media (prefers-reduced-motion: no-preference) { .qtile, .tile, .need { transition: box-shadow .2s, border-color .2s; } }
+
+/* Section types, each used once or twice a page, so a scroll never repeats itself
+   (after the marketing pages she pointed to: bands, gauges, numbered steps, photo rows,
+   side-scrolling cards, highlight lists, a pinned action bar). */
+.bleed { margin: 0 calc(-1 * max(var(--gut), env(safe-area-inset-left, 0px))); border-radius: 0; }
+@media (min-width: 720px) { .bleed { margin: 0; border-radius: var(--rc); } }
+.sec { padding: 1.3rem max(var(--gut), env(safe-area-inset-left, 0px)) 1.4rem; display: grid; gap: .8rem; }
+@media (min-width: 720px) { .sec { padding: 1.6rem 1.6rem 1.7rem; } }
+.sec .big-h { font: 600 1.7rem/1.05 var(--f-display); letter-spacing: -.01em; }
+.sec.deep { background: var(--head); color: var(--head-ink); }
+.sec.deep .eyebrow { color: #E9C77E; }
+.sec.mint { background: var(--accent-soft); }
+.sec.sand { background: var(--band); }
+.sec.paper { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+@media (min-width: 720px) { .sec.paper { border: 1px solid var(--line); } }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.9rem; padding: .6rem 1.4rem; border-radius: 40px; font: 800 .95rem/1 var(--f-body); text-decoration: none; border: 0; cursor: pointer; }
+.pill.light { background: #FFF8EC; color: #1F3A2A; }
+.pill.dark { background: var(--accent); color: var(--accent-ink); }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; text-align: center; font-size: .82rem; font-weight: 700; line-height: 1.2; }
+.trio svg.i { width: 1.7rem; height: 1.7rem; margin: 0 auto .3rem; display: block; stroke-width: 2; }
+.prodrow { display: grid; grid-template-columns: 4.6rem 1fr; gap: .8rem; align-items: center; }
+.prodrow .box { width: 4.6rem; height: 4.6rem; border-radius: 14px; background: #FFF8EC; color: #1F3A2A; display: grid; place-items: center; }
+.prodrow .box svg.i { width: 2.8rem; height: 2.8rem; stroke-width: 1.3; }
+/* Gauges */
+.gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem .6rem; }
+@media (min-width: 720px) { .gauges { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gauge { display: grid; justify-items: center; gap: .1rem; text-align: center; color: inherit; text-decoration: none; }
+.gauge svg { width: 100%; max-width: 8rem; height: auto; }
+.gauge .trk { fill: none; stroke: var(--line); stroke-width: 7; stroke-linecap: round; }
+.gauge .val { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.gauge use { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gauge b { font: 700 .92rem/1.15 var(--f-body); margin-top: -.5rem; }
+.gauge span { font-size: .66rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.gauge span.up { color: var(--ok); }
+/* Numbered steps */
+.numsteps { list-style: none; margin: 0; padding: 0; display: grid; }
+.numsteps li { display: grid; grid-template-columns: 3.1rem 1fr; gap: .8rem; position: relative; padding-bottom: 1.1rem; }
+.numsteps li:last-child { padding-bottom: 0; }
+.numsteps li:not(:last-child)::before { content: ""; position: absolute; left: 1.5rem; top: 3.2rem; bottom: .25rem; width: 2px; background: var(--accent); opacity: .45; }
+.numsteps .num { width: 3rem; height: 3rem; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font: 700 1.45rem/1 var(--f-display); border-radius: 48% 52% 46% 54% / 55% 45% 55% 45%; transform: rotate(-4deg); }
+.numsteps .num.done { background: var(--ok); }
+.numsteps .num svg.i { width: 1.5rem; height: 1.5rem; stroke-width: 2.5; }
+.numsteps h3 { font: 600 1.15rem/1.15 var(--f-display); }
+.numsteps p { font-size: .9rem; margin-top: .2rem; }
+/* Photo rows */
+.prows { display: grid; gap: .45rem; }
+@media (min-width: 720px) { .prows { grid-template-columns: repeat(3, 1fr); } }
+.prow { display: grid; grid-template-columns: 40% 1fr; height: 5.6rem; border-radius: var(--rc); overflow: hidden; text-decoration: none; }
+.prow .ph { border-radius: 0; height: 100%; }
+.prow .ph img { position: absolute; inset: 0; object-position: center 30%; }
+.prow .lab { background: var(--head); color: var(--head-ink); display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem .8rem; font: 600 1.05rem/1.15 var(--f-display); }
+.prow:nth-child(2) .lab { background: var(--accent); color: var(--accent-ink); }
+.chev { width: 2.1rem; height: 2.1rem; border-radius: 50%; background: #FFF8EC; color: #1F3A2A; display: grid; place-items: center; flex: none; }
+.chev svg.i { width: 1.1rem; height: 1.1rem; stroke-width: 2.4; }
+/* Side-scrolling cards */
+.carousel { display: grid; grid-auto-flow: column; grid-auto-columns: 64%; gap: .55rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .3rem; scrollbar-width: thin; }
+@media (min-width: 720px) { .carousel { grid-auto-columns: 23%; } }
+.carousel > * { scroll-snap-align: start; }
+/* Highlights */
+.hl { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.hl li > a, .hl li > div { display: grid; grid-template-columns: 3.4rem 1fr auto; gap: .8rem; align-items: center; color: inherit; text-decoration: none; }
+.hl .badge { width: 3.4rem; height: 3.4rem; border-radius: 50%; border: 2.5px solid var(--accent); color: var(--accent); display: grid; place-items: center; }
+.hl .badge svg.i { width: 1.8rem; height: 1.8rem; }
+.hl b { font-size: .98rem; display: block; }
+/* Segmented toggle */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1.5px solid var(--accent); border-radius: 40px; overflow: hidden; }
+.seg button { font: 800 .86rem var(--f-body); border: 0; background: transparent; color: var(--accent); padding: .6rem .4rem; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+/* Pinned action bar, above the tabs */
+.actionbar { position: fixed; left: 0; right: 0; bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px)); z-index: 19; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,.08); }
+.actionbar .in { max-width: 1080px; margin: 0 auto; display: flex; gap: .6rem; align-items: center; padding: .45rem max(var(--gut), env(safe-area-inset-right, 0px)) .45rem max(var(--gut), env(safe-area-inset-left, 0px)); }
+.actionbar .ico { width: 2.5rem; height: 2.5rem; }
+.actionbar p { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.25; }
+.actionbar p b { display: block; font: 600 .98rem/1.15 var(--f-display); }
+.fam.has-bar main { padding-bottom: 10rem; }
+.fam.has-bar ~ .toast, .toast { bottom: calc(8.6rem + env(safe-area-inset-bottom, 0px)); }
+
+/* KennelOS's family status page (plan 3.4): her families' page until pickup, drawn in
+   KennelOS's own plainer look so the two read as two places. */
+:root { --kos-bg: #EDF0F3; --kos-surface: #FFFFFF; --kos-ink: #1C2330; --kos-muted: #586373; --kos-line: #D3DAE2; --kos-accent: #2E5B87; --kos-accent-ink: #FFFFFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --kos-bg: #12161C; --kos-surface: #1B2129; --kos-ink: #E3E8EE; --kos-muted: #9AA6B4; --kos-line: #2E3743; --kos-accent: #8DB4DC; --kos-accent-ink: #0E1620; } }
+:root[data-theme="dark"] { --kos-bg: #12161C; --kos-surface: #1B2129; --kos-ink: #E3E8EE; --kos-muted: #9AA6B4; --kos-line: #2E3743; --kos-accent: #8DB4DC; --kos-accent-ink: #0E1620; }
+.kos { background: var(--kos-bg); color: var(--kos-ink); min-height: calc(100vh - 2.5rem); font-family: var(--f-body); }
+.kos .top { background: var(--kos-surface); border-bottom: 1px solid var(--kos-line); }
+.kos .top .in, .kos main { max-width: 40rem; margin: 0 auto; padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
+.kos .top .in { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding-block: .75rem; }
+.kos .top b { font-weight: 800; }
+.kos .top span { font-size: .72rem; color: var(--kos-muted); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.kos main { display: grid; gap: .7rem; padding-block: 1rem 3rem; }
+.kos h1, .kos h2 { font-family: var(--f-body); font-weight: 800; }
+.kos h1 { font-size: 1.35rem; }
+.kos .box { background: var(--kos-surface); border: 1px solid var(--kos-line); border-radius: 6px; padding: .9rem; display: grid; gap: .55rem; min-width: 0; }
+.kos .box.portal { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--ink); }
+.kos .kmuted { color: var(--kos-muted); font-size: .86rem; }
+.kos .kbtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.6rem; padding: .5rem 1rem; border-radius: 6px; font: 700 .88rem/1.1 var(--f-body); border: 1.5px solid var(--kos-accent); background: var(--kos-accent); color: var(--kos-accent-ink); text-decoration: none; cursor: pointer; justify-self: start; }
+.kos .kbtn.line { background: transparent; color: var(--kos-accent); }
+.kos .kbtn.portal { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.kos dl.kv dt { color: var(--kos-muted); }
+.kos textarea { background: var(--kos-bg); border-color: var(--kos-line); color: var(--kos-ink); border-radius: 6px; min-height: 4.5rem; }
+/* The quiet page after a puppy is lost before pickup (plan 7.4) */
+.lost { max-width: 34rem; width: 100%; margin: 1rem auto 0; display: grid; gap: 1rem; justify-items: center; text-align: center; }
+.lost .ph.round { width: 6.5rem; height: 6.5rem; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--line); }
+.lost .note { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--rc); padding: 1rem 1.1rem; display: grid; gap: .5rem; width: 100%; }
+.lost .next { text-align: left; background: var(--band); border-radius: var(--rc); padding: 1rem 1.1rem; display: grid; gap: .6rem; width: 100%; }
+/* Messages, from pickup on (plan 2) */
+.msgs { display: grid; gap: .5rem; }
+.msgs .m { max-width: 85%; padding: .6rem .8rem; border-radius: var(--rc); background: var(--band); display: grid; gap: .2rem; font-size: .92rem; }
+.msgs .m.me { justify-self: end; background: var(--accent-soft); }
+.msgs .m small { font-size: .7rem; font-weight: 700; color: var(--muted); }
+.feedline { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; opacity: .85; }
+.feedline svg.i { width: .95rem; height: .95rem; }
+details.hist summary { cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--accent); }
+details.hist ul { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .8rem; }
+details.hist li { display: grid; grid-template-columns: 6.6rem 1fr; gap: .5rem; }
+details.hist li b { font-weight: 700; color: var(--muted); }
+.ask { border: 1.5px solid var(--warn); }
+
+/* ---------- The dog, litter and puppy editors (docs/plans/editor-redesign.md): everything above is
+   the portal prototype's, unchanged; below is only what the editors add, from the same parts. ---------- */
+.adm main { max-width: 1240px; padding-bottom: 10rem; }
+.adm .actionbar .in { max-width: 1240px; }
+.actionbar .btn:disabled { opacity: .45; cursor: default; filter: none; }
+header.app .logo .kp { width: 1.9rem; height: 1.9rem; color: #034655; font: 600 .95rem/1 var(--f-display); display: grid; place-items: center; }
+@media (min-width: 900px) { .adm .actionbar { bottom: 0; left: 14rem; } .adm .actionbar .in { padding-left: 1.8rem; padding-right: 1.8rem; } .adm main { padding-bottom: 7rem; } .toast { bottom: 5.5rem !important; } }
+@media (min-width: 1100px) { .seeit { display: none !important; } }
+@media (max-width: 420px) { .actionbar .ico { display: none; } .actionbar .btn { padding: .35rem .75rem; } }
+/* A record: its tiles, or the one part a tile opened, beside how it reads on the site */
+.ed { display: grid; gap: .7rem; align-items: start; }
+.ed > .col { display: grid; gap: .7rem; min-width: 0; }
+@media (max-width: 1099px) { .ed > .side { display: none; } }
+@media (min-width: 1100px) { .ed:not(.ken) { grid-template-columns: minmax(0, 1fr) 16.5rem; } .ed > .side { position: sticky; top: 4.8rem; } }
+.ed .tile { padding: 1rem; gap: .8rem; overflow: visible; }
+.ed .tile input, .ed .tile select, .ed .tile textarea { min-width: 0; }
+.ed .tile.tint input, .ed .tile.tint select, .ed .tile.tint textarea, .ed .tile.band input, .ed .tile.band select, .ed .tile.band textarea { background: var(--surface); border-color: transparent; }
+.thead { display: flex; align-items: center; gap: .65rem; }
+.thead h2 { flex: 1; min-width: 0; font-size: 1.2rem; }
+.hint { font-size: .78rem; font-weight: 400; color: var(--muted); }
+.lab { font-weight: 700; font-size: .84rem; }
+.fld { display: grid; gap: .35rem; min-width: 0; }
+.fgrid { gap: .75rem .6rem; }
+.err { color: var(--bad); font-size: .8rem; font-weight: 700; }
+.bad input, .bad select { border-color: var(--bad) !important; }
+.bad .opts, .bad .seg { outline: 2px solid var(--bad); outline-offset: 3px; border-radius: 14px; }
+/* Head: the record at a glance */
+.ed .tile.rec { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .35rem .8rem; align-items: center; padding: .75rem .9rem; }
+.rec .ph.round { width: 4.2rem; height: 4.2rem; border: 2px solid var(--head-ink); }
+.rec .duo .ph.round { width: 3.4rem; height: 3.4rem; }
+.rec .pname { font-size: 2rem; line-height: 1.05; overflow-wrap: anywhere; flex-wrap: wrap; }
+.rec .duo + .who .pname { font: 500 1.25rem/1.15 var(--f-display); }
+.rec .place { grid-column: 1 / -1; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: .45rem; }
+.onoff { display: grid; justify-items: center; gap: .3rem; font: 700 .7rem/1.1 var(--f-body); text-align: center; cursor: pointer; padding: .3rem 0; }
+@media (max-width: 420px) { .onoff { max-width: 4.4rem; } }
+/* The tiles: each opens one part */
+.hubs { grid-auto-rows: 1fr; }
+.ed .tile.hub { padding: .7rem .75rem; gap: .1rem; align-content: end; min-height: 6.6rem; overflow: hidden; }
+.hub h2 { font-size: 1.05rem; } .hub .sum { font-size: .8rem; line-height: 1.25; opacity: .85; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.hub .vis { margin-bottom: auto; padding-bottom: .4rem; } .hub .ico { width: 2.2rem; height: 2.2rem; border-radius: 10px; } .hub .ico svg.i { width: 1.3rem; height: 1.3rem; }
+.hub.green .ico { background: color-mix(in srgb, var(--accent-ink) 16%, transparent); color: inherit; }
+.hub .duo { justify-content: flex-start; } .hub .duo .ph.round { width: 2.3rem; height: 2.3rem; border: 2px solid var(--surface); } .hub .duo .ph.round + .ph.round { margin-left: -.6rem; }
+.hub .calpage { width: 2.5rem; border-radius: 8px; } .hub .calpage b { font-size: .5rem; padding: .1rem 0; } .hub .calpage span { font-size: 1.1rem; padding: .05rem 0; } .hub .calpage i { display: none; }
+.ed .tile.photo.hub { padding: 0; justify-content: flex-end; } .hub .cap { padding: 1.6rem .75rem .65rem !important; gap: .1rem !important; }
+.mk { position: absolute; top: .55rem; right: .55rem; font: 800 .66rem/1 var(--f-body); padding: .3rem .5rem; border-radius: 20px; background: #E8B04A; color: #2B1E05; z-index: 2; } .mk.bad { background: var(--bad); color: var(--bg); } .mk.lk { background: none; color: inherit; opacity: .7; padding: .1rem; } .mk.lk svg.i { width: 1rem; height: 1rem; }
+.hub > .q { position: absolute; right: .55rem; bottom: .55rem; width: 1.4rem; height: 1.4rem; font-size: .66rem; }
+.ed .tile.hub.slim { min-height: 2.9rem; padding: .5rem .75rem; display: flex; align-items: center; gap: .6rem; font-size: .88rem; } .slim b { flex: 1; } .slim .mk { position: static; }
+.hubs { grid-auto-rows: auto; }
+@media (min-width: 760px) { .ed .tile.hub:not(.slim) { min-height: 8.6rem; } }
+.ed .tile.view { padding: 1rem; gap: .9rem; } .view h1 { flex: 1; font-size: 1.45rem; outline: none; }
+@media (min-width: 760px) { .ed .tile.view { padding: 1.4rem 1.5rem 1.6rem; } .view .parents { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); align-items: start; } }
+.back { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.6rem; font-weight: 800; font-size: .95rem; text-decoration: none; padding-right: 1rem; } .back svg.i { transform: rotate(180deg); width: 1.1rem; height: 1.1rem; stroke-width: 2.4; } .backline { margin: -.35rem 0 -.45rem; }
+.adm main { gap: .55rem; }
+.proto .flip { display: none; }
+@media (max-width: 760px) { .proto .flip { display: inline-block; } .proto[data-open="false"] > :not(b, .flip) { display: none; } .proto .flip { margin-left: auto; } }
+.duo { display: flex; justify-content: center; }
+.duo .ph.round + .ph.round { margin-left: -1.4rem; }
+/* A switch on its own, or a row of them */
+input.sw { appearance: none; -webkit-appearance: none; width: 2.8rem !important; height: 1.65rem; min-height: 0; padding: 0; border: 0 !important; border-radius: 1rem; background: color-mix(in srgb, var(--muted) 55%, transparent) !important; position: relative; cursor: pointer; margin: 0; flex: none; }
+input.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: calc(1.65rem - 6px); height: calc(1.65rem - 6px); border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .2s; }
+input.sw:checked { background: var(--accent) !important; }
+input.sw:checked::after { transform: translateX(1.15rem); }
+.tile.dark input.sw:checked { background: #6FA77E !important; }
+@media (prefers-reduced-motion: reduce) { input.sw::after { transition: none; } }
+.swrow { display: flex; align-items: center; justify-content: space-between; gap: .8rem; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.swrow > span { min-width: 0; }
+.swrow .hint { display: block; margin-top: 2px; }
+.swlist { display: grid; }
+.swlist > * { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.swlist > *:first-child { padding-top: 0; } .swlist > *:last-child { border-bottom: 0; padding-bottom: 0; }
+/* A choice: picture buttons, with what it needs right under it */
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.opt { font: 700 .86rem/1.2 var(--f-body); color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: .6rem; display: flex; align-items: center; gap: .55rem; text-align: left; cursor: pointer; min-height: 3.6rem; position: relative; min-width: 0; }
+.tile.tint .opt, .tile.band .opt { background: var(--surface); border-color: transparent; }
+.opt .ico { width: 2.2rem; height: 2.2rem; border-radius: 10px; background: var(--band); color: var(--muted); }
+.opt .ico svg.i { width: 1.3rem; height: 1.3rem; }
+.opt:hover { border-color: var(--accent) !important; }
+.ed .tile .opt[aria-pressed="true"] { border-color: var(--accent) !important; background: var(--accent); color: var(--accent-ink); }
+.ed .tile .opt[aria-pressed="true"] .ico { background: color-mix(in srgb, var(--accent-ink) 18%, transparent) !important; color: inherit; }
+.opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.need-in { display: grid; gap: .75rem; padding: .85rem; border-radius: 12px; background: var(--accent-soft); }
+.tile.tint .need-in { background: var(--surface); }
+.need-in input, .need-in select { background: var(--surface) !important; border-color: transparent !important; }
+.tile.tint .need-in input, .tile.tint .need-in select { background: var(--bg) !important; }
+.says { display: flex; gap: .5rem; align-items: flex-start; font-size: .86rem; font-weight: 600; line-height: 1.35; }
+.says svg.i { width: 1.1rem; height: 1.1rem; margin-top: .1rem; color: var(--accent); }
+.says.warnish { color: var(--warn); } .says.warnish svg.i { color: inherit; }
+.seg { background: var(--surface); }
+.seg button { min-height: 2.6rem; line-height: 1.15; min-width: 0; }
+.seg button + button { border-left: 1.5px solid var(--accent); }
+.pillpick { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pillpick button, .pillpick label { display: inline-flex; align-items: center; gap: .35rem; font: 700 .84rem/1.1 var(--f-body); color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 22px; padding: .3rem .85rem; min-height: 2.5rem; cursor: pointer; }
+.tile.tint .pillpick button, .tile.tint .pillpick label, .tile.band .pillpick button, .tile.band .pillpick label, .need-in .pillpick label { background: var(--surface); border-color: transparent; }
+.pillpick button[aria-pressed="true"], .pillpick label:has(input:checked) { border-color: var(--accent) !important; background: var(--accent) !important; color: var(--accent-ink); }
+.pillpick label input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.pillpick svg.i { width: 1rem; height: 1rem; }
+/* KennelOS's facts: plain print on their own ground, named once, with nothing to tap */
+.kfacts { display: grid; gap: .75rem; }
+.kos-tag { justify-self: start; display: inline-flex; align-items: center; gap: .3rem; font-size: .68rem; font-weight: 800; letter-spacing: .05em; color: var(--brass); white-space: nowrap; }
+.kos-tag svg.i { width: .95rem; height: .95rem; }
+.kfacts .factgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem .8rem; }
+.kfacts .factgrid div { background: none; border-radius: 0; padding: 0; }
+.kfacts .factgrid .wide { grid-column: 1 / -1; }
+.kfacts .factgrid dt { font-size: .76rem; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.kfacts .factgrid dd { font: 500 1.08rem/1.25 var(--f-display); }
+.kfacts .factgrid dd.none { color: var(--muted); font: 400 .9rem/1.4 var(--f-body); }
+.fixed { display: flex; align-items: center; gap: .7rem; font: 500 1.3rem/1.15 var(--f-display); }
+.kfacts + .fgrid, .kfacts + .fld, .kfacts + .need-in, .kfacts + .swlist, .kfacts + .btn { margin-top: .1rem; }
+hr.sep { border: 0; border-top: 1px solid var(--line); margin: 0; width: 100%; }
+/* Parents */
+.parents { display: grid; gap: .8rem; }
+.prow.par { height: 5rem; grid-template-columns: 34% 1fr; position: relative; width: 100%; padding: 0; border: 0; text-align: left; font: inherit; }
+.prow.par .lab { font: 600 1.1rem/1.15 var(--f-display); min-width: 0; }
+.prow.par small { display: block; font: 600 .76rem/1.3 var(--f-body); opacity: .85; margin-top: 2px; }
+.prow.par.boy .lab { background: var(--accent); color: var(--accent-ink); }
+.prow.par.blank { border: 1.5px dashed var(--muted); height: 3.6rem; }
+.prow.par.blank .lab { background: transparent; color: var(--muted); font: 600 .9rem var(--f-body); }
+/* Dates as calendar pages */
+.dates { display: grid; gap: .8rem; }
+.dates .calrow > .fld, .dates .calrow > label { flex: 1; min-width: 0; }
+.calpage.none { opacity: .55; } .calpage.none b { background: var(--muted); }
+.dates .big { font: 500 1.15rem/1.2 var(--f-display); }
+/* Prices as one small table */
+.ptab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: .55rem .5rem; align-items: center; font-size: .86rem; }
+.ptab .h { font-weight: 800; display: flex; align-items: center; gap: .35rem; }
+.ptab .r { font-weight: 700; line-height: 1.2; }
+.ptab .v { font: 500 1.15rem/1.2 var(--f-display); padding: .2rem 0; }
+.money { position: relative; display: block; } .money input { padding-left: 1.4rem; } .money::before { content: "$"; position: absolute; left: .65rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; font-size: .95rem; }
+/* Rows: health results, videos */
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.rows li { display: flex; align-items: center; gap: .6rem; background: var(--bg); border-radius: 12px; padding: .5rem .6rem; min-height: 3.4rem; }
+.tile.tint .rows li, .tile.band .rows li { background: var(--surface); }
+.rows .main { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; padding: .15rem 0; text-align: left; cursor: pointer; display: block; }
+.rows .main b { display: block; font-size: .9rem; line-height: 1.25; overflow-wrap: anywhere; } .rows .main small { font-size: .8rem; color: var(--muted); }
+.rows .main:hover b { text-decoration: underline; }
+.rows li.dim .main { opacity: .6; }
+.rows .dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--ok); flex: none; } .rows .dot.no { background: var(--warn); }
+.rows .ico { width: 2.4rem; height: 2.4rem; }
+.ibtn { width: 2.4rem; height: 2.4rem; flex: none; display: grid; place-items: center; background: none; border: 0; color: var(--muted); border-radius: 50%; cursor: pointer; } .ibtn:hover { color: var(--bad); background: var(--bad-soft); } .ibtn svg.i { width: 1.1rem; height: 1.1rem; }
+.addline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; align-items: end; }
+/* Placeholder photos: a drawn dog on a coloured ground */
+.ph.pic::before { display: none; }
+.ph.pic { display: grid; place-items: end center; }
+.ph.pic svg { width: 100%; height: 100%; display: block; position: absolute; inset: 0; }
+.ph.p1 { background: linear-gradient(160deg, #E9C9A2, #C98F5E); } .ph.p2 { background: linear-gradient(160deg, #BFD6C2, #6E9A7B); } .ph.p3 { background: linear-gradient(160deg, #C6D7E4, #7499B5); }
+.ph.p4 { background: linear-gradient(160deg, #EBC7CF, #B97585); } .ph.p5 { background: linear-gradient(160deg, #EADDB4, #B79A4C); } .ph.p6 { background: linear-gradient(160deg, #D5CBE0, #8D7BA6); }
+.thumbs { padding: 3px; margin: -3px; }
+.thumbs button { flex: none; width: 4.6rem; height: 4.6rem; border-radius: 12px; overflow: hidden; border: 3px solid transparent; padding: 0; cursor: pointer; background: none; } .thumbs button[aria-pressed="true"] { border-color: var(--accent); }
+.thumbs .ph { width: 100%; height: 100%; border-radius: 8px; }
+.thumbs .add { border: 1.5px dashed var(--muted); color: var(--accent); display: grid; place-items: center; font: 700 .72rem/1.1 var(--f-body); }
+.thumbs .add svg.i { margin: 0 auto 2px; display: block; }
+.gallery .ph { min-height: 0; }
+.pups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.pups .tile { padding: .7rem .3rem; border: 0; background: var(--surface); }
+.pups .ph.round { width: 3.9rem; height: 3.9rem; }
+.pups .pname { font-size: 1.45rem; gap: .2rem; white-space: nowrap; } .pups .sex { width: 1.25rem; height: 1.25rem; font-size: .8rem; }
+.pups .st { font-size: .6rem; letter-spacing: .02em; }
+.pups .addpup { border: 1.5px dashed var(--muted); background: transparent; color: var(--accent); align-content: center; font-weight: 700; font-size: .84rem; }
+/* How it reads on the site */
+.site { overflow: hidden; }
+.site .pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--rc); overflow: hidden; }
+.site .pcard > .ph { aspect-ratio: 5 / 4; }
+.site .body h3 { font: 500 1.55rem/1.1 var(--f-display); overflow-wrap: anywhere; }
+.site .cap { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+.site .where { background: var(--accent-soft); border-radius: 12px; padding: .7rem .8rem; margin-top: .55rem; }
+.site .where.off { background: var(--warn-soft); }
+.site ul.plain { list-style: none; margin: .2rem 0 0; padding: 0; font-size: .84rem; display: grid; gap: .2rem; }
+.site .otag { display: inline-block; justify-self: start; font-size: .76rem; font-weight: 800; padding: .25rem .65rem; border-radius: 20px; background: var(--accent-soft); color: var(--accent); }
+.site .otag.warn { background: var(--warn-soft); color: var(--warn); }
+/* What the owner is asked to decide */
+.q { flex: none; font: 800 .74rem/1 var(--f-body); width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 0; background: #E8B04A; color: #2B1E05; cursor: pointer; display: inline-grid; place-items: center; position: relative; }
+.q::after { content: ""; position: absolute; inset: -.45rem; }
+html[data-q="off"] .q { display: none; }
+.qlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; } .qlist li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .6rem; font-size: .9rem; } .qlist .q { cursor: default; display: inline-grid !important; }
+dialog.wide { width: min(940px, calc(100vw - 20px)); }
+dialog .list > li { flex-wrap: nowrap; }
+.goes { list-style: none; margin: 0; padding: .2rem .9rem; background: var(--warn-soft); border-radius: 12px; } .goes li { padding: .55rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .goes li:last-child { border: 0; } .goes b { display: block; font-size: .78rem; color: var(--warn); }
+dialog .btn { flex: 1 1 auto; }
+dialog .btn.text { flex: 0 0 auto; padding: 0 .4rem; min-height: 2.6rem; }
+/* Pedigree, four generations */
+.ped { display: grid; grid-template-columns: repeat(4, minmax(9rem, 1fr)); grid-template-rows: repeat(16, 2.2rem); grid-auto-flow: column; gap: 4px 8px; overflow-x: auto; padding-bottom: .4rem; }
+.ped button, .ped span.c { font: 600 .82rem/1.15 var(--f-body); color: var(--ink); background: var(--band); border: 0; border-radius: 8px; padding: .2rem .6rem; display: flex; flex-direction: column; justify-content: center; text-align: left; overflow: hidden; min-width: 0; }
+.ped .c.boy, .ped button.boy { background: var(--boy-soft); } .ped .c.girl, .ped button.girl { background: var(--girl-soft); }
+.ped .c.none { background: transparent; border: 1px dashed var(--line); color: var(--muted); font-weight: 400; }
+.ped button { cursor: pointer; } .ped small { font-weight: 400; color: var(--muted); }
+/* Dogs list */
+.prow { color: inherit; } .prow .lab small { display: block; font: 600 .78rem/1.3 var(--f-body); opacity: .85; margin-top: 2px; }
+details.more > summary { cursor: pointer; list-style: none; font-weight: 700; font-size: .88rem; color: var(--accent); min-height: 2.2rem; display: flex; align-items: center; gap: .4rem; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+"; font-weight: 800; } details.more[open] > summary::before { content: "\2013"; }
+details.more > div { padding-top: .5rem; display: grid; gap: .8rem; }
+@media (max-width: 600px) { .proto { position: static; } .proto button { min-height: 2.1rem; } }
+.side .where.dup { display: none; }
+.ed .tile.pup { overflow: hidden; }
+.kfacts .factgrid { margin: 0; }
+.ed .tile .btn.text { padding: 0; }
+.hub.photo .ph.pic svg { left: auto; right: -.5rem; width: 8.5rem; }
+.hubs > .hub:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 760px) { .hubs > .hub:nth-last-child(2):nth-child(odd) { grid-column: auto; } .hubs > .hub:nth-last-child(2):nth-child(4n+3) { grid-column: span 2; } .hubs > .hub:nth-last-child(2):nth-child(4n+2) { grid-column: span 3; } }
+/* Whose dog, Whose litter: asked first */
+.ed .tile.ask { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .6rem; padding: .6rem .75rem .7rem; }
+.ask h2 { font-size: 1.05rem; flex: 1; } .ask .a { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; } .ask .a > .fld { flex: 1; }
+.ask .ans { display: flex; align-items: center; gap: .55rem; font: 500 1.15rem/1.15 var(--f-display); } .ask .ans .ico { width: 2rem; height: 2rem; border-radius: 9px; } .ask .ans .ico svg.i { width: 1.2rem; height: 1.2rem; } .ask .a .btn { margin-left: auto; }
+.ask .seg button { min-height: 2.75rem; padding: .4rem .3rem; }
+@media (min-width: 760px) { .ask .a { flex: 0 1 30rem; } }
+@media (max-width: 759px) { .ed > .col { gap: .55rem; } .ed .tile.hub { min-height: 6rem; } }
+@media (max-width: 759px) {
+  .ed .tile.hub { min-height: 5.4rem; padding: .5rem .7rem .55rem; gap: 0; } .hub .ico { width: 1.85rem; height: 1.85rem; border-radius: 9px; } .hub .ico svg.i { width: 1.15rem; height: 1.15rem; } .hub .vis { padding-bottom: .25rem; }
+  .hub .duo .ph.round { width: 1.95rem; height: 1.95rem; } .hub .calpage { width: 2.1rem; } .hub .calpage span { font-size: .95rem; }
+  .ed .tile.rec { padding: .55rem .8rem; } .rec .ph.round { width: 3.7rem; height: 3.7rem; } .ed .tile.hub.slim { min-height: 2.6rem; }
+  .ed .tile.ask { padding: .5rem .7rem .6rem; } .bento.hubs { gap: .5rem; } .ed .tile.view { padding: .8rem; gap: .75rem; } .prow.par { height: 4.4rem; }
+}
+@media (max-width: 759px) { .view .parents { gap: .6rem; } .view .parents .need-in { padding: .5rem .6rem .2rem; gap: .1rem; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sprig" viewBox="0 0 120 60"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M4 50 C 34 44, 64 32, 116 8"/><path d="M28 44 c-4-10 2-18 10-20 c2 9-3 17-10 20z"/><path d="M28 44 c10 4 18 0 22-7 c-9-3-17 0-22 7z"/><path d="M58 33 c-3-10 3-18 11-19 c1 9-4 16-11 19z"/><path d="M58 33 c10 3 18-1 21-9 c-9-2-17 1-21 9z"/><path d="M88 20 c-2-8 3-14 9-15 c1 7-3 12-9 15z"/><path d="M88 20 c8 2 14-2 16-8 c-7-1-13 2-16 8z"/></g></symbol>
+  <symbol id="mono" viewBox="0 0 48 48"><g fill="none" stroke="currentColor"><rect x="9" y="9" width="30" height="30" transform="rotate(45 24 24)" stroke-width="1.4"/><rect x="12.5" y="12.5" width="23" height="23" transform="rotate(45 24 24)" stroke-width=".7"/></g><text x="24" y="29.5" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="15" font-style="italic" fill="currentColor">AK</text></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 16s-4-2.4-4-5a2 2 0 0 1 4-.6 2 2 0 0 1 4 .6c0 2.6-4 5-4 5z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 19c1.5-2.6 3.8-4 6.5-4s5 1.4 6.5 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v4h16v-4"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.8 5"/></symbol>
+  <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-pages" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6" cy="10" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="6" r="2"/><circle cx="18" cy="10" r="2"/><path d="M12 12c-3 0-6 4-6 6.5 0 1.5 1.5 2 3 1.6 1.2-.3 2-.6 3-.6s1.8.3 3 .6c1.5.4 3-.1 3-1.6C18 16 15 12 12 12z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13"/><path d="M12 8c-1.5-3-5-4-5-1.5S10 8 12 8zM12 8c1.5-3 5-4 5-1.5S14 8 12 8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M2.5 12.5h19c0 4-4 7-9.5 7s-9.5-3-9.5-7z"/><path d="M7 12.5c0-1.2.8-2 1.8-2s1.7.8 1.7 2M11 12.5c0-1.5 1-2.5 2.2-2.5s2.3 1 2.3 2.5M15.5 12.5c0-.9.6-1.6 1.5-1.6s1.5.7 1.5 1.6"/><path d="M10 16.5h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><circle cx="9.3" cy="10.3" r=".9"/><circle cx="11.2" cy="8.6" r=".9"/><circle cx="12.8" cy="8.6" r=".9"/><circle cx="14.7" cy="10.3" r=".9"/><path d="M12 11.2c-1.3 0-2.6 1.7-2.6 2.8 0 .7.7.9 1.3.7.5-.1.9-.3 1.3-.3s.8.2 1.3.3c.6.2 1.3 0 1.3-.7 0-1.1-1.3-2.8-2.6-2.8z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-crate" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7.5 10v10M12 10v10M16.5 10v10"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><rect x="3" y="10" width="13" height="5" rx="2"/><path d="M5 15v3M8 15v3M11 15v3M14 15v3M16 12.5h5"/></symbol>
+  <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M4 9.5c3 1.5 13 1.5 16 0M4 14.5c3-1.5 13-1.5 16 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3M20 16V6"/></symbol>
+  <symbol id="i-vet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 4h8l10 10-7 7L4 11z"/><circle cx="8" cy="8.5" r="1.3"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-1-1.600-1.500-3-1.500-1.700 0-3 .8-3 2.200 0 3 6 1.600 6 4.600 0 1.400-1.300 2.200-3 2.200-1.500 0-2.700-.6-3.200-1.700M12 6v12"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 3 3 10.500l6.500 3L12.500 21z"/><path d="M21 3 9.500 13.500"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><rect x="2.500" y="9" width="6" height="6" rx="1.500"/><rect x="15.500" y="3" width="6" height="6" rx="1.500"/><rect x="15.500" y="15" width="6" height="6" rx="1.500"/><path d="M8.500 12H12M15.500 6H12v12h3.500"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4.500M12 17.300v.2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12c2.500-4.500 6-6.500 10-6.500s7.500 2 10 6.500c-2.500 4.500-6 6.500-10 6.500S4.500 16.500 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.500 14-1.500 7 5-2.500 5 2.500-1.500-7"/><path d="m9.700 9 1.700 1.700 3-3.200"/></symbol>
+  <symbol id="dogpic" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><path d="M22 100c0-20 10-30 28-30s28 10 28 30z" fill="#2B2927"/><path d="M41 100c0-14 3-24 9-24s9 10 9 24z" fill="#F7F2E8"/><path d="M27 43 22 15c-.5-4 3-5 6-2l15 16zM73 43l5-28c.5-4-3-5-6-2L57 29z" fill="#2B2927"/><path d="M29 35l-3-15 9 10zM71 35l3-15-9 10z" fill="#C99A8C"/><path d="M50 25c17 0 26 10 26 25 0 17-11 28-26 28S24 67 24 50c0-15 9-25 26-25z" fill="#2B2927"/><path d="M50 25c3 0 5 .3 5.500 1 .5 9 1 16 5 22 7 3 11 9 9 16-3 9-11 14-19.500 14S33.500 73 30.500 64c-2-7 2-13 9-16 4-6 4.500-13 5-22 .5-.7 2.500-1 5.500-1z" fill="#F7F2E8"/><circle cx="35" cy="47" r="5.500" fill="#15130F"/><circle cx="65" cy="47" r="5.500" fill="#15130F"/><circle cx="36.700" cy="45.300" r="1.600" fill="#fff"/><circle cx="66.700" cy="45.300" r="1.600" fill="#fff"/><path d="M43.500 56c0-3 13-3 13 0 0 3.500-4 6-6.500 6s-6.500-2.500-6.500-6z" fill="#1D1A17"/><path d="M50 62v4.500M40 67.500c4 4 8 3 10-1 2 4 6 5 10 1" fill="none" stroke="#1D1A17" stroke-width="1.700" stroke-linecap="round"/></symbol>
+</svg>
+<div class="proto" id="proto" role="region" aria-label="Prototype controls"></div>
+<div id="app"></div>
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+<script>
+{
+// ---------- Sample records ----------
+// Real: the kennel, Willow, Ziva, Peaches, the Gem litter and its puppies, and Cassius (Crazy Cry's,
+// Romania). Everything marked * is made up, and so is every detail not named in the README.
+const TODAY = '2026-12-18';
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const PARTNERS = [{ id: 'blue', name: 'Bluebird Bostons*' }, { id: 'north', name: 'Northwind Kennel*' }];
+const TAGS = ['Therapy dog', 'Show line', 'Velcro dog', 'First-time mom'];
+const COUNTRIES = ['Canada', 'Czech Republic', 'France', 'Germany', 'Hungary', 'Italy', 'Poland', 'Romania', 'Serbia', 'Spain', 'Ukraine', 'United Kingdom', 'United States'];
+const h = (id, test, result, normal, show, date, url = '') => ({ id, test, result, normal, show, date, url });
+const mkDog = (o) => ({ kind: 'dog', linked: false, sent: [], call: '', sex: '', reg: '', born: '', color: '', weight: '', registry: '', titles: '', breed: '', photo: 0, bio: '',
+  stage: 'breeding', price: '', whose: 'mine', coWith: [], livesWith: '', owner: '', ownerUrl: '', from: 'here', importFrom: '', country: '', offImport: false, offChamp: false,
+  sire: '', sireName: '', dam: '', damName: '', health: [], healthShow: 'normal', tags: [], videos: [], show: true, slug: '', anc: {}, ...o });
+const mkLitter = (o) => ({ kind: 'litter', linked: false, sent: [], kosPrices: false, name: '', stage: 'planned', whose: 'mine', breeder: '', breederUrl: '', waitlist: '', line: '', breed: '', sire: '', sireName: '', dam: '', damName: '',
+  born: '', ready: '', deposits: '', planLabel: '', expected: '', goingHome: '', priceF: '', priceM: '', fullF: '', fullM: '', depF: '', depM: '', priceNote: '',
+  showPrices: true, showPlaced: true, askFull: true, tagged: false, puppies: [], videos: [], photos: 0, show: true, slug: '', ...o });
+const mkPup = (o) => ({ kind: 'pup', linked: false, sent: [], litter: 'gem', name: '', sex: '', collar: '', color: '', status: 'coming_soon', registration: '', registry: '', priceKind: 'litter', price: '', photo: 0, bio: '', moreUrl: '', show: true, slug: '', ...o });
+
+function seed(two) {
+  const B = 'Boston Terrier', F = two ? 'French Bulldog' : B;
+  return {
+    kennel: { kind: 'kennel', linked: false, sent: [], breed: two ? 'Boston Terriers and French Bulldogs' : 'Boston Terrier', home: 'United States' },
+    willow: mkDog({ linked: true, sent: ['origin', 'sire'], call: 'Willow', sex: 'Female', reg: 'AK’s Wild at Heart', born: '2023-04-09', color: 'Black & white', weight: '17 lb', registry: 'AKC', breed: B, photo: 1,
+      bio: 'Our mud-puddle girl. Willow loves playing in dirt and mud, and we love her anyway. Mom to the Gem litter.', sire: 'name', sireName: 'Duke of Fern Hollow*', dam: 'ziva',
+      health: [h('a', 'Patellas (OFA)', 'Normal', true, true, '2025-05-02', 'https://ofa.org/'), h('b', 'BAER hearing', 'Normal, both ears', true, true, '2023-06-14'), h('c', 'Eyes (CAER)', 'Normal', true, false, '2025-05-02'), h('d', 'Spine X-ray', 'One mild hemivertebra', false, true, '2025-05-02')],
+      tags: ['Velcro dog'], videos: [{ id: 'v1', from: 'YouTube', title: 'Willow finds a puddle' }], slug: 'willow',
+      anc: { ss: 'Old Oak Baron*', sd: 'Fern Hollow Belle*', sss: 'CH Barrister*', ssd: 'Hazel*', ds: 'Tuxedo Jack*', dd: 'Clementine*', dds: 'Captain*' } }),
+    nala: mkDog({ linked: true, call: 'Nala*', sex: 'Female', reg: 'AK’s Queen of the Porch*', born: '2024-02-20', color: two ? 'Fawn' : 'Brindle & white', weight: '18 lb', registry: 'AKC', breed: F, photo: 4,
+      bio: 'Nala lives with our friends at Bluebird and visits every summer.', whose: 'coaway', coWith: ['blue'], livesWith: 'blue', health: [h('a', 'Patellas (OFA)', 'Normal', true, true, '2026-03-11')], slug: 'nala' }),
+    cassius: mkDog({ sent: ['origin', 'outside'], call: 'Cassius', sex: 'Male', breed: B, photo: 3, color: 'Black & white', whose: 'other', owner: 'Crazy Cry’s', from: 'abroad', country: 'Romania', slug: 'cassius' }),
+    ziva: mkDog({ linked: true, call: 'Ziva', sex: 'Female', reg: 'AK’s Ziva the Brave', born: '2020-08-15', color: 'Black & white', registry: 'AKC', breed: B, photo: 5, bio: 'The one who started it all. Calm, square and steady.', stage: 'retired', slug: 'ziva' }),
+    peaches: mkDog({ linked: true, call: 'Peaches', sex: 'Female', reg: 'AK’s Just Peachy', born: '2023-11-30', color: 'Black & white', registry: 'AKC', breed: B, photo: 6, bio: 'Peaches doesn’t miss a meal, or a chance to smile for the camera.', slug: 'peaches' }),
+    boone: mkDog({ linked: true, call: 'Boone*', sex: 'Male', reg: 'AK’s Southern Gentleman*', born: '2022-05-04', color: 'Black & white', registry: 'AKC', titles: 'CGC', breed: B, photo: 2, bio: 'Our gentleman. Big ears, bigger heart.', slug: 'boone' }),
+    planned: mkLitter({ linked: true, name: 'Peaches × Bruno*', stage: 'planned', dam: 'peaches', sire: 'name', sireName: 'Bruno*', planLabel: 'Planned pairing', expected: 'Mid-February 2027', goingHome: 'Mid-April 2027', line: 'Peaches’s first litter. We’re hoping for four.',
+      priceF: '2800', priceM: '2600', fullF: '800', fullM: '800', depF: '500', depM: '500', slug: 'peaches-bruno' }),
+    gem: mkLitter({ linked: true, kosPrices: true, name: 'The Gem litter', stage: 'current', dam: 'willow', sire: 'boone', born: '2026-10-28', ready: '2026-12-23', line: 'Three healthy pups, all bright-eyed and busy.', priceF: '2800', priceM: '2600', fullF: '800', fullM: '800', depF: '500', depM: '500',
+      priceNote: 'Prices include first shots and a microchip.', photos: 6, slug: 'gem',
+      puppies: [{ id: 'opal' }, { id: 'onyx', name: 'Onyx', sex: 'Male', status: 'placed', photo: 2 }, { id: 'diamond', name: 'Diamond', sex: 'Male', status: 'available', photo: 3 }] }),
+    maple: mkLitter({ name: 'The Maple litter*', stage: 'current', whose: 'other', breeder: 'Oakridge Bostons*', breederUrl: 'https://oakridge.example', waitlist: 'https://oakridge.example/waitlist', dam: 'name', damName: 'Clover*', sire: 'name', sireName: 'Moose*', breed: 'Boston Terrier', born: '2026-11-06', ready: '2027-01-01', deposits: '2026-12-26',
+      line: 'We’re raising these two for our friends at Oakridge.', priceF: '2400', priceM: '2400', photos: 3, slug: 'maple', puppies: [{ id: 'm1', name: 'Fern*', sex: 'Female', status: 'available', photo: 4 }, { id: 'm2', name: 'Rusty*', sex: 'Male', status: 'coming_soon', photo: 5 }] }),
+    opal: mkPup({ linked: true, name: 'Opal', sex: 'Female', collar: 'Pink', color: 'Black & white', status: 'available', registration: '', registry: 'AKC', photo: 4, bio: 'Our pink-collar girl. Loudest at feeding time and first to find the warm spot.', slug: 'opal' }),
+    new: mkDog({ isNew: true, whose: '', breed: two ? '' : B }),
+  };
+}
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const SHAPE = 4;
+const fresh = () => { const w = {}; for (const k of ['one', 'two']) { const s = seed(k === 'two'); w[k] = { saved: s, draft: clone(s) }; } return w; };
+let S = { shape: SHAPE, kennel: 'one', at: 'willow', sec: '', open: false, theme: 'auto', q: true, w: fresh(), errs: [] };
+
+// ---------- Reading records ----------
+const W = () => S.w[S.kennel];
+const R = () => W().draft[S.at];                     // the record on screen, as edited
+const saved = (id) => W().saved[id];
+const KEN = () => W().saved.kennel;
+const has = (v) => (Array.isArray(v) ? v.length > 0 : v !== '' && v !== null && v !== undefined && v !== false);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const ymd = (s) => (/^\d{4}-\d\d-\d\d$/.test(s || '') ? s.split('-').map(Number) : null);
+const dLong = (s) => { const p = ymd(s); return p ? `${MON[p[1] - 1]} ${p[2]}, ${p[0]}` : ''; };
+const dShort = (s) => { const p = ymd(s); return p ? `${MON[p[1] - 1]} ${p[2]}` : ''; };
+const calPage = (s) => { const p = ymd(s); if (!p) return '<span class="calpage none" aria-hidden="true"><b>–</b><span>?</span><i>&nbsp;</i></span>';
+  const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(p[0], p[1] - 1, p[2]).getDay()]; return `<span class="calpage" aria-hidden="true"><b>${MON[p[1] - 1].toUpperCase()}</b><span>${p[2]}</span><i>${wd}</i></span>`; };
+const days = (a, b) => { const x = ymd(a), y = ymd(b); return x && y ? Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 864e5) : null; };
+const age = (s) => { const n = days(s, TODAY); if (n === null || n < 0) return ''; if (n < 120) return `${Math.floor(n / 7)} weeks old`; const a = ymd(s), t = ymd(TODAY); let m = (t[0] - a[0]) * 12 + t[1] - a[1]; if (t[2] < a[2]) m--; return m < 24 ? `${m} months old` : `${Math.floor(m / 12)} years old`; };
+const usd = (v) => (has(v) ? '$' + Number(v).toLocaleString('en-US') : '');
+const poss = (n) => (n ? `${n}’s` : 'Its');
+const pic = (n, alt, cls = '') => (n ? `<span class="ph pic p${n} ${cls}" ${alt ? `role="img" aria-label="${esc(alt)}"` : ''}><svg aria-hidden="true"><use href="#dogpic"/></svg></span>` : `<span class="ph ${cls}"></span>`);
+const sexMark = (s) => (s ? `<span class="sex ${s === 'Female' ? 'f' : 'm'}" role="img" aria-label="${s}">${s === 'Female' ? '♀' : '♂'}</span>` : '');
+const partner = (id) => PARTNERS.find((p) => p.id === id)?.name ?? '';
+const dogs = () => Object.entries(W().saved).filter(([id, r]) => r.kind === 'dog' && (id !== 'new' || r.call));
+// A dog's breed is its own: KennelOS's, else typed. A new dog starts as the breed all her dogs share, if they do.
+const breedOf = (d) => d.breed.trim();
+const breedsUsed = () => [...new Set(dogs().map(([, d]) => breedOf(d)).filter(Boolean))].sort();
+const parentOf = (r, k) => (r[k] === 'name' ? { name: r[k + 'Name'], typed: true } : r[k] ? { id: r[k], name: saved(r[k])?.call, dog: saved(r[k]) } : null);
+const parentBreed = (p) => (!p ? null : p.dog ? breedOf(p.dog) : '');
+// A litter's breed: hers if she typed one, else worked out from the parents.
+function litterBreed(l) {
+  if (l.breed.trim()) return { breed: l.breed.trim(), own: true };
+  const ps = ['dam', 'sire'].map((k) => parentOf(l, k)), bs = ps.map(parentBreed);
+  if (bs.some((b) => b === null)) return { breed: '', why: 'Shows once it has both parents.' };
+  const i = bs.findIndex((b) => !b);
+  if (i >= 0) return { breed: '', why: `${ps[i].name || (i ? 'The sire' : 'The dam')} has no breed yet.`, fix: ps[i].typed && ps[i].name ? ['dam', 'sire'][i] : '', open: ps[i].id };
+  return { breed: bs[0] === bs[1] ? bs[0] : `${bs[0]} × ${bs[1]}` };
+}
+const originTag = (d) => { const c = d.country.trim(), home = KEN().home.trim().toLowerCase(); if (d.from === 'import') { const f = d.importFrom.trim() || c; return 'Import' + (f ? ` • ${f}` : ''); } if (d.from === 'abroad' && c && home && c.toLowerCase() !== home) return `Foreign • ${c}`; return ''; };
+
+// ---------- What KennelOS owns ----------
+const OWN = { dog: ['call', 'breed', 'sex', 'reg', 'born', 'color', 'registry', 'titles', 'stage', 'whose', 'coWith', 'livesWith'], litter: ['stage', 'dam', 'sire', 'born', 'ready', 'deposits', 'expected'], pup: ['name', 'sex', 'collar', 'color', 'status', 'registration', 'registry'], kennel: [] };
+const PRICES = ['priceF', 'priceM', 'fullF', 'fullM', 'depF', 'depM'];
+function locked(r, f) {
+  if (!r.linked) return false;
+  if (OWN[r.kind].includes(f)) return !(r.kind === 'dog' && f === 'whose' && r.notMine);
+  if (r.kind === 'litter' && r.kosPrices && PRICES.includes(f)) return true;
+  const s = r.sent;
+  return (f === 'from' && s.includes('origin')) || (['sire', 'dam'].includes(f) && s.includes(f)) || (['owner', 'ownerUrl'].includes(f) && s.includes('outside'));
+}
+
+// ---------- Choices: what each answer needs. Leaving one clears what the next has no place for ----------
+const STAGES = { breeding: ['Breeding dog', 'paw'], upcoming: ['Up and coming', 'star'], for_sale: ['Looking for a home', 'home'], retired: ['Retired', 'clock'], remembered: ['In memory', 'heart'] };
+const WHOSE = { mine: ['Mine', 'home'], co: ['Co-owned, lives with me', 'people'], coaway: ['Co-owned, lives with them', 'globe'], other: ['Another kennel’s', 'link'] };
+const FROM = { here: 'Here', import: 'Imported', abroad: 'Lives abroad' };
+const LSTAGE = { planned: ['Planned', 'cal'], current: ['Born', 'paw'], past: ['Past', 'clock'] };
+const PSTAT = { available: ['Available', 'check'], placed: ['Placed', 'heart'], staying: ['Joining our program', 'home'], coming_soon: ['Still deciding', 'clock'], hidden: ['Hidden', 'lock'] };
+const PREADS = { available: 'Available', placed: 'Reserved', staying: 'Joining our program', coming_soon: 'Still deciding' };
+const NEEDS = {
+  dog: { whose: { co: ['coWith'], coaway: ['livesWith', 'coWith'], other: ['owner', 'ownerUrl'] }, stage: { for_sale: ['price'] }, from: { import: ['importFrom', 'country'], abroad: ['country'] }, sire: { name: ['sireName'] }, dam: { name: ['damName'] } },
+  litter: { whose: { other: ['breeder', 'breederUrl', 'waitlist'] }, stage: { planned: ['planLabel', 'expected', 'goingHome'], current: ['born', 'ready', 'deposits'], past: ['born', 'ready'] }, sire: { name: ['sireName'] }, dam: { name: ['damName'] } },
+  pup: { priceKind: { own: ['price'] } }, kennel: {},
+};
+const LABEL = { call: 'Call name', sex: 'Sex', reg: 'Registered name', born: 'Born', color: 'Color', weight: 'Weight', registry: 'Registry', titles: 'Titles', breed: 'Breed', photo: 'Photo', bio: 'About', stage: 'Life stage', price: 'Asking price', whose: 'Whose dog', coWith: 'Co-owned with', livesWith: 'Lives with', owner: 'Owned by', ownerUrl: 'Their website', from: 'Where it’s from', importFrom: 'Imported from', country: 'Country of origin', offImport: 'Import-descended', offChamp: 'Champion-descended', sire: 'Sire', sireName: 'Sire’s name', dam: 'Dam', damName: 'Dam’s name', health: 'Health', healthShow: 'Health results shown', tags: 'Tags', videos: 'Videos', show: 'Show on my website', slug: 'Web address',
+  name: 'Name', breeder: 'Bred by', breederUrl: 'Their website', waitlist: 'Waitlist link', line: 'A line about the litter', ready: 'Ready to go home', deposits: 'Deposits open', planLabel: 'Small label', expected: 'Expected', goingHome: 'Going home', priceF: 'Price, girls', priceM: 'Price, boys', fullF: 'Full registration, girls', fullM: 'Full registration, boys', depF: 'Deposit, girls', depM: 'Deposit, boys', priceNote: 'Note under the prices', showPrices: 'Show prices', showPlaced: 'Show placed puppies', askFull: 'Ask about full registration', tagged: 'Show tagged photos', puppies: 'Puppies', collar: 'Collar', status: 'Status', registration: 'Registration', priceKind: 'Price', moreUrl: 'More photos link', home: 'Your country' };
+const label = (r, f) => (r.kind === 'litter' ? { stage: 'Stage', whose: 'Whose litter' }[f] : r.kind === 'pup' ? { price: 'Its own price' }[f] : r.kind === 'dog' && f === 'country' && r.from === 'abroad' ? 'Country' : null) ?? LABEL[f] ?? f;
+const shown = (r, f) => { const v = r[f]; if (f === 'coWith') return v.map(partner).join(', '); if (f === 'livesWith') return partner(v); if (f === 'price') return usd(v); if (['born', 'ready', 'deposits'].includes(f)) return dLong(v); return String(v); };
+const optName = (r, f, v) => (f === 'whose' ? (r.kind === 'litter' ? { mine: 'My litter', other: 'Another kennel’s' }[v] : WHOSE[v]?.[0]) : f === 'stage' ? (r.kind === 'litter' ? LSTAGE : STAGES)[v]?.[0] : f === 'from' ? FROM[v] : f === 'priceKind' ? { litter: 'the litter’s price', own: 'its own price' }[v] : f === 'sire' || f === 'dam' ? (v === 'name' ? 'a dog not on your site' : v ? saved(v)?.call : 'no ' + f) : v) ?? 'this';
+const OUT_STAGES = ['breeding', 'retired', 'remembered'];
+
+function losing(r, f, v) {
+  const n = NEEDS[r.kind][f] ?? {}, keep = n[v] ?? [];
+  let out = (n[r[f]] ?? []).filter((x) => !keep.includes(x) && has(r[x])).map((x) => ({ f: x, name: label(r, x), was: shown(r, x) }));
+  // Another kennel's dog is never Up and coming or Looking for a home on her site.
+  if (r.kind === 'dog' && f === 'whose' && v === 'other' && !OUT_STAGES.includes(r.stage)) {
+    out.push({ f: 'stage', name: 'Life stage', was: `${STAGES[r.stage][0]} (goes back to Breeding dog)` });
+    if (has(r.price)) out.push({ f: 'price', name: 'Asking price', was: usd(r.price) });
+  }
+  return out;
+}
+function setChoice(f, v, extra) {
+  const r = R(); if (r[f] === v && !extra) return;
+  const go = (gone) => { for (const g of gone) r[g.f] = g.f === 'stage' ? 'breeding' : Array.isArray(r[g.f]) ? [] : ''; r[f] = v; if (extra) Object.assign(r, extra); S.errs = S.errs.filter((e) => e.f !== f); render(true); };
+  const gone = losing(r, f, v);
+  if (!gone.length) { go([]); return; }
+  const to = optName(r, f, v), from = optName(r, f, r[f]);
+  ask({ title: `Change to ${to}?`, body: `<p>This clears:</p><ul class="goes">${gone.map((g) => `<li><b>${esc(g.name)}</b>${esc(g.was)}</li>`).join('')}</ul>`, yes: 'Change and clear', no: `Keep ${from}`, danger: true, go: () => go(gone), stay: () => render(true) });
+}
+
+// ---------- Pieces ----------
+const errOf = (f) => S.errs.find((e) => e.f === f);
+const errLine = (f) => (errOf(f) ? `<span class="err" id="e-${f}">${esc(errOf(f).t)}</span>` : '');
+// One part of a record: a tile on the record's first screen, and the view it opens.
+const part = (k, tone, ic, title, body, { n = '', sum = '', vis = '', lock = false, to = '' } = {}) => ({ k, tone, ic, title, body, n, sum, vis, lock, to });
+const box = (tone, ic, title, body) => `<section class="tile ${tone}"><div class="thead"><span class="ico">${icon(ic)}</span><h2>${title}</h2></div>${body}</section>`;
+const input = (f, lab, { half, type = 'text', hint, ph = '', list, mode } = {}) => `<div class="fld ${half ? 'half' : ''} ${errOf(f) ? 'bad' : ''}"><label for="f-${f}">${lab}</label><input id="f-${f}" data-f="${f}" type="${type}" value="${esc(R()[f])}" ${ph ? `placeholder="${esc(ph)}"` : ''} ${list ? `list="${list}"` : ''} ${mode ? `inputmode="${mode}"` : ''} ${errOf(f) ? `aria-invalid="true" aria-describedby="e-${f}"` : ''} autocomplete="off">${errLine(f)}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+const area = (f, lab, ph = '') => `<div class="fld"><label for="f-${f}">${lab}</label><textarea id="f-${f}" data-f="${f}" placeholder="${esc(ph)}">${esc(R()[f])}</textarea></div>`;
+const money = (f, lab) => `<span class="money"><input id="f-${f}" data-f="${f}" data-num inputmode="numeric" value="${esc(R()[f])}" aria-label="${esc(lab)}" autocomplete="off"></span>`;
+const seg = (f, opts, lab, cur = R()[f]) => `<div class="fld ${errOf(f) ? 'bad' : ''}">${lab ? `<span class="lab">${lab}</span>` : ''}<div class="seg" role="group" aria-label="${esc(lab || label(R(), f))}">${opts.map(([v, t]) => `<button type="button" id="o-${f}-${v || 'none'}" data-choose="${f}" data-v="${esc(v)}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>${errLine(f)}</div>`;
+const cards = (f, map, keys = Object.keys(map)) => `<div class="fld ${errOf(f) ? 'bad' : ''}"><div class="opts" role="group" aria-label="${esc(label(R(), f))}">${keys.map((k) => `<button type="button" class="opt" id="o-${f}-${k}" data-choose="${f}" data-v="${k}" aria-pressed="${R()[f] === k}"><span class="ico">${icon(map[k][1])}</span><span>${map[k][0]}</span></button>`).join('')}</div>${errLine(f)}</div>`;
+const needs = (inner) => `<div class="need-in">${inner}</div>`;
+const says = (t, warn, ic = warn ? 'alert' : 'globe') => `<p class="says ${warn ? 'warnish' : ''}">${icon(ic)}<span>${t}</span></p>`;
+const live = (k) => `<div data-live="${k}">${LIVE[k](R())}</div>`;
+const sw = (f, lab, hint = '') => `<label class="swrow" for="f-${f}"><span>${lab}${hint ? `<span class="hint">${hint}</span>` : ''}</span><input class="sw" type="checkbox" role="switch" id="f-${f}" data-f="${f}" ${R()[f] ? 'checked' : ''}></label>`;
+const kos = (inner) => `<div class="kfacts"><span class="kos-tag">${icon('lock')}From KennelOS</span>${inner}</div>`;
+const facts = (list) => `<dl class="factgrid">${list.map(([t, v, wide]) => `<div class="${wide ? 'wide' : ''}"><dt>${t}</dt><dd class="${v ? '' : 'none'}">${v ? esc(v) : 'Not set'}</dd></div>`).join('')}</dl>`;
+const fixed = (ic, t) => `<p class="fixed"><span class="ico">${icon(ic)}</span>${esc(t)}</p>`;
+const thumbs = () => `<div class="fld"><span class="lab">Photo</span><div class="thumbs" role="group" aria-label="Photo">${[1, 2, 3, 4, 5, 6].map((n) => `<button type="button" id="ph-${n}" data-act="photo" data-n="${n}" aria-pressed="${R().photo === n}" aria-label="Photo ${n}">${pic(n)}</button>`).join('')}<button type="button" class="add" data-act="toast" data-msg="Opens your camera roll"><span>${icon('camera')}Add</span></button></div></div>`;
+const videos = () => { const v = R().videos; return `<div class="fld"><span class="lab">Videos and posts</span>${v.length ? `<ul class="rows">${v.map((x, i) => `<li><span class="ico">${icon('play')}</span><span class="main" style="cursor:default"><b>${esc(x.title)}</b><small>${esc(x.from)}</small></span>${i ? `<button type="button" class="ibtn" data-act="vup" data-i="${i}" aria-label="Move ${esc(x.title)} up">${icon('up')}</button>` : ''}<button type="button" class="ibtn" data-act="vdel" data-i="${i}" aria-label="Remove ${esc(x.title)}">${icon('x')}</button></li>`).join('')}</ul>` : ''}
+  ${v.length < 12 ? `<div class="addline"><input id="v-new" type="url" inputmode="url" aria-label="Link to a video or post" placeholder="Paste a YouTube or Facebook link"><button type="button" class="btn line" data-act="vadd">Add</button></div>` : ''}</div>`; };
+const last = (r, what, name) => part('address', '', 'link', 'Web address and removing', `<div class="fld"><label for="f-slug">Web address</label><input id="f-slug" data-f="slug" value="${esc(r.slug)}" placeholder="Made from the name" autocomplete="off"><span class="hint">Old addresses keep working.</span></div>${r.isNew ? '' : `<button type="button" class="btn danger" data-act="remove" data-what="${esc(name || what)}">Remove ${esc(name || what)}</button>`}`);
+const onoff = () => `<label class="onoff" for="f-show"><input class="sw" type="checkbox" role="switch" id="f-show" data-f="show" ${R().show ? 'checked' : ''}><span>On my website</span></label>`;
+const lockedAns = (ic, t) => `<p class="ans"><span class="ico">${icon(ic)}</span>${t}</p><span class="kos-tag">${icon('lock')}From KennelOS</span>`;
+const headCard = (photos, name, sex, line, place, end) => `<section class="tile dark rec">${photos}<div class="who"><h1 class="pname">${esc(name)} ${sexMark(sex)}</h1><p class="small">${line}</p></div>${end}<p class="small place">${esc(place)}</p></section>`;
+
+function parentPart(tone, r) {
+  const one = (k) => {
+    const p = parentOf(r, k), role = k === 'sire' ? 'Sire' : 'Dam', lock = locked(r, k), want = k === 'sire' ? 'Male' : 'Female';
+    const row = p && p.name ? `<span class="prow par ${k === 'sire' ? 'boy' : ''}">${pic(p.dog?.photo ?? 0, '')}<span class="lab"><span>${esc(p.name)}<small>${role}${p.dog?.whose === 'other' && p.dog.owner ? ` · ${esc(p.dog.owner)}` : ''}</small></span>${sexMark(want)}</span></span>` : `<span class="prow par blank" style="grid-template-columns:1fr"><span class="lab">${role} not set</span></span>`;
+    if (lock) return `<div class="fld">${row}</div>`;
+    const list = dogs().filter(([id, d]) => id !== S.at && (d.sex === want || r[k] === id));
+    return `<div class="fld">${row}<label class="sr" for="f-${k}">${role}</label><select id="f-${k}" data-choice="${k}"><option value="">Choose the ${role.toLowerCase()}…</option>${list.map(([id, d]) => `<option value="${id}" ${r[k] === id ? 'selected' : ''}>${esc(d.call)}</option>`).join('')}<option value="name" ${r[k] === 'name' ? 'selected' : ''}>A dog not on your site…</option></select>
+      ${r[k] === 'name' ? needs(`<div class="fld"><input id="f-${k}Name" aria-label="${role}’s name" placeholder="${role}’s name" data-f="${k}Name" value="${esc(r[k + 'Name'])}" autocomplete="off"></div>${r[k + 'Name'].trim() ? `<button type="button" class="btn text small" style="justify-self:start" data-act="make" data-k="${k}">Make a dog record</button>` : ''}`) : ''}</div>`;
+  };
+  const both = ['dam', 'sire'], lk = both.filter((k) => locked(r, k)), mine = both.filter((k) => !locked(r, k));
+  const pd = parentOf(r, 'dam'), ps = parentOf(r, 'sire'), names = [pd?.name, ps?.name].filter(Boolean);
+  return part('parents', tone, 'tree', 'Parents', `${lk.length ? kos(`<div class="parents">${lk.map(one).join('')}</div>`) : ''}${mine.length ? `<div class="parents">${mine.map(one).join('')}</div>` : ''}
+    ${r.kind === 'litter' ? `<hr class="sep"><div class="fld"><label for="f-breed">Breed</label><input id="f-breed" data-f="breed" value="${esc(litterBreed(r).breed)}" list="breeds" autocomplete="off"></div>${live('litterBreed')}` : `<button type="button" class="btn line" data-act="pedigree">${icon('tree')}See its pedigree</button>`}`, { lock: lk.length === 2, sum: names.length ? esc(names.join(' × ')) : 'Not set', vis: names.length ? `<span class="duo">${pic(pd?.dog?.photo ?? 0, '', 'round')}${pic(ps?.dog?.photo ?? 0, '', 'round')}</span>` : '' });
+}
+
+// Lines that follow the typing.
+const LIVE = {
+  origin: (d) => { const c = d.country.trim(), t = originTag(d);
+    if (d.from === 'here') return '';
+    if (d.from === 'abroad' && !c) return says('Add the country, and its page reads “Foreign”.', true);
+    if (d.from === 'abroad' && !KEN().home.trim()) return says('Set your own country in Kennel details, and its page reads “Foreign”.', true);
+    if (d.from === 'abroad' && !t) return says(`${esc(c)} is your own country, so its page won’t say Foreign.`, true);
+    return says(`Its page reads <b>${esc(t)}</b>`); },
+  place: (d) => says(esc(placeOf(d)), !d.show),
+  breed: (d) => (breedOf(d) ? '' : says('No breed, so its page shows none.', true)),
+  litterBreed: (l) => { const b = litterBreed(l); return b.own ? (litterBreed({ ...l, breed: '' }).breed ? '<button type="button" class="btn text small" data-act="parentbreed">Use the parents’ breed</button>' : '') : b.breed ? '<p class="hint">From the parents. Type over it to change it.</p>' : says(`${esc(b.why)} Type the breed, or none shows.`, true); },
+  range: (l) => says(priceRange(l), !l.showPrices && false, 'dollar'),
+  pupPrice: (p) => says(`Reads <b>${esc(pupPrice(p))}</b>`, false, 'dollar'),
+};
+function placeOf(d) {
+  const girls = d.sex === 'Male' ? 'boys' : d.sex === 'Female' ? 'girls' : 'dogs';
+  if (!d.show) return 'Not on your website. Litters still show its name.';
+  if (d.whose === 'other') return 'On its own page and its litters, never with your dogs.';
+  if (d.whose === 'coaway') return 'Under Co-owned on your Dogs page.';
+  return { breeding: `With your ${girls} on the Dogs page.`, upcoming: 'Under Up and coming on the Dogs page.', for_sale: 'Under Looking for a home, with an Ask button.', retired: 'On its own page only.', remembered: 'On its own page only.' }[d.stage];
+}
+function litterPlace(l) {
+  if (!l.show) return 'Not on your website, and neither are its puppies.';
+  if (l.whose === 'other') return 'Only in a block set to show another kennel’s litters.';
+  if (l.stage === 'planned') return 'Under Coming up.';
+  if (l.stage === 'past') return 'On its parents’ pages.';
+  if (ymd(l.deposits) && l.deposits > TODAY) return `Under Coming up until ${dShort(l.deposits)}.`;
+  return l.puppies.some((p) => pupRow(p).status !== 'hidden') ? 'On your Puppies page.' : 'On your Puppies page once a puppy shows.';
+}
+const pupRow = (p) => (p.id === 'opal' ? { ...saved('opal'), id: 'opal' } : p);
+const either = (l, k, sex) => l[k + (sex === 'Male' ? 'M' : 'F')] || l[k + (sex === 'Male' ? 'F' : 'M')];
+function priceRange(l) { if (!l.showPrices) return 'Reads <b>Contact us for pricing</b>'; const v = [l.priceF, l.priceM].filter(has).map(Number).sort((a, b) => a - b); if (!v.length) return 'No prices yet'; return `Reads <b>${v[0] === v.at(-1) ? usd(v[0]) : `${usd(v[0])} – ${usd(v.at(-1))}`}</b>`; }
+function pupPrice(p) { const l = saved(p.litter); if (!l.showPrices) return 'Contact us for pricing'; if (p.priceKind === 'own' && has(p.price)) return usd(p.price); const b = either(l, 'price', p.sex); if (!b) return 'Contact us for pricing'; return usd(Number(b) + (p.registration === 'full' ? Number(either(l, 'full', p.sex) || 0) : 0)); }
+
+// ---------- The dog ----------
+function dogPage(r) {
+  const L = (f) => locked(r, f), nm = r.call || 'New dog';
+  const about = L('call')
+    ? kos(facts([['Call name', r.call], ['Sex', r.sex], ['Registered name', r.reg, 1], ['Born', dLong(r.born)], ['Color', r.color], ['Registry', r.registry], ['Titles', r.titles], ['Breed', breedOf(r), 1]])) + `<hr class="sep"><div class="fgrid">${input('weight', 'Weight', { ph: '17 lb' })}</div>`
+    : `<div class="fgrid">${input('call', 'Call name')}<div>${seg('sex', [['Female', '♀ Girl'], ['Male', '♂ Boy']], 'Sex')}</div>${input('reg', 'Registered name')}${input('breed', 'Breed', { list: 'breeds' })}${input('born', 'Born', { half: 1, type: 'date' })}${input('weight', 'Weight', { half: 1, ph: '17 lb' })}${input('color', 'Color', { half: 1 })}${input('registry', 'Registry', { half: 1, ph: 'AKC' })}${input('titles', 'Titles', { ph: 'CH, CGC' })}</div>${live('breed')}`;
+
+  const co = () => `<div class="fld"><span class="lab">Co-owned with</span><div class="pillpick">${PARTNERS.map((p) => `<label><input type="checkbox" id="co-${p.id}" data-multi="coWith" value="${p.id}" ${r.coWith.includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('')}</div></div>`;
+  const livesIn = () => `<div class="fld"><label for="f-livesWith">Lives with</label><select id="f-livesWith" data-f="livesWith"><option value="">Choose a kennel…</option>${PARTNERS.map((p) => `<option value="${p.id}" ${r.livesWith === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+  const owner = () => (L('owner') ? '' : needs(input('owner', 'Owned by', { ph: 'The kennel’s name' }) + input('ownerUrl', 'Their website', { type: 'url', mode: 'url', ph: 'https://' })));
+  // Whose dog is asked on the record's first screen; the answer decides which tiles there are.
+  const top = L('whose')
+    ? `${lockedAns(WHOSE[r.whose][1], r.whose === 'mine' ? 'Mine' : r.whose === 'other' ? 'Another kennel’s' : 'Co-owned')}${r.whose === 'other' ? '' : '<button type="button" class="btn text small" data-act="notmine">Not my dog?</button>'}`
+    : r.linked ? `<p class="ans"><span class="ico">${icon('link')}</span>Another kennel’s</p><button type="button" class="btn text small" data-act="minenow">It is my dog</button>`
+      : seg('whose', [['mine', 'Mine'], ['co', 'Co-owned'], ['other', 'Another kennel’s']], '', r.whose === 'coaway' ? 'co' : r.whose);
+  const coBody = L('whose') ? kos(facts([['Lives with', r.whose === 'coaway' ? partner(r.livesWith) || 'Them' : 'Me', 1], ['Co-owned with', shown(r, 'coWith'), 1]]))
+    : seg('whose', [['co', 'With me'], ['coaway', 'With them']], 'Where does it live?') + needs((r.whose === 'coaway' ? livesIn() : '') + co());
+  const ownBody = L('owner') ? kos(facts([['Owned by', r.owner, 1], ['Their website', r.ownerUrl, 1]])) : owner();
+  const stages = Object.keys(STAGES);
+  const stage = (L('stage') ? kos(fixed(STAGES[r.stage][1], STAGES[r.stage][0])) : cards('stage', STAGES, stages)) + (r.stage === 'for_sale' ? needs(`<div class="fld"><label for="f-price">Asking price</label>${money('price', 'Asking price')}<span class="hint">Empty reads “Contact us for pricing”.</span></div>`) : '') + live('place');
+
+  const outs = `<details class="more" ${r.offImport || r.offChamp ? 'open' : ''}><summary>If its pedigree isn’t complete</summary><div class="swlist">${sw('offImport', 'Never call it import-descended')}${sw('offChamp', 'Never call it champion-descended')}</div></details>`;
+  const cfield = (lab, hint) => input('country', lab, { list: 'countries', hint });
+  const from = L('from')
+    ? kos(fixed(r.from === 'here' ? 'home' : 'plane', FROM[r.from]) + (r.from === 'here' ? '' : facts([...(r.from === 'import' ? [['Imported from', r.importFrom]] : []), [r.from === 'abroad' ? 'Country' : 'Country of origin', r.country]]))) + live('origin') + outs
+    : seg('from', Object.entries(FROM)) + (r.from === 'import' ? needs(input('importFrom', 'Imported from', { list: 'countries' }) + cfield('Country of origin', 'Only if it’s different.')) : r.from === 'abroad' ? needs(cfield('Country')) : '') + live('origin') + outs;
+
+  const seen = r.health.filter((x) => healthSeen(r, x)).length;
+  return { ask: 'Whose dog?', top, head: headCard(pic(r.photo, nm, 'round'), nm, r.sex, esc([breedOf(r) || (r.isNew ? '' : 'No breed'), age(r.born)].filter(Boolean).join(' · ')), r.whose ? placeOf(r) : 'Say whose dog this is, then fill in the rest.', onoff()),
+    parts: !r.whose ? [] : [
+      part('about', '', 'paw', 'About', about, { lock: L('call'), sum: esc(r.isNew && !r.call ? 'Name, sex, breed' : [r.color, r.weight].filter(Boolean).join(' · ') || breedOf(r)) }),
+      part('photo', 'photo', 'camera', 'Photo and story', thumbs() + area('bio', 'About', `What makes ${r.call || 'this dog'} special?`) + videos(), { vis: r.photo, sum: r.photo ? r.bio ? (r.videos.length ? `${r.videos.length} video${r.videos.length > 1 ? 's' : ''}` : 'Written') : 'No story yet' : 'Add a photo' }),
+      ...(r.whose === 'co' || r.whose === 'coaway' ? [part('co', 'tint', 'people', 'Co-owner', coBody, { lock: L('whose'), sum: esc(shown(r, 'coWith') || partner(r.livesWith) || 'Say who') })] : []),
+      ...(r.whose === 'other' ? [part('owner', 'green', 'people', 'Its owner', ownBody, { lock: L('owner'), sum: esc(r.owner || 'Say who') })] : []),
+      // Another kennel's dog is never in her groups, so a life stage would change nothing.
+      ...(r.whose === 'other' ? [] : [part('stage', 'green', STAGES[r.stage][1], 'Life stage', stage, { lock: L('stage'), sum: STAGES[r.stage][0] + (r.stage === 'for_sale' && r.price ? `, ${usd(r.price)}` : '') })]),
+      parentPart('band', r),
+      part('health', '', 'shield', 'Health', healthTile(r), { sum: r.health.length ? `${seen} of ${r.health.length} on your site` : 'No results yet' }),
+      part('from', 'tint', 'plane', 'Where it’s from', from, { lock: L('from'), sum: esc(originTag(r) || FROM[r.from]) }),
+      part('tags', 'band', 'tag', 'Tags', `<div class="pillpick">${TAGS.map((t, i) => `<label><input type="checkbox" id="tag-${i}" data-multi="tags" value="${esc(t)}" ${r.tags.includes(t) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div>`, { sum: r.tags.length ? esc(r.tags.join(', ')) : 'None' }),
+      last(r, 'this dog', r.call),
+    ] };
+}
+const healthSeen = (r, x) => x.show && r.healthShow !== 'none' && (x.normal || r.healthShow === 'all');
+function healthTile(r) {
+  const none = r.healthShow === 'none', n = r.health.filter((x) => healthSeen(r, x)).length;
+  return `${seg('healthShow', [['normal', 'Normal only'], ['all', 'Any I turn on'], ['none', 'None']], 'On my website')}
+    ${r.health.length ? `<div class="kfacts">${r.linked ? `<span class="kos-tag">${icon('lock')}Results from KennelOS</span>` : ''}<ul class="rows">${r.health.map((x) => { const held = r.healthShow === 'normal' && !x.normal; return `<li class="${none || held || !x.show ? 'dim' : ''}"><span class="dot ${x.normal ? '' : 'no'}"></span><button type="button" class="main" data-act="health" data-id="${x.id}"><b>${esc(x.test)}</b><small>${esc(x.result)}</small></button>${none ? '' : held ? '<span class="st warn">Not normal</span>' : `<input class="sw" type="checkbox" role="switch" id="hs-${x.id}" data-hshow="${x.id}" ${x.show ? 'checked' : ''} aria-label="Show ${esc(x.test)} on my website">`}</li>`; }).join('')}</ul></div>
+    ${says(none ? 'No results show.' : `${n} of ${r.health.length} show${n === 1 ? 's' : ''} on its page.`, false, 'eye')}` : '<p class="muted small">No results yet.</p>'}
+    ${r.linked ? '' : `<button type="button" class="btn line" data-act="health">${icon('plus')}Add a result</button>`}`;
+}
+
+// ---------- The litter ----------
+function litterPage(r) {
+  const L = (f) => locked(r, f), dam = parentOf(r, 'dam'), sire = parentOf(r, 'sire');
+  const date = (f, lab, hint) => (L(f) ? `<div class="calrow">${calPage(r[f])}<div><span class="lab">${lab}</span><p class="big ${r[f] ? '' : 'muted'}">${dLong(r[f]) || 'Not set'}</p></div></div>` : `<div class="calrow">${calPage(r[f])}${input(f, lab, { type: 'date', hint })}</div>`);
+  const kDates = { planned: ['expected'], current: ['born', 'ready', 'deposits'], past: ['born', 'ready'] }[r.stage];
+  const dl = { born: ['Born'], ready: ['Ready to go home'], deposits: ['Deposits open', 'Empty: open now.'] };
+  const dateSet = r.stage === 'planned' ? (L('expected') ? facts([['Expected', r.expected, 1]]) : input('expected', 'Expected', { ph: 'Mid-February 2027' })) : `<div class="dates">${kDates.map((f) => date(f, ...dl[f])).join('')}</div>`;
+  const hers = r.stage === 'planned' ? input('goingHome', 'Going home', { ph: 'Mid-April 2027' }) + input('planLabel', 'Small label over its name', { ph: 'Planned pairing' }) : '';
+  const stage = L('stage') ? kos(fixed(LSTAGE[r.stage][1], LSTAGE[r.stage][0]) + dateSet) + (hers ? needs(hers) : '') : seg('stage', Object.entries(LSTAGE).map(([k, v]) => [k, v[0]])) + needs(dateSet + hers);
+  const cell = (f, lab) => (L(f) ? `<span class="v ${r[f] ? '' : 'muted'}">${usd(r[f]) || '–'}</span>` : money(f, lab));
+  const table = `<div class="ptab"><span></span><span class="h">${sexMark('Female')}Girls</span><span class="h">${sexMark('Male')}Boys</span>${[['price', 'Price'], ['full', 'Full registration adds'], ['dep', 'Deposit']].map(([k, t]) => `<span class="r">${t}</span>${cell(k + 'F', `${t}, girls`)}${cell(k + 'M', `${t}, boys`)}`).join('')}</div>`;
+  const prices = sw('showPrices', 'Show prices') + (r.showPrices ? (L('priceF') ? kos(table) : table + '<p class="hint">Same for both? Fill in one.</p>') + input('priceNote', 'A note under the prices') : '') + live('range');
+  const linkOk = r.whose !== 'other' || has(r.waitlist);
+  const fam = [linkOk ? sw('askFull', 'Ask about full registration', 'A link on the litter and its puppies.') : `<div><span class="lab">Ask about full registration</span><p class="hint">Needs a waitlist link, in Its breeder.</p></div>`];
+  if (r.stage !== 'planned') fam.unshift(sw('showPlaced', 'Placed puppies', 'They read Reserved.')), fam.push(sw('tagged', 'Photos tagged as each puppy', 'Publishes photos that are private now.'));
+  const pups = r.puppies.map(pupRow);
+  const pupTile = `<div class="pups">${pups.map((p) => `<a class="tile pup" href="${p.id === 'opal' ? '#opal' : '#'}" ${p.id === 'opal' ? '' : `data-act="toast" data-msg="Opens ${esc(p.name)}. Opal is the puppy you can open here."`}>${pic(p.photo, p.name, 'round')}<span class="pname">${esc(p.name)}${sexMark(p.sex)}</span><span class="st ${{ available: 'ok', placed: 'next', coming_soon: 'warn' }[p.status] ?? ''}">${{ staying: 'Staying', coming_soon: 'Deciding' }[p.status] ?? PSTAT[p.status][0]}</span></a>`).join('')}${r.linked ? '' : `<button type="button" class="tile pup addpup" data-act="addpup">${icon('plus')}Add a puppy</button>`}</div>`;
+  const pair = [dam?.name, sire?.name].filter(Boolean).join(' × '), b = litterBreed(r).breed, on = r.stage === 'planned' ? [r.askFull && linkOk] : [r.showPlaced, r.askFull && linkOk, r.tagged];
+  return { ask: 'Whose litter?', top: seg('whose', [['mine', 'Mine'], ['other', 'Another kennel’s']]), head: headCard(`<span class="duo">${pic(dam?.dog?.photo ?? 0, dam?.name, 'round')}${pic(sire?.dog?.photo ?? 0, sire?.name, 'round')}</span>`, r.name || 'New litter', '', esc([pair === r.name ? '' : pair, b].filter(Boolean).join(' · ')), litterPlace(r), onoff()),
+    parts: [
+      part('stage', 'green', LSTAGE[r.stage][1], 'Stage and dates', stage, { lock: L('stage'), vis: r.stage === 'planned' ? '' : calPage(r.born), sum: r.stage === 'planned' ? `Planned${r.expected ? `, ${esc(r.expected)}` : ''}` : `${LSTAGE[r.stage][0]}${r.stage === 'current' && r.born ? ` ${dShort(r.born)}` : ''}` }),
+      ...(r.stage !== 'planned' || pups.length ? [part('puppies', 'band', 'paw', 'Puppies', pupTile, { vis: pups.length ? `<span class="duo">${pups.slice(0, 4).map((p) => pic(p.photo, '', 'round')).join('')}</span>` : '', sum: pups.length ? `${pups.length}, ${pups.filter((p) => p.status === 'available').length} available` : 'None yet' })] : []),
+      parentPart(r.stage === 'planned' ? 'band' : '', r),
+      ...(r.stage === 'past' ? [] : [part('prices', 'tint', 'dollar', 'Prices', prices, { lock: L('priceF') && r.showPrices, sum: priceRange(r).replace(/Reads |<\/?b>/g, '') })]),
+      part('name', r.stage === 'planned' ? '' : 'tint', 'pages', 'Name', `${input('name', 'Name')}${area('line', 'A line about the litter')}`, { sum: r.line ? esc(r.line) : 'Add a line about it' }),
+      part('see', r.stage === 'planned' ? 'band' : '', 'eye', 'Families can see', `<div class="swlist">${fam.join('')}</div>`, { sum: `${on.filter(Boolean).length} of ${on.length} on` }),
+      part('photo', 'photo', 'camera', 'Photos and videos', `${r.photos ? `<div class="gallery">${Array.from({ length: r.photos }, (_, i) => pic(i % 6 + 1)).join('')}</div>` : ''}<button type="button" class="btn line" data-act="toast" data-msg="Opens Photos, to choose this litter’s">Choose photos</button>${videos()}`, { vis: r.photos ? dam?.dog?.photo || 5 : 0, sum: r.photos ? `${r.photos} photos` : 'None yet' }),
+      ...(r.whose === 'other' ? [part('breeder', r.stage === 'planned' ? '' : 'band', 'people', 'Its breeder', needs(input('breeder', 'Bred by') + input('breederUrl', 'Their website', { type: 'url', mode: 'url', ph: 'https://' }) + input('waitlist', 'Waitlist link', { type: 'url', mode: 'url', ph: 'https://', hint: 'Its waitlist and Ask buttons open this.' })), { sum: esc(r.breeder || 'Say who') })] : []),
+      last(r, 'this litter', r.name),
+    ] };
+}
+
+// ---------- The puppy ----------
+function pupPage(r) {
+  const L = (f) => locked(r, f), l = saved(r.litter), b = litterBreed(l).breed;
+  const reads = says(r.status === 'hidden' ? 'Not on your website.' : `Reads <b>${PREADS[r.status]}</b>${r.status === 'placed' && !l.showPlaced ? ', but this litter hides placed puppies' : ''}`, r.status === 'hidden');
+  const REG = [['', 'Not settled'], ['limited', 'Limited'], ['full', 'Full']];
+  const regSays = says(r.registration ? `Reads <b>${r.registration === 'full' ? 'Full' : 'Limited'}</b>` : `Reads <b>Limited</b>${l.askFull ? ', and families can ask about full' : ''}`);
+  const base = l.showPrices && either(l, 'price', r.sex) ? usd(either(l, 'price', r.sex)) : '';
+  return { head: headCard(pic(r.photo, r.name, 'round'), r.name || 'New puppy', r.sex, esc([b, age(l.born)].filter(Boolean).join(' · ')), r.status === 'hidden' ? 'Not on your website.' : 'On its litter’s page, and its own.', ''),
+    parts: [
+      part('status', 'green', PSTAT[r.status][1], 'Status', (L('status') ? kos(fixed(PSTAT[r.status][1], PSTAT[r.status][0])) : cards('status', PSTAT)) + reads, { lock: L('status'), sum: PSTAT[r.status][0] }),
+      part('photo', 'photo', 'camera', 'Photo and story', thumbs() + area('bio', 'About', `What’s ${r.name || 'this puppy'} like?`) + input('moreUrl', 'More photos link', { type: 'url', mode: 'url', ph: 'https://', hint: 'A Google Photos or Shutterfly album.' }), { vis: r.photo, sum: r.bio ? 'Written' : 'No story yet' }),
+      part('about', '', 'paw', 'About', L('name') ? kos(facts([['Name', r.name], ['Sex', r.sex], ['Collar', r.collar], ['Color', r.color]])) : `<div class="fgrid">${input('name', 'Name')}<div>${seg('sex', [['Female', '♀ Girl'], ['Male', '♂ Boy']], 'Sex')}</div>${input('collar', 'Collar', { half: 1, ph: 'Pink' })}${input('color', 'Color', { half: 1 })}</div>`, { lock: L('name'), sum: esc([r.collar && `${r.collar} collar`, r.color].filter(Boolean).join(' · ')) || 'Name, sex, collar' }),
+      part('price', 'tint', 'dollar', 'Price', seg('priceKind', [['litter', `The litter’s${base ? `, ${base}` : ''}`], ['own', 'Its own']]) + (r.priceKind === 'own' ? needs(`<div class="fld"><label for="f-price">Its own price</label>${money('price', 'Its own price')}</div>`) : '') + live('pupPrice'), { sum: esc(pupPrice(r)) }),
+      part('registration', 'band', 'cert', 'Registration', (L('registration') ? kos(facts([['Registration', REG.find((x) => x[0] === r.registration)[1]], ['Registry', r.registry]])) : seg('registration', REG) + input('registry', 'Registry', { ph: 'AKC' })) + regSays, { lock: L('registration'), sum: REG.find((x) => x[0] === r.registration)[1] }),
+      part('litter', '', 'people', 'Its litter', '', { to: 'gem', vis: calPage(l.ready), sum: `${esc(l.name)}, home ${dShort(l.ready)}` }),
+      last(r, 'this puppy', r.name),
+    ] };
+}
+
+// ---------- On your website ----------
+function siteCard(r) {
+  if (r.kind === 'dog') {
+    const o = originTag(r), res = r.health.filter((x) => healthSeen(r, x)), ps = ['dam', 'sire'].map((k) => parentOf(r, k)).filter((p) => p?.name);
+    const more = [r.whose === 'other' && r.owner && `Owned by ${r.owner}`, (r.whose === 'co' || r.whose === 'coaway') && r.coWith.length && `Co-owned with ${shown(r, 'coWith')}`, r.whose === 'coaway' && r.livesWith && `Lives with ${partner(r.livesWith)}`, r.born && `Born ${dLong(r.born)}`, r.color, r.weight, r.titles, ps.length && ps.map((p) => p.name).join(' × ')].filter(Boolean);
+    return `<div class="pcard">${pic(r.photo, '')}<div class="body"><h3>${esc(r.call || 'Name')}</h3><p class="muted">${esc(breedOf(r)) || '&nbsp;'}</p>${o ? `<span class="otag">${esc(o)}</span>` : ''}${r.reg ? `<p><i>${esc(r.reg)}</i></p>` : ''}<ul class="plain">${more.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${res.length ? `<ul class="plain">${res.map((x) => `<li><b>${esc(x.test)}</b> ${esc(x.result)}</li>`).join('')}</ul>` : ''}${r.tags.length ? `<div>${r.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}${r.stage === 'for_sale' && r.whose !== 'other' ? `<p><b>${usd(r.price) || 'Contact us for pricing'}</b></p>` : ''}</div></div><p class="where dup small ${r.show ? '' : 'off'}">${esc(placeOf(r))}</p>`;
+  }
+  if (r.kind === 'litter') {
+    const b = litterBreed(r).breed, d = parentOf(r, 'dam'), s = parentOf(r, 'sire');
+    const rows = [r.whose === 'other' && r.breeder && `Bred by ${r.breeder}`, r.stage === 'planned' ? r.expected && `Expected ${r.expected}` : r.born && `Born ${dLong(r.born)}`, r.stage === 'planned' ? r.goingHome && `Going home ${r.goingHome}` : r.stage === 'current' && r.ready && `Going home ${dLong(r.ready)}`].filter(Boolean);
+    const dep = [r.depF, r.depM].filter(has);
+    return `<div class="pcard">${pic(d?.dog?.photo || 5, '')}<div class="body">${r.stage === 'planned' && r.planLabel ? `<span class="eyebrow">${esc(r.planLabel)}</span>` : ''}<h3>${esc(r.name || 'Name')}</h3><p class="muted">${esc(b)}</p><ul class="plain">${[d?.name || s?.name ? `${d?.name || '?'} × ${s?.name || '?'}` : '', ...rows].filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${r.stage === 'past' ? '' : `<p>${priceRange(r).replace('Reads ', '')}${r.showPrices && dep.length ? `<br><span class="small muted">Deposit ${usd(dep[0])}</span>` : ''}</p>${r.showPrices && r.priceNote ? `<p class="small muted">${esc(r.priceNote)}</p>` : ''}`}</div></div><p class="where dup small ${r.show ? '' : 'off'}">${esc(litterPlace(r))}</p>`;
+  }
+  const l = saved(r.litter), b = litterBreed(l).breed;
+  return `<div class="pcard">${pic(r.photo, '')}<div class="body">${r.status === 'hidden' ? '' : `<span class="otag ${r.status === 'available' ? '' : 'warn'}">${PREADS[r.status]}</span>`}<h3>${esc(r.name || 'Name')}</h3><p class="muted">${esc([b, r.sex].filter(Boolean).join(' · '))}</p><ul class="plain">${[r.collar && `${r.collar} collar`, r.color, `${r.registration === 'full' ? 'Full' : 'Limited'} registration`].filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${r.status === 'available' ? `<p><b>${esc(pupPrice(r))}</b></p>` : ''}</div></div><p class="where small ${r.status === 'hidden' ? 'off' : ''}">${r.status === 'hidden' ? 'Not on your website.' : 'On its litter’s page, and its own.'}</p>${b ? `<p class="where small">In its family’s portal: ${esc(b)}</p>` : ''}`;
+}
+const side = () => `<section class="side site" aria-label="On your website"><div class="between"><p class="cap">On your website</p></div><div data-live="site">${siteCard(R())}</div></section>`;
+LIVE.site = siteCard;
+
+// ---------- Kennel details (breed and country only) and the Dogs list ----------
+function kennelPage(r) {
+  return `<section class="sec sand bleed"><span class="eyebrow">A-K Boston Terriers</span><h1 style="font-size:1.9rem">Kennel details</h1><p class="small muted">Only the two lines this changes.</p></section>
+    <div class="ed ken" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))">
+      ${box('', 'paw', 'What you breed', input('breed', 'Breed') + '<p class="hint">Said about your kennel. Each dog has its own breed.</p>')}
+      ${box('tint', 'globe', 'Your country', input('home', 'Country', { list: 'countries' }) + `<p class="hint">A dog living anywhere else reads Foreign.</p>`)}
+    </div>`;
+}
+function dogsPage() {
+  const row = (href, p, t, s) => `<a class="prow" href="#${href}">${pic(p, '')}<span class="lab"><span>${esc(t)}<small>${esc(s)}</small></span><span class="chev">${icon('chev')}</span></span></a>`;
+  const line = (d) => [d.whose === 'other' ? d.owner || 'Another kennel’s' : STAGES[d.stage][0], d.whose === 'coaway' && 'co-owned', breedsUsed().length > 1 && (breedOf(d) || 'no breed')].filter(Boolean).join(' · ');
+  const all = dogs(), mine = all.filter(([, d]) => d.whose !== 'other'), other = all.filter(([, d]) => d.whose === 'other');
+  return `<section class="sec sand bleed"><span class="eyebrow">A-K Boston Terriers</span><h1 style="font-size:1.9rem">Dogs and litters</h1></section>
+    <div class="between"><h2>Litters</h2></div><div class="prows">${['gem', 'planned', 'maple'].map((k) => row(k, saved(saved(k).dam)?.photo || 5, saved(k).name, LSTAGE[saved(k).stage][0] + (saved(k).whose === 'other' ? ` · ${saved(k).breeder}` : ''))).join('')}</div>
+    <div class="between"><h2>Our dogs</h2><a class="btn line small" href="#new">${icon('plus')}Add a dog</a></div><div class="prows">${mine.map(([id, d]) => row(id, d.photo, d.call, line(d))).join('')}</div>
+    ${other.length ? `<h2>From other kennels</h2><div class="prows">${other.map(([id, d]) => row(id, d.photo, d.call, line(d))).join('')}</div>` : ''}`;
+}
+
+// ---------- A record's first screen, and one part of it ----------
+// Which part holds which fields, to mark what's changed and open the one that needs her.
+const IN = {
+  dog: { about: ['call', 'sex', 'reg', 'born', 'color', 'weight', 'registry', 'titles', 'breed'], photo: ['photo', 'bio', 'videos'], co: ['coWith', 'livesWith'], owner: ['owner', 'ownerUrl'], stage: ['stage', 'price'], parents: ['sire', 'sireName', 'dam', 'damName'], health: ['health', 'healthShow'], from: ['from', 'importFrom', 'country', 'offImport', 'offChamp'], tags: ['tags'], address: ['slug'] },
+  litter: { stage: ['stage', 'born', 'ready', 'deposits', 'planLabel', 'expected', 'goingHome'], puppies: ['puppies'], parents: ['sire', 'sireName', 'dam', 'damName', 'breed'], prices: ['showPrices', ...PRICES, 'priceNote'], name: ['name', 'line'], see: ['showPlaced', 'askFull', 'tagged'], photo: ['videos'], breeder: ['breeder', 'breederUrl', 'waitlist'], address: ['slug'] },
+  pup: { status: ['status'], photo: ['photo', 'bio', 'moreUrl'], about: ['name', 'sex', 'collar', 'color'], price: ['priceKind', 'price'], registration: ['registration', 'registry'], address: ['slug'] },
+};
+const partOf = (r, f) => Object.entries(IN[r.kind] ?? {}).find(([, l]) => l.includes(f))?.[0] ?? '';
+const touched = (r, k) => (IN[r.kind][k] ?? []).some((f) => JSON.stringify(r[f]) !== JSON.stringify(saved(S.at)[f]));
+function hubTile(r, p) {
+  const bad = S.errs.find((e) => partOf(r, e.f) === p.k), mark = bad ? '<span class="mk bad">Needs you</span>' : touched(r, p.k) ? '<span class="mk">Changed</span>' : p.lock ? `<span class="mk lk" role="img" aria-label="From KennelOS">${icon('lock')}</span>` : '';
+  const at = `href="#${p.to || `${S.at}-${p.k}`}" id="t-${p.k}"`;
+  if (p.k === 'address') return `<a class="tile hub slim full" ${at}>${icon(p.ic)}<b>${p.title}</b>${mark}${icon('chev')}</a>`;
+  if (p.tone === 'photo' && p.vis) return `<a class="tile photo hub" ${at}>${pic(p.vis, '')}<div class="cap"><h2>${p.title}</h2><span class="sum">${p.sum}</span></div>${mark}</a>`;
+  return `<a class="tile hub ${p.tone === 'photo' ? 'tint' : p.tone} " ${at}><span class="vis">${p.vis || `<span class="ico">${icon(p.ic)}</span>`}</span><h2>${p.title}</h2><span class="sum">${p.sum}</span>${mark}</a>`;
+}
+function recordPage(r) {
+  const { head, parts, ask, top } = { dog: dogPage, litter: litterPage, pup: pupPage }[r.kind](r), p = parts.find((x) => x.k === S.sec && !x.to);
+  if (!p) { S.sec = ''; return `<div class="ed"><div class="col">${head}${ask ? `<section class="tile ask" aria-label="${ask}"><h2>${ask}</h2><div class="a">${top}</div></section>` : ''}<div class="bento hubs">${parts.map((x) => hubTile(r, x)).join('')}</div></div>${side()}</div>`; }
+  return `<div class="ed"><div class="col"><section class="tile view ${p.tone === 'photo' || p.tone === 'green' ? '' : p.tone}"><div class="thead"><span class="ico">${icon(p.ic)}</span><h1 id="vh" tabindex="-1">${p.title}</h1></div>${p.body}</section></div>${side()}</div>`;
+}
+
+// ---------- Saving ----------
+const SKIP = ['notMine', 'isNew', 'linked', 'kosPrices', 'kosWas'];
+function changed(id = S.at) { const a = W().saved[id], b = W().draft[id]; if (!a) return []; return [...new Set(Object.keys(b).filter((k) => !SKIP.includes(k) && JSON.stringify(a[k]) !== JSON.stringify(b[k])).map((k) => label(b, k)))]; }
+function barHtml() {
+  const c = changed(), r = R();
+  const t = c.length ? `${c.length} change${c.length === 1 ? '' : 's'} not saved` : r.isNew ? 'A new dog' : 'All saved';
+  return `<span class="ico">${icon(c.length ? 'draft' : 'check')}</span><p aria-live="polite"><b>${t}</b>${esc(c.slice(0, 3).join(', '))}${c.length > 3 ? ` and ${c.length - 3} more` : ''}</p>
+    ${r.kind === 'kennel' ? '' : '<button type="button" class="btn line small seeit" data-act="see">See it</button>'}${c.length ? '<button type="button" class="btn text small" id="undo" data-act="undo">Undo</button>' : ''}<button type="button" class="btn solid" id="save" data-act="save" ${c.length ? '' : 'disabled'}>Save</button>`;
+}
+function save() {
+  const r = R(), e = [], req = (f, t) => { if (!has(typeof r[f] === 'string' ? r[f].trim() : r[f])) e.push({ f, t }); };
+  if (r.kind === 'dog') { req('call', 'Give this dog a name.'); req('sex', 'Girl or boy?'); req('whose', 'Say whose dog this is.'); }
+  if (r.kind === 'litter') req('name', 'Give this litter a name.');
+  if (r.kind === 'pup') { req('name', 'Give this puppy a name.'); req('sex', 'Girl or boy?'); }
+  S.errs = e;
+  if (e.length && r.kind !== 'kennel' && !e.some((x) => partOf(r, x.f) === S.sec)) { S.sec = partOf(r, e[0].f); history.pushState(null, '', `#${S.at}${S.sec ? '-' + S.sec : ''}`); }
+  if (e.length) { render(true); const el = document.querySelector('.bad'); el?.scrollIntoView({ block: 'center' }); el?.querySelector('input,button')?.focus({ preventScroll: true }); toast(e.map((x) => x.t).join(' ')); return false; }
+  W().saved[S.at] = clone(r); render(true); toast('Saved. Publish your website when you’re ready.'); return true;
+}
+
+// ---------- Render ----------
+const app = document.getElementById('app'), dlg = document.getElementById('dlg'), dlgIn = document.getElementById('dlgIn');
+const EX = [['Dogs', [['willow', 'Ours'], ['nala', 'Co-owned'], ['cassius', 'Cassius, abroad'], ['new', 'New, empty']]], ['Litters', [['planned', 'Planned'], ['gem', 'Born'], ['maple', 'Another kennel’s']]], ['', [['opal', 'Puppy'], ['kennel', 'Kennel details']]]];
+const LOCKABLE = { willow: 1, nala: 1, cassius: 1, planned: 1, gem: 1, opal: 1, ziva: 1, peaches: 1, boone: 1 };
+function proto() {
+  const b = (on, attr, t) => `<button type="button" ${attr} aria-pressed="${on}">${t}</button>`, r = R();
+  document.getElementById('proto').dataset.open = S.open;
+  document.getElementById('proto').innerHTML = `<b>Prototype</b><button type="button" class="flip" data-p="open" aria-expanded="${S.open}">${S.open ? 'Close' : 'Switch example'}</button>${EX.map(([g, l]) => `<div class="grp">${g ? `<span class="note">${g}:</span>` : ''}${l.map(([k, t]) => b(S.at === k, `data-p="at" data-v="${k}"`, t)).join('')}</div>`).join('')}
+    <div class="grp"><span class="note">Kennel with:</span>${b(S.kennel === 'one', 'data-p="kennel" data-v="one"', 'One breed')}${b(S.kennel === 'two', 'data-p="kennel" data-v="two"', 'Two breeds')}</div>
+    ${r && LOCKABLE[S.at] ? `<div class="grp"><span class="note">This one:</span>${b(r.linked, 'data-p="linked" data-v="1"', 'From KennelOS')}${b(!r.linked, 'data-p="linked" data-v=""', 'Added by hand')}</div>` : ''}
+    ${r?.kind === 'litter' && r.linked ? `<div class="grp">${b(r.kosPrices, 'data-p="kosPrices"', 'KennelOS prices')}</div>` : ''}
+    <div class="grp">${['auto', 'light', 'dark'].map((t) => b(S.theme === t, `data-p="theme" data-v="${t}"`, t[0].toUpperCase() + t.slice(1))).join('')}</div>
+    <div class="grp"><button type="button" data-p="reset">Start over</button></div><span class="note">Names marked * are made up, details are samples.</span>`;
+}
+function render(keep) {
+  const y = scrollY, had = document.activeElement?.id, r = R();
+  const pages = { dog: recordPage, litter: recordPage, pup: recordPage, kennel: kennelPage };
+  if (S.theme === 'auto') { if (render.themed) document.documentElement.removeAttribute('data-theme'); } else document.documentElement.dataset.theme = S.theme;
+  render.themed = S.theme !== 'auto';
+  const name = r && (r.kind === 'kennel' ? 'Kennel details' : r.call || r.name || (r.isNew ? 'New dog' : ''));
+  const nav = [['Today', 'today'], ['Families', 'people'], ['Dogs', 'paw'], ['Website', 'globe'], ['Portal', 'heart'], ['Reports', 'chart']];
+  const link = ([t, ic]) => `<a href="#dogs" ${t === 'Dogs' ? 'aria-current="page" data-act="crumb" data-to="dogs"' : `data-act="toast" data-msg="${t} isn’t in this prototype"`}>${icon(ic)}${t}</a>`;
+  app.innerHTML = `<div class="adm"><header class="app"><div class="in"><a class="brand" href="#dogs" data-act="crumb" data-to="dogs"><span class="logo"><span class="kp">K</span></span><div><b>A-K Boston Terriers</b><span class="sub">${icon('globe')}Site Manager</span></div></a></div></header>
+    <div class="shell"><aside aria-label="Site Manager">${nav.map(link).join('')}</aside><main id="main">${r ? `${r.kind === 'kennel' ? '' : `<div class="backline">${S.sec ? `<a class="back" href="#${S.at}">${icon('chev')}${esc(name)}</a>` : `<a class="back" href="#dogs" data-act="crumb" data-to="${r.kind === 'pup' ? 'gem' : 'dogs'}">${icon('chev')}${r.kind === 'pup' ? esc(saved('gem').name) : 'Dogs and litters'}</a>`}</div>`}${pages[r.kind](r)}` : dogsPage()}</main></div>
+    ${r ? `<div class="actionbar" role="region" aria-label="Save"><div class="in" id="bar">${barHtml()}</div></div>` : ''}<nav class="tabs" aria-label="Site Manager">${`<div class="in">${nav.map(link).join('')}</div>`}</nav></div>
+    <datalist id="countries">${COUNTRIES.map((c) => `<option value="${c}">`).join('')}</datalist><datalist id="breeds">${breedsUsed().map((c) => `<option value="${esc(c)}">`).join('')}</datalist>`;
+  proto();
+  if (keep) { scrollTo(0, y); if (had) document.getElementById(had)?.focus({ preventScroll: true }); } else scrollTo(0, 0);
+  document.title = `${name || 'Dogs and litters'} · KennelPort editors`;
+}
+function soft() { const r = R(); document.querySelectorAll('[data-live]').forEach((el) => { const f = LIVE[el.dataset.live]; if (f) el.innerHTML = f(r); }); document.getElementById('bar').innerHTML = barHtml(); }
+let toastT;
+function toast(m) { document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2800); }
+let pending = null;
+function open(html, wide) { dlg.className = wide ? 'wide' : ''; dlgIn.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+function ask({ title, body, yes, no, danger, go, stay, mid }) { pending = { go, stay, mid }; open(`<h2>${esc(title)}</h2>${body}<div class="row"><button type="button" class="btn solid" data-d="stay" autofocus>${esc(no)}</button><button type="button" class="btn ${danger ? 'danger' : 'line'}" data-d="go">${esc(yes)}</button>${mid ? `<button type="button" class="btn text" data-d="mid">${esc(mid.t)}</button>` : ''}</div>`); }
+function settle(k) { const p = pending; pending = null; if (dlg.open) dlg.close(); if (k === 'mid') p?.mid?.go(); else p?.[k]?.(); }
+dlg.addEventListener('cancel', () => { const p = pending; pending = null; p?.stay?.(); });
+
+const close = '<button type="button" class="btn line" data-act="close">Close</button>';
+function healthDialog(id) {
+  const r = R(), x = r.health.find((y) => y.id === id) ?? h('', '', '', true, true, '');
+  if (r.linked) { open(`<h2>${esc(x.test)}</h2>${kos(facts([['Result', x.result, 1], ['Date', dLong(x.date)], ['Normal result', x.normal ? 'Yes' : 'No'], ['Link to check it', x.url, 1]]))}<div class="row">${close}</div>`); return; }
+  open(`<form id="hform" class="stack" style="gap:.8rem" data-id="${esc(id || '')}"><h2>${id ? 'Health result' : 'Add a health result'}</h2><label>Test<input name="test" required value="${esc(x.test)}" placeholder="Patellas (OFA)"></label><label>Result<input name="result" required value="${esc(x.result)}" placeholder="Normal"></label><label class="swrow"><span>This is a normal result</span><input class="sw" type="checkbox" role="switch" name="normal" ${x.normal ? 'checked' : ''}></label><label>Date<input name="date" type="date" value="${esc(x.date)}"></label><label>Link to check it<input name="url" type="url" value="${esc(x.url)}" placeholder="https://"></label><div class="row"><button class="btn solid">${id ? 'Done' : 'Add'}</button><button type="button" class="btn line" data-act="close">Cancel</button>${id ? `<button type="button" class="btn text" style="color:var(--bad)" data-act="hdel" data-id="${esc(id)}">Remove</button>` : ''}</div></form>`);
+}
+function pedigreeDialog() {
+  const r = R(), cell = (path) => {
+    const gen = path.length, role = path.at(-1), sexc = role === 's' ? 'boy' : 'girl', span = 16 / 2 ** gen;
+    const first = parentOf(r, path[0] === 's' ? 'sire' : 'dam');
+    let n = '', id = '';
+    if (gen === 1) { n = first?.name || ''; id = first?.id || ''; } else {
+      let d = first?.dog; for (const c of path.slice(1)) { const p = d && parentOf(d, c === 's' ? 'sire' : 'dam'); n = p?.name || ''; id = p?.id || ''; d = p?.dog; }
+      if (!n) n = r.anc[path] || '';
+    }
+    const word = role === 's' ? 'Sire' : 'Dam', st = `style="grid-column:${gen};grid-row:span ${span}"`;
+    return n ? `<${id ? `button type="button" data-act="open" data-to="${id}"` : 'span'} class="c ${sexc}" ${st}>${esc(n)}${gen < 4 ? `<small>${word}</small>` : ''}</${id ? 'button' : 'span'}>` : `<span class="c none" ${st}>${gen < 4 ? word : '–'}</span>`;
+  };
+  const walk = (g) => { let ps = ['']; for (let i = 0; i < g; i++) ps = ps.flatMap((p) => [p + 's', p + 'd']); return ps.map(cell).join(''); };
+  open(`<h2>${esc(poss(r.call))} pedigree</h2><div class="ped">${[1, 2, 3, 4].map(walk).join('')}</div><div class="row">${close}</div>`, true);
+}
+
+// ---------- Events ----------
+document.addEventListener('input', (e) => {
+  const el = e.target, f = el.dataset.f; if (!f || el.type === 'checkbox' || el.tagName === 'SELECT') return;
+  if (el.dataset.num !== undefined) { const v = el.value.replace(/[^\d]/g, ''); if (v !== el.value) el.value = v; }
+  R()[f] = el.value; if (errOf(f)) { S.errs = S.errs.filter((x) => x.f !== f); const w = el.closest('.bad'); w?.classList.remove('bad'); w?.querySelector('.err')?.remove(); el.removeAttribute('aria-invalid'); }
+  soft();
+});
+document.addEventListener('change', (e) => {
+  const el = e.target, r = R(); if (!r || el.closest('dialog')) return;
+  if (el.dataset.choice) { setChoice(el.dataset.choice, el.value); return; }
+  if (el.dataset.hshow) { r.health.find((x) => x.id === el.dataset.hshow).show = el.checked; render(true); return; }
+  if (el.dataset.multi) { const f = el.dataset.multi; r[f] = el.checked ? [...r[f], el.value] : r[f].filter((x) => x !== el.value); render(true); return; }
+  const f = el.dataset.f; if (!f) return;
+  if (el.type === 'checkbox') { r[f] = el.checked; render(true); return; }
+  if (el.tagName === 'SELECT' || el.type === 'date' || ['call', 'name', 'sireName', 'damName', 'waitlist'].includes(f)) {
+    r[f] = el.value;
+    // Let the tap that ended the typing land before the page is drawn again.
+    setTimeout(() => render(true), 160);
+  }
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault(); const fm = e.target, d = Object.fromEntries(new FormData(fm)), r = R();
+  if (fm.id === 'hform') { const x = { test: d.test, result: d.result, normal: !!d.normal, date: d.date, url: d.url }, old = r.health.find((y) => y.id === fm.dataset.id); if (old) Object.assign(old, x); else r.health.push({ id: 'h' + Date.now(), show: true, ...x }); dlg.close(); render(true); }
+  if (fm.id === 'pform') { r.puppies.push({ id: 'p' + Date.now(), name: d.name, sex: d.sex, status: 'coming_soon', photo: 0 }); dlg.close(); render(true); }
+  if (fm.id === 'mform') {
+    const k = fm.dataset.k, id = 'd' + Date.now(), dog = mkDog({ call: d.name, sex: k === 'sire' ? 'Male' : 'Female', whose: 'other', owner: d.owner, breed: d.breed, slug: '' });
+    W().saved[id] = dog; W().draft[id] = clone(dog); r[k] = id; r[k + 'Name'] = ''; dlg.close(); render(true); toast(`${d.name} now has a record. Save to keep it here.`);
+  }
+});
+function go(id) { if (location.hash.slice(1) !== id) location.hash = id; else route(); }
+function leave(to) {
+  if (!R() || !changed().length) { go(to); return; }
+  ask({ title: 'Leave without saving?', body: `<p>Not saved yet:</p><ul class="goes">${changed().map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`, yes: 'Save and leave', no: 'Stay here', go: () => { if (save()) go(to); }, stay: () => {}, mid: { t: 'Leave anyway', go: () => { W().draft[S.at] = clone(saved(S.at)); go(to); } } });
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button, a, summary'); if (!t) return;
+  if (t.dataset.d) { settle(t.dataset.d); return; }
+  if (t.dataset.p) { protoTap(t.dataset.p, t.dataset.v); return; }
+  if (t.dataset.choose) { const v = t.dataset.v, r = R(), f = t.dataset.choose; if (f === 'whose' && v === 'co' && !S.sec && r.whose === 'coaway') return; setChoice(f, v); return; }
+  const a = t.dataset.act; if (!a) { if (t.tagName === 'A' && t.getAttribute('href')?.startsWith('#') && t.getAttribute('href').slice(1).split('-')[0] !== S.at && R() && changed().length) { e.preventDefault(); leave(t.getAttribute('href').slice(1)); } return; }
+  const r = R();
+  if (t.tagName === 'A') e.preventDefault();
+  if (a === 'toast') toast(t.dataset.msg);
+  if (a === 'crumb') leave(t.dataset.to);
+  if (a === 'close') { pending = null; dlg.close(); }
+  if (a === 'open') { dlg.close(); leave(t.dataset.to); }
+  if (a === 'save') save();
+  if (a === 'undo') ask({ title: 'Undo what you haven’t saved?', body: `<ul class="goes">${changed().map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`, yes: 'Undo it', no: 'Keep editing', danger: true, go: () => { const l = r.linked, k = r.kosPrices; W().draft[S.at] = { ...clone(saved(S.at)), linked: l, kosPrices: k }; S.errs = []; render(true); } });
+  if (a === 'see') open(`<p class="eyebrow">On your website</p><div class="site">${siteCard(r)}</div><div class="row">${close}</div>`);
+  if (a === 'photo') { r.photo = +t.dataset.n; render(true); }
+  if (a === 'vadd') { const i = document.getElementById('v-new'), u = i.value.trim(); if (!/^https?:\/\/\S+\.\S+/.test(u)) { toast('Paste a full link, starting with https://'); i.focus(); return; } const host = new URL(u).hostname.replace(/^(www|m)\./, ''); r.videos.push({ id: 'v' + Date.now(), from: { 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'facebook.com': 'Facebook', 'instagram.com': 'Instagram' }[host] ?? host, title: 'New video' }); render(true); }
+  if (a === 'vdel') { r.videos.splice(+t.dataset.i, 1); render(true); }
+  if (a === 'vup') { const i = +t.dataset.i; r.videos.splice(i - 1, 0, r.videos.splice(i, 1)[0]); render(true); }
+  if (a === 'health') healthDialog(t.dataset.id);
+  if (a === 'hdel') { r.health = r.health.filter((x) => x.id !== t.dataset.id); dlg.close(); render(true); }
+  if (a === 'pedigree') pedigreeDialog();
+  if (a === 'notmine') { const was = { whose: r.whose, coWith: r.coWith, livesWith: r.livesWith, stage: r.stage }; setChoice('whose', 'other', { notMine: true, kosWas: was }); }
+  if (a === 'minenow') { const w = r.kosWas ?? { whose: 'mine' }; setChoice('whose', w.whose, { ...w, notMine: false }); }
+  if (a === 'addpup') open(`<form id="pform" class="stack" style="gap:.8rem"><h2>Add a puppy</h2><label>Name<input name="name" required autocomplete="off"></label><div class="pillpick"><label><input type="radio" name="sex" value="Female" checked>♀ Girl</label><label><input type="radio" name="sex" value="Male">♂ Boy</label></div><div class="row"><button class="btn solid">Add</button><button type="button" class="btn line" data-act="close">Cancel</button></div></form>`);
+  if (a === 'make') { const k = t.dataset.k; open(`<form id="mform" class="stack" style="gap:.8rem" data-k="${k}"><h2>Make a dog record</h2><label>Name<input name="name" required value="${esc(r[k + 'Name'])}"></label><label>Owned by<input name="owner" placeholder="The kennel’s name"></label><label>Breed<input name="breed" list="breeds" autocomplete="off"></label><div class="row"><button class="btn solid">Make it</button><button type="button" class="btn line" data-act="close">Cancel</button></div></form>`); }
+  if (a === 'remove') ask({ title: `Remove ${t.dataset.what}?`, body: '<p>It leaves your website for good.</p>', yes: 'Remove', no: 'Keep', danger: true, go: () => toast('Removing is switched off in the prototype') });
+  if (a === 'parentbreed') { r.breed = ''; render(true); }
+});
+function protoTap(p, v) {
+  const r = R();
+  if (p === 'open') { S.open = !S.open; proto(); return; }
+  if (p === 'at') { S.open = false; go(v); return; }
+  if (p === 'kennel') S.kennel = v, S.errs = [], S.sec = '', (W().draft[S.at] || S.at === 'dogs') || (S.at = 'dogs');
+  if (p === 'linked') { r.linked = !!v; if (S.at === 'planned' || S.at === 'gem') r.kosPrices = S.at === 'gem' && !!v; }
+  if (p === 'kosPrices') r.kosPrices = !r.kosPrices;
+  if (p === 'theme') S.theme = v;
+  if (p === 'reset') { S.w = fresh(); S.errs = []; if (!R()) S.at = 'willow'; toast('Back to the samples'); }
+  render(p !== 'kennel');
+}
+function route() {
+  const [id, sec = ''] = location.hash.slice(1).split('-'), was = S.at, from = S.sec;
+  S.at = id === 'dogs' || W().draft[id] ? id : S.at in W().draft || S.at === 'dogs' ? S.at : 'willow'; S.sec = sec;
+  if (S.at !== was) S.errs = [];
+  render();
+  // Into a part: its heading. Back out: the tile it was opened from.
+  if (S.sec) document.getElementById('vh')?.focus({ preventScroll: true }); else if (from && S.at === was) document.getElementById(`t-${from}`)?.focus({ preventScroll: true });
+}
+addEventListener('hashchange', route);
+// A new version of this page keeps what was typed in the old one.
+const start = (d) => { if (d?.shape === SHAPE) S = d; route(); };
+window.claude?.hot?.snapshot?.(() => S);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
