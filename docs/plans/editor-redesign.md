@@ -6,6 +6,9 @@ section 8. The next step is a prototype of
 the editors in `docs/reference/`, with clearly labelled tiles; build from it once the owner
 approves it.
 
+**Scope:** the redesign will eventually cover every screen of the KennelPort Site Manager. These
+three editors (dog, litter, puppy) are the top priority and go live before any others.
+
 **What the owner dislikes today:** a switch *and* a separate section for Co-owned and for
 Outside dog; long walls of help text (25 help lines, about 400 words, on the dog form; 16 and
 about 340 on the litter form).
