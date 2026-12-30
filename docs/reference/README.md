@@ -59,7 +59,7 @@ then one `<script>`; CSS sections start with a `/* Name */` comment line.
   litter and puppy editors`: `Head`, `The tiles`, `Whose dog, Whose litter`, `A switch on its own`, `A choice`, `KennelOS's facts`,
   `Parents`, `Dates as calendar pages`, `Prices as one small table`, `Rows`, `Pedigree`.
 - Script: samples `seed`; what KennelOS owns `OWN`, `locked`; what each choice needs `NEEDS`,
-  and the warning `losing`, `setChoice`; the points to decide `Q`; each record's tiles and views
+  and the warning `losing`, `setChoice`; each record's tiles and views
   `dogPage`, `litterPage`, `pupPage` (lists of `part`), drawn by `recordPage` and `hubTile`; which
   tile holds which field `IN`; `kennelPage`, `dogsPage`; the website card `siteCard`; `save`.
 
@@ -162,7 +162,7 @@ owner's yes. A record opens on its tiles, one phone screen; tapping a tile opens
 view (`#cassius-owner`). Whose dog is asked above the tiles and decides which there are. A bar at the top switches between the examples, a kennel with one breed or two, From
 KennelOS or Added by hand for the record on screen, KennelOS prices, and Auto, Light and Dark.
 Everything is in memory; Start over resets it. "Today" is Dec 18, 2026, as in the portal prototype.
-Numbers in amber mark what the owner is asked to decide (**Read them** lists all eight). Unlike the
+Unlike the
 others it's a whole HTML document, which publishing now needs.
 
 - **Real:** the kennel, Willow, Ziva, Peaches, the Gem litter and its puppies, and that Cassius is
@@ -170,4 +170,4 @@ others it's a whole HTML document, which publishing now needs.
   (dates of birth, weights, colors, health results, registered names, prices, tags, Cassius's color
   and breed). Photos are one drawn dog on six colours.
 - **Beyond the three editors:** a Dogs list (Life stage where Role was) and the two new parts of
-  Kennel details (Breeds, Your country). Families, Website and the rest aren't in it.
+  Kennel details (Breed, Your country). Families, Website and the rest aren't in it.

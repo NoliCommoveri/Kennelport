@@ -3644,3 +3644,7 @@ website").
   missing. A new dog shows only Whose dog until it's answered. Another kennel's dog has no Life stage
   tile. This replaces "every tile from the start" above. Every tile screen and view fits 390x844
   without scrolling, From KennelOS and by hand; 154 checks by script.
+- **The ten open points, answered by the owner** (plan section 8). As built except: a dog's breed is
+  the one KennelOS already sends, so no list of breeds; a litter's breed comes from its parents and
+  can be typed over; the breeder sets her country, starting as United States. The prototype has
+  them, and its numbered points are gone. 155 checks by script.

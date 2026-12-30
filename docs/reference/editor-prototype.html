@@ -680,7 +680,6 @@ details.more > div { padding-top: .5rem; display: grid; gap: .8rem; }
 .ed .tile.pup { overflow: hidden; }
 .kfacts .factgrid { margin: 0; }
 .ed .tile .btn.text { padding: 0; }
-.hub.num .sum { padding-right: 1.6rem; }
 .hub.photo .ph.pic svg { left: auto; right: -.5rem; width: 8.5rem; }
 .hubs > .hub:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 760px) { .hubs > .hub:nth-last-child(2):nth-child(odd) { grid-column: auto; } .hubs > .hub:nth-last-child(2):nth-child(4n+3) { grid-column: span 2; } .hubs > .hub:nth-last-child(2):nth-child(4n+2) { grid-column: span 3; } }
@@ -697,6 +696,7 @@ details.more > div { padding-top: .5rem; display: grid; gap: .8rem; }
   .ed .tile.rec { padding: .55rem .8rem; } .rec .ph.round { width: 3.7rem; height: 3.7rem; } .ed .tile.hub.slim { min-height: 2.6rem; }
   .ed .tile.ask { padding: .5rem .7rem .6rem; } .bento.hubs { gap: .5rem; } .ed .tile.view { padding: .8rem; gap: .75rem; } .prow.par { height: 4.4rem; }
 }
+@media (max-width: 759px) { .view .parents { gap: .6rem; } .view .parents .need-in { padding: .5rem .6rem .2rem; gap: .1rem; } }
 </style>
 </head>
 <body>
@@ -759,42 +759,42 @@ const PARTNERS = [{ id: 'blue', name: 'Bluebird Bostons*' }, { id: 'north', name
 const TAGS = ['Therapy dog', 'Show line', 'Velcro dog', 'First-time mom'];
 const COUNTRIES = ['Canada', 'Czech Republic', 'France', 'Germany', 'Hungary', 'Italy', 'Poland', 'Romania', 'Serbia', 'Spain', 'Ukraine', 'United Kingdom', 'United States'];
 const h = (id, test, result, normal, show, date, url = '') => ({ id, test, result, normal, show, date, url });
-const mkDog = (o) => ({ kind: 'dog', linked: false, sent: [], call: '', sex: '', reg: '', born: '', color: '', weight: '', registry: '', titles: '', breedPick: '', breedText: '', photo: 0, bio: '',
+const mkDog = (o) => ({ kind: 'dog', linked: false, sent: [], call: '', sex: '', reg: '', born: '', color: '', weight: '', registry: '', titles: '', breed: '', photo: 0, bio: '',
   stage: 'breeding', price: '', whose: 'mine', coWith: [], livesWith: '', owner: '', ownerUrl: '', from: 'here', importFrom: '', country: '', offImport: false, offChamp: false,
   sire: '', sireName: '', dam: '', damName: '', health: [], healthShow: 'normal', tags: [], videos: [], show: true, slug: '', anc: {}, ...o });
-const mkLitter = (o) => ({ kind: 'litter', linked: false, sent: [], kosPrices: false, name: '', stage: 'planned', whose: 'mine', breeder: '', breederUrl: '', waitlist: '', line: '', sire: '', sireName: '', dam: '', damName: '',
+const mkLitter = (o) => ({ kind: 'litter', linked: false, sent: [], kosPrices: false, name: '', stage: 'planned', whose: 'mine', breeder: '', breederUrl: '', waitlist: '', line: '', breed: '', sire: '', sireName: '', dam: '', damName: '',
   born: '', ready: '', deposits: '', planLabel: '', expected: '', goingHome: '', priceF: '', priceM: '', fullF: '', fullM: '', depF: '', depM: '', priceNote: '',
   showPrices: true, showPlaced: true, askFull: true, tagged: false, puppies: [], videos: [], photos: 0, show: true, slug: '', ...o });
 const mkPup = (o) => ({ kind: 'pup', linked: false, sent: [], litter: 'gem', name: '', sex: '', collar: '', color: '', status: 'coming_soon', registration: '', registry: '', priceKind: 'litter', price: '', photo: 0, bio: '', moreUrl: '', show: true, slug: '', ...o });
 
 function seed(two) {
-  const B = two ? 'Boston Terrier' : '', F = two ? 'French Bulldog' : '';
+  const B = 'Boston Terrier', F = two ? 'French Bulldog' : B;
   return {
-    kennel: { kind: 'kennel', linked: false, sent: [], breeds: two ? ['Boston Terrier', 'French Bulldog'] : ['Boston Terrier'], home: 'United States' },
-    willow: mkDog({ linked: true, sent: ['breed', 'origin', 'sire'], call: 'Willow', sex: 'Female', reg: 'AK’s Wild at Heart', born: '2023-04-09', color: 'Black & white', weight: '17 lb', registry: 'AKC', breedPick: B, photo: 1,
+    kennel: { kind: 'kennel', linked: false, sent: [], breed: two ? 'Boston Terriers and French Bulldogs' : 'Boston Terrier', home: 'United States' },
+    willow: mkDog({ linked: true, sent: ['origin', 'sire'], call: 'Willow', sex: 'Female', reg: 'AK’s Wild at Heart', born: '2023-04-09', color: 'Black & white', weight: '17 lb', registry: 'AKC', breed: B, photo: 1,
       bio: 'Our mud-puddle girl. Willow loves playing in dirt and mud, and we love her anyway. Mom to the Gem litter.', sire: 'name', sireName: 'Duke of Fern Hollow*', dam: 'ziva',
       health: [h('a', 'Patellas (OFA)', 'Normal', true, true, '2025-05-02', 'https://ofa.org/'), h('b', 'BAER hearing', 'Normal, both ears', true, true, '2023-06-14'), h('c', 'Eyes (CAER)', 'Normal', true, false, '2025-05-02'), h('d', 'Spine X-ray', 'One mild hemivertebra', false, true, '2025-05-02')],
       tags: ['Velcro dog'], videos: [{ id: 'v1', from: 'YouTube', title: 'Willow finds a puddle' }], slug: 'willow',
       anc: { ss: 'Old Oak Baron*', sd: 'Fern Hollow Belle*', sss: 'CH Barrister*', ssd: 'Hazel*', ds: 'Tuxedo Jack*', dd: 'Clementine*', dds: 'Captain*' } }),
-    nala: mkDog({ linked: true, call: 'Nala*', sex: 'Female', reg: 'AK’s Queen of the Porch*', born: '2024-02-20', color: two ? 'Fawn' : 'Brindle & white', weight: '18 lb', registry: 'AKC', breedPick: F, photo: 4,
+    nala: mkDog({ linked: true, call: 'Nala*', sex: 'Female', reg: 'AK’s Queen of the Porch*', born: '2024-02-20', color: two ? 'Fawn' : 'Brindle & white', weight: '18 lb', registry: 'AKC', breed: F, photo: 4,
       bio: 'Nala lives with our friends at Bluebird and visits every summer.', whose: 'coaway', coWith: ['blue'], livesWith: 'blue', health: [h('a', 'Patellas (OFA)', 'Normal', true, true, '2026-03-11')], slug: 'nala' }),
-    cassius: mkDog({ sent: ['origin', 'outside'], call: 'Cassius', sex: 'Male', breedPick: B, photo: 3, color: 'Black & white', whose: 'other', owner: 'Crazy Cry’s', from: 'abroad', country: 'Romania', slug: 'cassius' }),
-    ziva: mkDog({ linked: true, call: 'Ziva', sex: 'Female', reg: 'AK’s Ziva the Brave', born: '2020-08-15', color: 'Black & white', registry: 'AKC', breedPick: B, photo: 5, bio: 'The one who started it all. Calm, square and steady.', stage: 'retired', slug: 'ziva' }),
-    peaches: mkDog({ linked: true, call: 'Peaches', sex: 'Female', reg: 'AK’s Just Peachy', born: '2023-11-30', color: 'Black & white', registry: 'AKC', breedPick: B, photo: 6, bio: 'Peaches doesn’t miss a meal, or a chance to smile for the camera.', slug: 'peaches' }),
-    boone: mkDog({ linked: true, call: 'Boone*', sex: 'Male', reg: 'AK’s Southern Gentleman*', born: '2022-05-04', color: 'Black & white', registry: 'AKC', titles: 'CGC', breedPick: B, photo: 2, bio: 'Our gentleman. Big ears, bigger heart.', slug: 'boone' }),
+    cassius: mkDog({ sent: ['origin', 'outside'], call: 'Cassius', sex: 'Male', breed: B, photo: 3, color: 'Black & white', whose: 'other', owner: 'Crazy Cry’s', from: 'abroad', country: 'Romania', slug: 'cassius' }),
+    ziva: mkDog({ linked: true, call: 'Ziva', sex: 'Female', reg: 'AK’s Ziva the Brave', born: '2020-08-15', color: 'Black & white', registry: 'AKC', breed: B, photo: 5, bio: 'The one who started it all. Calm, square and steady.', stage: 'retired', slug: 'ziva' }),
+    peaches: mkDog({ linked: true, call: 'Peaches', sex: 'Female', reg: 'AK’s Just Peachy', born: '2023-11-30', color: 'Black & white', registry: 'AKC', breed: B, photo: 6, bio: 'Peaches doesn’t miss a meal, or a chance to smile for the camera.', slug: 'peaches' }),
+    boone: mkDog({ linked: true, call: 'Boone*', sex: 'Male', reg: 'AK’s Southern Gentleman*', born: '2022-05-04', color: 'Black & white', registry: 'AKC', titles: 'CGC', breed: B, photo: 2, bio: 'Our gentleman. Big ears, bigger heart.', slug: 'boone' }),
     planned: mkLitter({ linked: true, name: 'Peaches × Bruno*', stage: 'planned', dam: 'peaches', sire: 'name', sireName: 'Bruno*', planLabel: 'Planned pairing', expected: 'Mid-February 2027', goingHome: 'Mid-April 2027', line: 'Peaches’s first litter. We’re hoping for four.',
       priceF: '2800', priceM: '2600', fullF: '800', fullM: '800', depF: '500', depM: '500', slug: 'peaches-bruno' }),
     gem: mkLitter({ linked: true, kosPrices: true, name: 'The Gem litter', stage: 'current', dam: 'willow', sire: 'boone', born: '2026-10-28', ready: '2026-12-23', line: 'Three healthy pups, all bright-eyed and busy.', priceF: '2800', priceM: '2600', fullF: '800', fullM: '800', depF: '500', depM: '500',
       priceNote: 'Prices include first shots and a microchip.', photos: 6, slug: 'gem',
       puppies: [{ id: 'opal' }, { id: 'onyx', name: 'Onyx', sex: 'Male', status: 'placed', photo: 2 }, { id: 'diamond', name: 'Diamond', sex: 'Male', status: 'available', photo: 3 }] }),
-    maple: mkLitter({ name: 'The Maple litter*', stage: 'current', whose: 'other', breeder: 'Oakridge Bostons*', breederUrl: 'https://oakridge.example', waitlist: 'https://oakridge.example/waitlist', dam: 'name', damName: 'Clover*', sire: 'name', sireName: 'Moose*', born: '2026-11-06', ready: '2027-01-01', deposits: '2026-12-26',
+    maple: mkLitter({ name: 'The Maple litter*', stage: 'current', whose: 'other', breeder: 'Oakridge Bostons*', breederUrl: 'https://oakridge.example', waitlist: 'https://oakridge.example/waitlist', dam: 'name', damName: 'Clover*', sire: 'name', sireName: 'Moose*', breed: 'Boston Terrier', born: '2026-11-06', ready: '2027-01-01', deposits: '2026-12-26',
       line: 'We’re raising these two for our friends at Oakridge.', priceF: '2400', priceM: '2400', photos: 3, slug: 'maple', puppies: [{ id: 'm1', name: 'Fern*', sex: 'Female', status: 'available', photo: 4 }, { id: 'm2', name: 'Rusty*', sex: 'Male', status: 'coming_soon', photo: 5 }] }),
     opal: mkPup({ linked: true, name: 'Opal', sex: 'Female', collar: 'Pink', color: 'Black & white', status: 'available', registration: '', registry: 'AKC', photo: 4, bio: 'Our pink-collar girl. Loudest at feeding time and first to find the warm spot.', slug: 'opal' }),
-    new: mkDog({ isNew: true, whose: '' }),
+    new: mkDog({ isNew: true, whose: '', breed: two ? '' : B }),
   };
 }
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const SHAPE = 3;
+const SHAPE = 4;
 const fresh = () => { const w = {}; for (const k of ['one', 'two']) { const s = seed(k === 'two'); w[k] = { saved: s, draft: clone(s) }; } return w; };
 let S = { shape: SHAPE, kennel: 'one', at: 'willow', sec: '', open: false, theme: 'auto', q: true, w: fresh(), errs: [] };
 
@@ -819,11 +819,14 @@ const pic = (n, alt, cls = '') => (n ? `<span class="ph pic p${n} ${cls}" ${alt 
 const sexMark = (s) => (s ? `<span class="sex ${s === 'Female' ? 'f' : 'm'}" role="img" aria-label="${s}">${s === 'Female' ? '♀' : '♂'}</span>` : '');
 const partner = (id) => PARTNERS.find((p) => p.id === id)?.name ?? '';
 const dogs = () => Object.entries(W().saved).filter(([id, r]) => r.kind === 'dog' && (id !== 'new' || r.call));
-// A dog's breed: hers if set, else the kennel's when there's only one, else none (never a guess).
-function breedOf(d) { if (d.breedPick === 'other') return d.breedText.trim(); if (d.breedPick) return d.breedPick; return KEN().breeds.length === 1 ? KEN().breeds[0] : ''; }
+// A dog's breed is its own: KennelOS's, else typed. A new dog starts as the breed all her dogs share, if they do.
+const breedOf = (d) => d.breed.trim();
+const breedsUsed = () => [...new Set(dogs().map(([, d]) => breedOf(d)).filter(Boolean))].sort();
 const parentOf = (r, k) => (r[k] === 'name' ? { name: r[k + 'Name'], typed: true } : r[k] ? { id: r[k], name: saved(r[k])?.call, dog: saved(r[k]) } : null);
-const parentBreed = (p) => (!p ? null : p.dog ? breedOf(p.dog) : KEN().breeds.length === 1 ? KEN().breeds[0] : '');
+const parentBreed = (p) => (!p ? null : p.dog ? breedOf(p.dog) : '');
+// A litter's breed: hers if she typed one, else worked out from the parents.
 function litterBreed(l) {
+  if (l.breed.trim()) return { breed: l.breed.trim(), own: true };
   const ps = ['dam', 'sire'].map((k) => parentOf(l, k)), bs = ps.map(parentBreed);
   if (bs.some((b) => b === null)) return { breed: '', why: 'Shows once it has both parents.' };
   const i = bs.findIndex((b) => !b);
@@ -833,14 +836,14 @@ function litterBreed(l) {
 const originTag = (d) => { const c = d.country.trim(), home = KEN().home.trim().toLowerCase(); if (d.from === 'import') { const f = d.importFrom.trim() || c; return 'Import' + (f ? ` • ${f}` : ''); } if (d.from === 'abroad' && c && home && c.toLowerCase() !== home) return `Foreign • ${c}`; return ''; };
 
 // ---------- What KennelOS owns ----------
-const OWN = { dog: ['call', 'sex', 'reg', 'born', 'color', 'registry', 'titles', 'stage', 'whose', 'coWith', 'livesWith'], litter: ['stage', 'dam', 'sire', 'born', 'ready', 'deposits', 'expected'], pup: ['name', 'sex', 'collar', 'color', 'status', 'registration', 'registry'], kennel: [] };
+const OWN = { dog: ['call', 'breed', 'sex', 'reg', 'born', 'color', 'registry', 'titles', 'stage', 'whose', 'coWith', 'livesWith'], litter: ['stage', 'dam', 'sire', 'born', 'ready', 'deposits', 'expected'], pup: ['name', 'sex', 'collar', 'color', 'status', 'registration', 'registry'], kennel: [] };
 const PRICES = ['priceF', 'priceM', 'fullF', 'fullM', 'depF', 'depM'];
 function locked(r, f) {
   if (!r.linked) return false;
   if (OWN[r.kind].includes(f)) return !(r.kind === 'dog' && f === 'whose' && r.notMine);
   if (r.kind === 'litter' && r.kosPrices && PRICES.includes(f)) return true;
   const s = r.sent;
-  return (f === 'breed' && s.includes('breed')) || (f === 'from' && s.includes('origin')) || (['sire', 'dam'].includes(f) && s.includes(f)) || (['owner', 'ownerUrl'].includes(f) && s.includes('outside'));
+  return (f === 'from' && s.includes('origin')) || (['sire', 'dam'].includes(f) && s.includes(f)) || (['owner', 'ownerUrl'].includes(f) && s.includes('outside'));
 }
 
 // ---------- Choices: what each answer needs. Leaving one clears what the next has no place for ----------
@@ -851,15 +854,15 @@ const LSTAGE = { planned: ['Planned', 'cal'], current: ['Born', 'paw'], past: ['
 const PSTAT = { available: ['Available', 'check'], placed: ['Placed', 'heart'], staying: ['Joining our program', 'home'], coming_soon: ['Still deciding', 'clock'], hidden: ['Hidden', 'lock'] };
 const PREADS = { available: 'Available', placed: 'Reserved', staying: 'Joining our program', coming_soon: 'Still deciding' };
 const NEEDS = {
-  dog: { whose: { co: ['coWith'], coaway: ['livesWith', 'coWith'], other: ['owner', 'ownerUrl'] }, stage: { for_sale: ['price'] }, from: { import: ['importFrom', 'country'], abroad: ['country'] }, breedPick: { other: ['breedText'] }, sire: { name: ['sireName'] }, dam: { name: ['damName'] } },
+  dog: { whose: { co: ['coWith'], coaway: ['livesWith', 'coWith'], other: ['owner', 'ownerUrl'] }, stage: { for_sale: ['price'] }, from: { import: ['importFrom', 'country'], abroad: ['country'] }, sire: { name: ['sireName'] }, dam: { name: ['damName'] } },
   litter: { whose: { other: ['breeder', 'breederUrl', 'waitlist'] }, stage: { planned: ['planLabel', 'expected', 'goingHome'], current: ['born', 'ready', 'deposits'], past: ['born', 'ready'] }, sire: { name: ['sireName'] }, dam: { name: ['damName'] } },
   pup: { priceKind: { own: ['price'] } }, kennel: {},
 };
-const LABEL = { call: 'Call name', sex: 'Sex', reg: 'Registered name', born: 'Born', color: 'Color', weight: 'Weight', registry: 'Registry', titles: 'Titles', breedPick: 'Breed', breedText: 'Breed', photo: 'Photo', bio: 'About', stage: 'Life stage', price: 'Asking price', whose: 'Whose dog', coWith: 'Co-owned with', livesWith: 'Lives with', owner: 'Owned by', ownerUrl: 'Their website', from: 'Where it’s from', importFrom: 'Imported from', country: 'Country of origin', offImport: 'Import-descended', offChamp: 'Champion-descended', sire: 'Sire', sireName: 'Sire’s name', dam: 'Dam', damName: 'Dam’s name', health: 'Health', healthShow: 'Health results shown', tags: 'Tags', videos: 'Videos', show: 'Show on my website', slug: 'Web address',
-  name: 'Name', breeder: 'Bred by', breederUrl: 'Their website', waitlist: 'Waitlist link', line: 'A line about the litter', ready: 'Ready to go home', deposits: 'Deposits open', planLabel: 'Small label', expected: 'Expected', goingHome: 'Going home', priceF: 'Price, girls', priceM: 'Price, boys', fullF: 'Full registration, girls', fullM: 'Full registration, boys', depF: 'Deposit, girls', depM: 'Deposit, boys', priceNote: 'Note under the prices', showPrices: 'Show prices', showPlaced: 'Show placed puppies', askFull: 'Ask about full registration', tagged: 'Show tagged photos', puppies: 'Puppies', collar: 'Collar', status: 'Status', registration: 'Registration', priceKind: 'Price', moreUrl: 'More photos link', breeds: 'Breeds', home: 'Your country' };
+const LABEL = { call: 'Call name', sex: 'Sex', reg: 'Registered name', born: 'Born', color: 'Color', weight: 'Weight', registry: 'Registry', titles: 'Titles', breed: 'Breed', photo: 'Photo', bio: 'About', stage: 'Life stage', price: 'Asking price', whose: 'Whose dog', coWith: 'Co-owned with', livesWith: 'Lives with', owner: 'Owned by', ownerUrl: 'Their website', from: 'Where it’s from', importFrom: 'Imported from', country: 'Country of origin', offImport: 'Import-descended', offChamp: 'Champion-descended', sire: 'Sire', sireName: 'Sire’s name', dam: 'Dam', damName: 'Dam’s name', health: 'Health', healthShow: 'Health results shown', tags: 'Tags', videos: 'Videos', show: 'Show on my website', slug: 'Web address',
+  name: 'Name', breeder: 'Bred by', breederUrl: 'Their website', waitlist: 'Waitlist link', line: 'A line about the litter', ready: 'Ready to go home', deposits: 'Deposits open', planLabel: 'Small label', expected: 'Expected', goingHome: 'Going home', priceF: 'Price, girls', priceM: 'Price, boys', fullF: 'Full registration, girls', fullM: 'Full registration, boys', depF: 'Deposit, girls', depM: 'Deposit, boys', priceNote: 'Note under the prices', showPrices: 'Show prices', showPlaced: 'Show placed puppies', askFull: 'Ask about full registration', tagged: 'Show tagged photos', puppies: 'Puppies', collar: 'Collar', status: 'Status', registration: 'Registration', priceKind: 'Price', moreUrl: 'More photos link', home: 'Your country' };
 const label = (r, f) => (r.kind === 'litter' ? { stage: 'Stage', whose: 'Whose litter' }[f] : r.kind === 'pup' ? { price: 'Its own price' }[f] : r.kind === 'dog' && f === 'country' && r.from === 'abroad' ? 'Country' : null) ?? LABEL[f] ?? f;
 const shown = (r, f) => { const v = r[f]; if (f === 'coWith') return v.map(partner).join(', '); if (f === 'livesWith') return partner(v); if (f === 'price') return usd(v); if (['born', 'ready', 'deposits'].includes(f)) return dLong(v); return String(v); };
-const optName = (r, f, v) => (f === 'whose' ? (r.kind === 'litter' ? { mine: 'My litter', other: 'Another kennel’s' }[v] : WHOSE[v]?.[0]) : f === 'stage' ? (r.kind === 'litter' ? LSTAGE : STAGES)[v]?.[0] : f === 'from' ? FROM[v] : f === 'priceKind' ? { litter: 'the litter’s price', own: 'its own price' }[v] : f === 'breedPick' ? (v === 'other' ? 'another breed' : v || KEN().breeds[0]) : f === 'sire' || f === 'dam' ? (v === 'name' ? 'a dog not on your site' : v ? saved(v)?.call : 'no ' + f) : v) ?? 'this';
+const optName = (r, f, v) => (f === 'whose' ? (r.kind === 'litter' ? { mine: 'My litter', other: 'Another kennel’s' }[v] : WHOSE[v]?.[0]) : f === 'stage' ? (r.kind === 'litter' ? LSTAGE : STAGES)[v]?.[0] : f === 'from' ? FROM[v] : f === 'priceKind' ? { litter: 'the litter’s price', own: 'its own price' }[v] : f === 'sire' || f === 'dam' ? (v === 'name' ? 'a dog not on your site' : v ? saved(v)?.call : 'no ' + f) : v) ?? 'this';
 const OUT_STAGES = ['breeding', 'retired', 'remembered'];
 
 function losing(r, f, v) {
@@ -881,25 +884,12 @@ function setChoice(f, v, extra) {
   ask({ title: `Change to ${to}?`, body: `<p>This clears:</p><ul class="goes">${gone.map((g) => `<li><b>${esc(g.name)}</b>${esc(g.was)}</li>`).join('')}</ul>`, yes: 'Change and clear', no: `Keep ${from}`, danger: true, go: () => go(gone), stay: () => render(true) });
 }
 
-// ---------- The owner's decisions shown in the page ----------
-const Q = [
-  ['Whose dog comes first, and picks the tiles', 'Mine, Co-owned or Another kennel’s, on the first screen. Co-owned adds a Co-owner tile, where she says who it lives with. Another kennel’s adds Its owner and drops Life stage, since that dog is never in her groups. A new dog shows no other tiles until she answers. On a dog from KennelOS the answer is fixed, except “Not my dog?”, for a puppy she sold and wants to feature.'],
-  ['Breeds, one or several', 'Kennel details takes a list. With one breed, a dog follows it unless hers differs. With several, she picks each dog’s, and one with none picked shows none. When she adds a second breed, the dogs she has keep the first.'],
-  ['A litter’s breed comes from its parents', 'Never typed. Two different breeds read “Boston Terrier × French Bulldog”. If a parent’s breed isn’t known, none shows. The family’s portal uses the litter’s breed too.'],
-  ['Where is this dog from?', 'Here, Imported or Lives abroad. Imported reads “Import • Romania”; Lives abroad reads “Foreign • Romania”.'],
-  ['Your country', 'Foreign needs the kennel’s own country to compare with. Until it’s set, no dog reads Foreign.'],
-  ['Sire lists only boys, Dam only girls', 'Today both lists offer every dog.'],
-  ['A Past litter puts its prices away', 'Its website page shows none, so the tile goes. Nothing is cleared: they’re back if the stage goes back to Born.'],
-  ['On your website, beside the editor', 'A small card of how it reads, always there on a computer and behind See it on a phone. It stands in for most of the help text.'],
-];
-const q = (n) => `<button type="button" class="q" data-act="q" data-n="${n}" aria-label="To decide, ${n}: ${esc(Q[n - 1][0])}">${n}</button>`;
-
 // ---------- Pieces ----------
 const errOf = (f) => S.errs.find((e) => e.f === f);
 const errLine = (f) => (errOf(f) ? `<span class="err" id="e-${f}">${esc(errOf(f).t)}</span>` : '');
 // One part of a record: a tile on the record's first screen, and the view it opens.
 const part = (k, tone, ic, title, body, { n = '', sum = '', vis = '', lock = false, to = '' } = {}) => ({ k, tone, ic, title, body, n, sum, vis, lock, to });
-const box = (tone, ic, title, body, n = '') => `<section class="tile ${tone}"><div class="thead"><span class="ico">${icon(ic)}</span><h2>${title}</h2>${n ? q(n) : ''}</div>${body}</section>`;
+const box = (tone, ic, title, body) => `<section class="tile ${tone}"><div class="thead"><span class="ico">${icon(ic)}</span><h2>${title}</h2></div>${body}</section>`;
 const input = (f, lab, { half, type = 'text', hint, ph = '', list, mode } = {}) => `<div class="fld ${half ? 'half' : ''} ${errOf(f) ? 'bad' : ''}"><label for="f-${f}">${lab}</label><input id="f-${f}" data-f="${f}" type="${type}" value="${esc(R()[f])}" ${ph ? `placeholder="${esc(ph)}"` : ''} ${list ? `list="${list}"` : ''} ${mode ? `inputmode="${mode}"` : ''} ${errOf(f) ? `aria-invalid="true" aria-describedby="e-${f}"` : ''} autocomplete="off">${errLine(f)}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
 const area = (f, lab, ph = '') => `<div class="fld"><label for="f-${f}">${lab}</label><textarea id="f-${f}" data-f="${f}" placeholder="${esc(ph)}">${esc(R()[f])}</textarea></div>`;
 const money = (f, lab) => `<span class="money"><input id="f-${f}" data-f="${f}" data-num inputmode="numeric" value="${esc(R()[f])}" aria-label="${esc(lab)}" autocomplete="off"></span>`;
@@ -927,12 +917,12 @@ function parentPart(tone, r) {
     if (lock) return `<div class="fld">${row}</div>`;
     const list = dogs().filter(([id, d]) => id !== S.at && (d.sex === want || r[k] === id));
     return `<div class="fld">${row}<label class="sr" for="f-${k}">${role}</label><select id="f-${k}" data-choice="${k}"><option value="">Choose the ${role.toLowerCase()}…</option>${list.map(([id, d]) => `<option value="${id}" ${r[k] === id ? 'selected' : ''}>${esc(d.call)}</option>`).join('')}<option value="name" ${r[k] === 'name' ? 'selected' : ''}>A dog not on your site…</option></select>
-      ${r[k] === 'name' ? needs(`<div class="fld"><label for="f-${k}Name">${role}’s name</label><input id="f-${k}Name" data-f="${k}Name" value="${esc(r[k + 'Name'])}" autocomplete="off"></div>${r[k + 'Name'].trim() ? `<button type="button" class="btn text small" style="justify-self:start" data-act="make" data-k="${k}">Make a dog record</button>` : ''}`) : ''}</div>`;
+      ${r[k] === 'name' ? needs(`<div class="fld"><input id="f-${k}Name" aria-label="${role}’s name" placeholder="${role}’s name" data-f="${k}Name" value="${esc(r[k + 'Name'])}" autocomplete="off"></div>${r[k + 'Name'].trim() ? `<button type="button" class="btn text small" style="justify-self:start" data-act="make" data-k="${k}">Make a dog record</button>` : ''}`) : ''}</div>`;
   };
   const both = ['dam', 'sire'], lk = both.filter((k) => locked(r, k)), mine = both.filter((k) => !locked(r, k));
   const pd = parentOf(r, 'dam'), ps = parentOf(r, 'sire'), names = [pd?.name, ps?.name].filter(Boolean);
   return part('parents', tone, 'tree', 'Parents', `${lk.length ? kos(`<div class="parents">${lk.map(one).join('')}</div>`) : ''}${mine.length ? `<div class="parents">${mine.map(one).join('')}</div>` : ''}
-    ${r.kind === 'litter' ? `<hr class="sep">${live('litterBreed')}` : `<button type="button" class="btn line" data-act="pedigree">${icon('tree')}See its pedigree</button>`}`, { n: r.kind === 'litter' ? 3 : lk.length === 2 ? '' : 6, lock: lk.length === 2, sum: names.length ? esc(names.join(' × ')) : 'Not set', vis: names.length ? `<span class="duo">${pic(pd?.dog?.photo ?? 0, '', 'round')}${pic(ps?.dog?.photo ?? 0, '', 'round')}</span>` : '' });
+    ${r.kind === 'litter' ? `<hr class="sep"><div class="fld"><label for="f-breed">Breed</label><input id="f-breed" data-f="breed" value="${esc(litterBreed(r).breed)}" list="breeds" autocomplete="off"></div>${live('litterBreed')}` : `<button type="button" class="btn line" data-act="pedigree">${icon('tree')}See its pedigree</button>`}`, { lock: lk.length === 2, sum: names.length ? esc(names.join(' × ')) : 'Not set', vis: names.length ? `<span class="duo">${pic(pd?.dog?.photo ?? 0, '', 'round')}${pic(ps?.dog?.photo ?? 0, '', 'round')}</span>` : '' });
 }
 
 // Lines that follow the typing.
@@ -944,8 +934,8 @@ const LIVE = {
     if (d.from === 'abroad' && !t) return says(`${esc(c)} is your own country, so its page won’t say Foreign.`, true);
     return says(`Its page reads <b>${esc(t)}</b>`); },
   place: (d) => says(esc(placeOf(d)), !d.show),
-  breed: (d) => (breedOf(d) ? '' : says('No breed picked, so its page shows none.', true)),
-  litterBreed: (l) => { const b = litterBreed(l); return b.breed ? says(`Breed: <b>${esc(b.breed)}</b>`, false, 'paw') : says(`${esc(b.why)}${KEN().breeds.length > 1 || b.open || b.fix ? ' No breed shows until then.' : ''}`, true) + (b.open ? `<a class="btn text small" href="#${b.open}">Open ${esc(saved(b.open).call)}</a>` : ''); },
+  breed: (d) => (breedOf(d) ? '' : says('No breed, so its page shows none.', true)),
+  litterBreed: (l) => { const b = litterBreed(l); return b.own ? (litterBreed({ ...l, breed: '' }).breed ? '<button type="button" class="btn text small" data-act="parentbreed">Use the parents’ breed</button>' : '') : b.breed ? '<p class="hint">From the parents. Type over it to change it.</p>' : says(`${esc(b.why)} Type the breed, or none shows.`, true); },
   range: (l) => says(priceRange(l), !l.showPrices && false, 'dollar'),
   pupPrice: (p) => says(`Reads <b>${esc(pupPrice(p))}</b>`, false, 'dollar'),
 };
@@ -971,13 +961,10 @@ function pupPrice(p) { const l = saved(p.litter); if (!l.showPrices) return 'Con
 
 // ---------- The dog ----------
 function dogPage(r) {
-  const L = (f) => locked(r, f), nm = r.call || 'New dog', K = KEN().breeds;
-  const pick = r.breedPick && r.breedPick !== 'other' && !K.includes(r.breedPick) ? 'other' : r.breedPick;
-  const cur = K.length === 1 && !pick ? K[0] : pick;
-  const breedField = L('breed') ? '' : `<div class="fld"><div class="row"><span class="lab">Breed</span>${q(2)}</div><div class="pillpick" role="group" aria-label="Breed">${K.map((b) => `<button type="button" id="o-breed-${esc(b)}" data-choose="breedPick" data-v="${esc(b)}" aria-pressed="${cur === b}">${esc(b)}</button>`).join('')}<button type="button" id="o-breed-other" data-choose="breedPick" data-v="other" aria-pressed="${cur === 'other'}">Another breed</button></div>${pick === 'other' ? needs(input('breedText', 'Which breed?')) : ''}${live('breed')}</div>`;
+  const L = (f) => locked(r, f), nm = r.call || 'New dog';
   const about = L('call')
-    ? kos(facts([['Call name', r.call], ['Sex', r.sex], ['Registered name', r.reg, 1], ['Born', dLong(r.born)], ['Color', r.color], ['Registry', r.registry], ['Titles', r.titles], ...(L('breed') ? [['Breed', breedOf(r), 1]] : [])])) + `<hr class="sep">${breedField}<div class="fgrid">${input('weight', 'Weight', { ph: '17 lb' })}</div>`
-    : `<div class="fgrid">${input('call', 'Call name')}<div>${seg('sex', [['Female', '♀ Girl'], ['Male', '♂ Boy']], 'Sex')}</div>${input('reg', 'Registered name')}${input('born', 'Born', { half: 1, type: 'date' })}${input('weight', 'Weight', { half: 1, ph: '17 lb' })}${input('color', 'Color', { half: 1 })}${input('registry', 'Registry', { half: 1, ph: 'AKC' })}${input('titles', 'Titles', { ph: 'CH, CGC' })}</div>${breedField}`;
+    ? kos(facts([['Call name', r.call], ['Sex', r.sex], ['Registered name', r.reg, 1], ['Born', dLong(r.born)], ['Color', r.color], ['Registry', r.registry], ['Titles', r.titles], ['Breed', breedOf(r), 1]])) + `<hr class="sep"><div class="fgrid">${input('weight', 'Weight', { ph: '17 lb' })}</div>`
+    : `<div class="fgrid">${input('call', 'Call name')}<div>${seg('sex', [['Female', '♀ Girl'], ['Male', '♂ Boy']], 'Sex')}</div>${input('reg', 'Registered name')}${input('breed', 'Breed', { list: 'breeds' })}${input('born', 'Born', { half: 1, type: 'date' })}${input('weight', 'Weight', { half: 1, ph: '17 lb' })}${input('color', 'Color', { half: 1 })}${input('registry', 'Registry', { half: 1, ph: 'AKC' })}${input('titles', 'Titles', { ph: 'CH, CGC' })}</div>${live('breed')}`;
 
   const co = () => `<div class="fld"><span class="lab">Co-owned with</span><div class="pillpick">${PARTNERS.map((p) => `<label><input type="checkbox" id="co-${p.id}" data-multi="coWith" value="${p.id}" ${r.coWith.includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('')}</div></div>`;
   const livesIn = () => `<div class="fld"><label for="f-livesWith">Lives with</label><select id="f-livesWith" data-f="livesWith"><option value="">Choose a kennel…</option>${PARTNERS.map((p) => `<option value="${p.id}" ${r.livesWith === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>`;
@@ -1000,9 +987,9 @@ function dogPage(r) {
     : seg('from', Object.entries(FROM)) + (r.from === 'import' ? needs(input('importFrom', 'Imported from', { list: 'countries' }) + cfield('Country of origin', 'Only if it’s different.')) : r.from === 'abroad' ? needs(cfield('Country')) : '') + live('origin') + outs;
 
   const seen = r.health.filter((x) => healthSeen(r, x)).length;
-  return { ask: 'Whose dog?', askN: 1, top, head: headCard(pic(r.photo, nm, 'round'), nm, r.sex, esc([breedOf(r) || (r.isNew ? '' : 'No breed picked'), age(r.born)].filter(Boolean).join(' · ')), r.whose ? placeOf(r) : 'Say whose dog this is, then fill in the rest.', onoff()),
+  return { ask: 'Whose dog?', top, head: headCard(pic(r.photo, nm, 'round'), nm, r.sex, esc([breedOf(r) || (r.isNew ? '' : 'No breed'), age(r.born)].filter(Boolean).join(' · ')), r.whose ? placeOf(r) : 'Say whose dog this is, then fill in the rest.', onoff()),
     parts: !r.whose ? [] : [
-      part('about', '', 'paw', 'About', about, { lock: L('call'), sum: esc(r.isNew && !r.call ? 'Name, sex, breed' : [r.color, r.weight].filter(Boolean).join(' · ') || breedOf(r)), n: L('breed') ? '' : 2 }),
+      part('about', '', 'paw', 'About', about, { lock: L('call'), sum: esc(r.isNew && !r.call ? 'Name, sex, breed' : [r.color, r.weight].filter(Boolean).join(' · ') || breedOf(r)) }),
       part('photo', 'photo', 'camera', 'Photo and story', thumbs() + area('bio', 'About', `What makes ${r.call || 'this dog'} special?`) + videos(), { vis: r.photo, sum: r.photo ? r.bio ? (r.videos.length ? `${r.videos.length} video${r.videos.length > 1 ? 's' : ''}` : 'Written') : 'No story yet' : 'Add a photo' }),
       ...(r.whose === 'co' || r.whose === 'coaway' ? [part('co', 'tint', 'people', 'Co-owner', coBody, { lock: L('whose'), sum: esc(shown(r, 'coWith') || partner(r.livesWith) || 'Say who') })] : []),
       ...(r.whose === 'other' ? [part('owner', 'green', 'people', 'Its owner', ownBody, { lock: L('owner'), sum: esc(r.owner || 'Say who') })] : []),
@@ -1010,7 +997,7 @@ function dogPage(r) {
       ...(r.whose === 'other' ? [] : [part('stage', 'green', STAGES[r.stage][1], 'Life stage', stage, { lock: L('stage'), sum: STAGES[r.stage][0] + (r.stage === 'for_sale' && r.price ? `, ${usd(r.price)}` : '') })]),
       parentPart('band', r),
       part('health', '', 'shield', 'Health', healthTile(r), { sum: r.health.length ? `${seen} of ${r.health.length} on your site` : 'No results yet' }),
-      part('from', 'tint', 'plane', 'Where it’s from', from, { n: 4, lock: L('from'), sum: esc(originTag(r) || FROM[r.from]) }),
+      part('from', 'tint', 'plane', 'Where it’s from', from, { lock: L('from'), sum: esc(originTag(r) || FROM[r.from]) }),
       part('tags', 'band', 'tag', 'Tags', `<div class="pillpick">${TAGS.map((t, i) => `<label><input type="checkbox" id="tag-${i}" data-multi="tags" value="${esc(t)}" ${r.tags.includes(t) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div>`, { sum: r.tags.length ? esc(r.tags.join(', ')) : 'None' }),
       last(r, 'this dog', r.call),
     ] };
@@ -1047,7 +1034,7 @@ function litterPage(r) {
       part('stage', 'green', LSTAGE[r.stage][1], 'Stage and dates', stage, { lock: L('stage'), vis: r.stage === 'planned' ? '' : calPage(r.born), sum: r.stage === 'planned' ? `Planned${r.expected ? `, ${esc(r.expected)}` : ''}` : `${LSTAGE[r.stage][0]}${r.stage === 'current' && r.born ? ` ${dShort(r.born)}` : ''}` }),
       ...(r.stage !== 'planned' || pups.length ? [part('puppies', 'band', 'paw', 'Puppies', pupTile, { vis: pups.length ? `<span class="duo">${pups.slice(0, 4).map((p) => pic(p.photo, '', 'round')).join('')}</span>` : '', sum: pups.length ? `${pups.length}, ${pups.filter((p) => p.status === 'available').length} available` : 'None yet' })] : []),
       parentPart(r.stage === 'planned' ? 'band' : '', r),
-      ...(r.stage === 'past' ? [] : [part('prices', 'tint', 'dollar', 'Prices', prices, { n: 7, lock: L('priceF') && r.showPrices, sum: priceRange(r).replace(/Reads |<\/?b>/g, '') })]),
+      ...(r.stage === 'past' ? [] : [part('prices', 'tint', 'dollar', 'Prices', prices, { lock: L('priceF') && r.showPrices, sum: priceRange(r).replace(/Reads |<\/?b>/g, '') })]),
       part('name', r.stage === 'planned' ? '' : 'tint', 'pages', 'Name', `${input('name', 'Name')}${area('line', 'A line about the litter')}`, { sum: r.line ? esc(r.line) : 'Add a line about it' }),
       part('see', r.stage === 'planned' ? 'band' : '', 'eye', 'Families can see', `<div class="swlist">${fam.join('')}</div>`, { sum: `${on.filter(Boolean).length} of ${on.length} on` }),
       part('photo', 'photo', 'camera', 'Photos and videos', `${r.photos ? `<div class="gallery">${Array.from({ length: r.photos }, (_, i) => pic(i % 6 + 1)).join('')}</div>` : ''}<button type="button" class="btn line" data-act="toast" data-msg="Opens Photos, to choose this litter’s">Choose photos</button>${videos()}`, { vis: r.photos ? dam?.dog?.photo || 5 : 0, sum: r.photos ? `${r.photos} photos` : 'None yet' }),
@@ -1091,21 +1078,20 @@ function siteCard(r) {
   const l = saved(r.litter), b = litterBreed(l).breed;
   return `<div class="pcard">${pic(r.photo, '')}<div class="body">${r.status === 'hidden' ? '' : `<span class="otag ${r.status === 'available' ? '' : 'warn'}">${PREADS[r.status]}</span>`}<h3>${esc(r.name || 'Name')}</h3><p class="muted">${esc([b, r.sex].filter(Boolean).join(' · '))}</p><ul class="plain">${[r.collar && `${r.collar} collar`, r.color, `${r.registration === 'full' ? 'Full' : 'Limited'} registration`].filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${r.status === 'available' ? `<p><b>${esc(pupPrice(r))}</b></p>` : ''}</div></div><p class="where small ${r.status === 'hidden' ? 'off' : ''}">${r.status === 'hidden' ? 'Not on your website.' : 'On its litter’s page, and its own.'}</p>${b ? `<p class="where small">In its family’s portal: ${esc(b)}</p>` : ''}`;
 }
-const side = () => `<section class="side site" aria-label="On your website"><div class="between"><p class="cap">On your website</p>${q(8)}</div><div data-live="site">${siteCard(R())}</div></section>`;
+const side = () => `<section class="side site" aria-label="On your website"><div class="between"><p class="cap">On your website</p></div><div data-live="site">${siteCard(R())}</div></section>`;
 LIVE.site = siteCard;
 
-// ---------- Kennel details (breeds and country only) and the Dogs list ----------
+// ---------- Kennel details (breed and country only) and the Dogs list ----------
 function kennelPage(r) {
-  const n = (b) => dogs().filter(([, d]) => breedOf(d) === b).length;
-  return `<section class="sec sand bleed"><span class="eyebrow">A-K Boston Terriers</span><h1 style="font-size:1.9rem">Kennel details</h1><p class="small muted">Only the two parts that are new.</p></section>
+  return `<section class="sec sand bleed"><span class="eyebrow">A-K Boston Terriers</span><h1 style="font-size:1.9rem">Kennel details</h1><p class="small muted">Only the two lines this changes.</p></section>
     <div class="ed ken" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))">
-      ${box('', 'paw', 'Breeds', `<ul class="rows">${r.breeds.map((b, i) => `<li><span class="ico">${icon('paw')}</span><span class="main" style="cursor:default"><b>${esc(b)}</b><small>${n(b)} dog${n(b) === 1 ? '' : 's'}</small></span>${r.breeds.length > 1 ? `<button type="button" class="ibtn" data-act="breeddel" data-i="${i}" aria-label="Remove ${esc(b)}">${icon('x')}</button>` : ''}</li>`).join('')}</ul><div class="addline"><input id="b-new" aria-label="Add a breed" placeholder="Add a breed"><button type="button" class="btn line" data-act="breedadd">Add</button></div>${says(r.breeds.length === 1 ? 'Every dog is this breed unless you say otherwise.' : 'You pick each dog’s breed on its own screen.', false, 'paw')}`, 2)}
-      ${box('tint', 'globe', 'Your country', input('home', 'Country', { list: 'countries' }) + `<p class="hint">A dog living anywhere else reads Foreign.</p>`, 5)}
+      ${box('', 'paw', 'What you breed', input('breed', 'Breed') + '<p class="hint">Said about your kennel. Each dog has its own breed.</p>')}
+      ${box('tint', 'globe', 'Your country', input('home', 'Country', { list: 'countries' }) + `<p class="hint">A dog living anywhere else reads Foreign.</p>`)}
     </div>`;
 }
 function dogsPage() {
   const row = (href, p, t, s) => `<a class="prow" href="#${href}">${pic(p, '')}<span class="lab"><span>${esc(t)}<small>${esc(s)}</small></span><span class="chev">${icon('chev')}</span></span></a>`;
-  const line = (d) => [d.whose === 'other' ? d.owner || 'Another kennel’s' : STAGES[d.stage][0], d.whose === 'coaway' && 'co-owned', KEN().breeds.length > 1 && (breedOf(d) || 'no breed')].filter(Boolean).join(' · ');
+  const line = (d) => [d.whose === 'other' ? d.owner || 'Another kennel’s' : STAGES[d.stage][0], d.whose === 'coaway' && 'co-owned', breedsUsed().length > 1 && (breedOf(d) || 'no breed')].filter(Boolean).join(' · ');
   const all = dogs(), mine = all.filter(([, d]) => d.whose !== 'other'), other = all.filter(([, d]) => d.whose === 'other');
   return `<section class="sec sand bleed"><span class="eyebrow">A-K Boston Terriers</span><h1 style="font-size:1.9rem">Dogs and litters</h1></section>
     <div class="between"><h2>Litters</h2></div><div class="prows">${['gem', 'planned', 'maple'].map((k) => row(k, saved(saved(k).dam)?.photo || 5, saved(k).name, LSTAGE[saved(k).stage][0] + (saved(k).whose === 'other' ? ` · ${saved(k).breeder}` : ''))).join('')}</div>
@@ -1116,23 +1102,23 @@ function dogsPage() {
 // ---------- A record's first screen, and one part of it ----------
 // Which part holds which fields, to mark what's changed and open the one that needs her.
 const IN = {
-  dog: { about: ['call', 'sex', 'reg', 'born', 'color', 'weight', 'registry', 'titles', 'breedPick', 'breedText'], photo: ['photo', 'bio', 'videos'], co: ['coWith', 'livesWith'], owner: ['owner', 'ownerUrl'], stage: ['stage', 'price'], parents: ['sire', 'sireName', 'dam', 'damName'], health: ['health', 'healthShow'], from: ['from', 'importFrom', 'country', 'offImport', 'offChamp'], tags: ['tags'], address: ['slug'] },
-  litter: { stage: ['stage', 'born', 'ready', 'deposits', 'planLabel', 'expected', 'goingHome'], puppies: ['puppies'], parents: ['sire', 'sireName', 'dam', 'damName'], prices: ['showPrices', ...PRICES, 'priceNote'], name: ['name', 'line'], see: ['showPlaced', 'askFull', 'tagged'], photo: ['videos'], breeder: ['breeder', 'breederUrl', 'waitlist'], address: ['slug'] },
+  dog: { about: ['call', 'sex', 'reg', 'born', 'color', 'weight', 'registry', 'titles', 'breed'], photo: ['photo', 'bio', 'videos'], co: ['coWith', 'livesWith'], owner: ['owner', 'ownerUrl'], stage: ['stage', 'price'], parents: ['sire', 'sireName', 'dam', 'damName'], health: ['health', 'healthShow'], from: ['from', 'importFrom', 'country', 'offImport', 'offChamp'], tags: ['tags'], address: ['slug'] },
+  litter: { stage: ['stage', 'born', 'ready', 'deposits', 'planLabel', 'expected', 'goingHome'], puppies: ['puppies'], parents: ['sire', 'sireName', 'dam', 'damName', 'breed'], prices: ['showPrices', ...PRICES, 'priceNote'], name: ['name', 'line'], see: ['showPlaced', 'askFull', 'tagged'], photo: ['videos'], breeder: ['breeder', 'breederUrl', 'waitlist'], address: ['slug'] },
   pup: { status: ['status'], photo: ['photo', 'bio', 'moreUrl'], about: ['name', 'sex', 'collar', 'color'], price: ['priceKind', 'price'], registration: ['registration', 'registry'], address: ['slug'] },
 };
 const partOf = (r, f) => Object.entries(IN[r.kind] ?? {}).find(([, l]) => l.includes(f))?.[0] ?? '';
 const touched = (r, k) => (IN[r.kind][k] ?? []).some((f) => JSON.stringify(r[f]) !== JSON.stringify(saved(S.at)[f]));
 function hubTile(r, p) {
   const bad = S.errs.find((e) => partOf(r, e.f) === p.k), mark = bad ? '<span class="mk bad">Needs you</span>' : touched(r, p.k) ? '<span class="mk">Changed</span>' : p.lock ? `<span class="mk lk" role="img" aria-label="From KennelOS">${icon('lock')}</span>` : '';
-  const at = `href="#${p.to || `${S.at}-${p.k}`}" id="t-${p.k}"`, num = p.n ? `<span class="q" aria-hidden="true">${p.n}</span>` : '';
+  const at = `href="#${p.to || `${S.at}-${p.k}`}" id="t-${p.k}"`;
   if (p.k === 'address') return `<a class="tile hub slim full" ${at}>${icon(p.ic)}<b>${p.title}</b>${mark}${icon('chev')}</a>`;
   if (p.tone === 'photo' && p.vis) return `<a class="tile photo hub" ${at}>${pic(p.vis, '')}<div class="cap"><h2>${p.title}</h2><span class="sum">${p.sum}</span></div>${mark}</a>`;
-  return `<a class="tile hub ${p.tone === 'photo' ? 'tint' : p.tone} ${p.n ? 'num' : ''}" ${at}><span class="vis">${p.vis || `<span class="ico">${icon(p.ic)}</span>`}</span><h2>${p.title}</h2><span class="sum">${p.sum}</span>${mark}${num}</a>`;
+  return `<a class="tile hub ${p.tone === 'photo' ? 'tint' : p.tone} " ${at}><span class="vis">${p.vis || `<span class="ico">${icon(p.ic)}</span>`}</span><h2>${p.title}</h2><span class="sum">${p.sum}</span>${mark}</a>`;
 }
 function recordPage(r) {
-  const { head, parts, ask, askN, top } = { dog: dogPage, litter: litterPage, pup: pupPage }[r.kind](r), p = parts.find((x) => x.k === S.sec && !x.to);
-  if (!p) { S.sec = ''; return `<div class="ed"><div class="col">${head}${ask ? `<section class="tile ask" aria-label="${ask}"><h2>${ask}</h2>${askN ? q(askN) : ''}<div class="a">${top}</div></section>` : ''}<div class="bento hubs">${parts.map((x) => hubTile(r, x)).join('')}</div></div>${side()}</div>`; }
-  return `<div class="ed"><div class="col"><section class="tile view ${p.tone === 'photo' || p.tone === 'green' ? '' : p.tone}"><div class="thead"><span class="ico">${icon(p.ic)}</span><h1 id="vh" tabindex="-1">${p.title}</h1>${p.n ? q(p.n) : ''}</div>${p.body}</section></div>${side()}</div>`;
+  const { head, parts, ask, top } = { dog: dogPage, litter: litterPage, pup: pupPage }[r.kind](r), p = parts.find((x) => x.k === S.sec && !x.to);
+  if (!p) { S.sec = ''; return `<div class="ed"><div class="col">${head}${ask ? `<section class="tile ask" aria-label="${ask}"><h2>${ask}</h2><div class="a">${top}</div></section>` : ''}<div class="bento hubs">${parts.map((x) => hubTile(r, x)).join('')}</div></div>${side()}</div>`; }
+  return `<div class="ed"><div class="col"><section class="tile view ${p.tone === 'photo' || p.tone === 'green' ? '' : p.tone}"><div class="thead"><span class="ico">${icon(p.ic)}</span><h1 id="vh" tabindex="-1">${p.title}</h1></div>${p.body}</section></div>${side()}</div>`;
 }
 
 // ---------- Saving ----------
@@ -1146,17 +1132,12 @@ function barHtml() {
 }
 function save() {
   const r = R(), e = [], req = (f, t) => { if (!has(typeof r[f] === 'string' ? r[f].trim() : r[f])) e.push({ f, t }); };
-  if (r.kind === 'dog') { req('call', 'Give this dog a name.'); req('sex', 'Girl or boy?'); req('whose', 'Say whose dog this is.'); if (r.breedPick === 'other') req('breedText', 'Which breed is it?'); }
+  if (r.kind === 'dog') { req('call', 'Give this dog a name.'); req('sex', 'Girl or boy?'); req('whose', 'Say whose dog this is.'); }
   if (r.kind === 'litter') req('name', 'Give this litter a name.');
   if (r.kind === 'pup') { req('name', 'Give this puppy a name.'); req('sex', 'Girl or boy?'); }
   S.errs = e;
   if (e.length && r.kind !== 'kennel' && !e.some((x) => partOf(r, x.f) === S.sec)) { S.sec = partOf(r, e[0].f); history.pushState(null, '', `#${S.at}${S.sec ? '-' + S.sec : ''}`); }
   if (e.length) { render(true); const el = document.querySelector('.bad'); el?.scrollIntoView({ block: 'center' }); el?.querySelector('input,button')?.focus({ preventScroll: true }); toast(e.map((x) => x.t).join(' ')); return false; }
-  const before = saved(S.at);
-  // A second breed: the dogs she has keep the one they've always shown.
-  if (r.kind === 'kennel' && before.breeds.length === 1 && r.breeds.length > 1) for (const set of [W().saved, W().draft]) for (const [id, d] of Object.entries(set)) if (d.kind === 'dog' && id !== 'new' && !d.breedPick) d.breedPick = before.breeds[0];
-  // A breed taken off the list stays on the dogs that have it, as their own.
-  if (r.kind === 'kennel') for (const set of [W().saved, W().draft]) for (const d of Object.values(set)) if (d.kind === 'dog' && before.breeds.includes(d.breedPick) && !r.breeds.includes(d.breedPick)) { d.breedText = d.breedPick; d.breedPick = 'other'; }
   W().saved[S.at] = clone(r); render(true); toast('Saved. Publish your website when you’re ready.'); return true;
 }
 
@@ -1172,12 +1153,11 @@ function proto() {
     ${r && LOCKABLE[S.at] ? `<div class="grp"><span class="note">This one:</span>${b(r.linked, 'data-p="linked" data-v="1"', 'From KennelOS')}${b(!r.linked, 'data-p="linked" data-v=""', 'Added by hand')}</div>` : ''}
     ${r?.kind === 'litter' && r.linked ? `<div class="grp">${b(r.kosPrices, 'data-p="kosPrices"', 'KennelOS prices')}</div>` : ''}
     <div class="grp">${['auto', 'light', 'dark'].map((t) => b(S.theme === t, `data-p="theme" data-v="${t}"`, t[0].toUpperCase() + t.slice(1))).join('')}</div>
-    <div class="grp">${b(S.q, 'data-p="q"', 'Numbers to decide')}<button type="button" data-p="qlist">Read them</button><button type="button" data-p="reset">Start over</button></div><span class="note">Names marked * are made up, details are samples.</span>`;
+    <div class="grp"><button type="button" data-p="reset">Start over</button></div><span class="note">Names marked * are made up, details are samples.</span>`;
 }
 function render(keep) {
   const y = scrollY, had = document.activeElement?.id, r = R();
   const pages = { dog: recordPage, litter: recordPage, pup: recordPage, kennel: kennelPage };
-  document.documentElement.dataset.q = S.q ? 'on' : 'off';
   if (S.theme === 'auto') { if (render.themed) document.documentElement.removeAttribute('data-theme'); } else document.documentElement.dataset.theme = S.theme;
   render.themed = S.theme !== 'auto';
   const name = r && (r.kind === 'kennel' ? 'Kennel details' : r.call || r.name || (r.isNew ? 'New dog' : ''));
@@ -1186,7 +1166,7 @@ function render(keep) {
   app.innerHTML = `<div class="adm"><header class="app"><div class="in"><a class="brand" href="#dogs" data-act="crumb" data-to="dogs"><span class="logo"><span class="kp">K</span></span><div><b>A-K Boston Terriers</b><span class="sub">${icon('globe')}Site Manager</span></div></a></div></header>
     <div class="shell"><aside aria-label="Site Manager">${nav.map(link).join('')}</aside><main id="main">${r ? `${r.kind === 'kennel' ? '' : `<div class="backline">${S.sec ? `<a class="back" href="#${S.at}">${icon('chev')}${esc(name)}</a>` : `<a class="back" href="#dogs" data-act="crumb" data-to="${r.kind === 'pup' ? 'gem' : 'dogs'}">${icon('chev')}${r.kind === 'pup' ? esc(saved('gem').name) : 'Dogs and litters'}</a>`}</div>`}${pages[r.kind](r)}` : dogsPage()}</main></div>
     ${r ? `<div class="actionbar" role="region" aria-label="Save"><div class="in" id="bar">${barHtml()}</div></div>` : ''}<nav class="tabs" aria-label="Site Manager">${`<div class="in">${nav.map(link).join('')}</div>`}</nav></div>
-    <datalist id="countries">${COUNTRIES.map((c) => `<option value="${c}">`).join('')}</datalist>`;
+    <datalist id="countries">${COUNTRIES.map((c) => `<option value="${c}">`).join('')}</datalist><datalist id="breeds">${breedsUsed().map((c) => `<option value="${esc(c)}">`).join('')}</datalist>`;
   proto();
   if (keep) { scrollTo(0, y); if (had) document.getElementById(had)?.focus({ preventScroll: true }); } else scrollTo(0, 0);
   document.title = `${name || 'Dogs and litters'} · KennelPort editors`;
@@ -1247,7 +1227,7 @@ document.addEventListener('submit', (e) => {
   if (fm.id === 'hform') { const x = { test: d.test, result: d.result, normal: !!d.normal, date: d.date, url: d.url }, old = r.health.find((y) => y.id === fm.dataset.id); if (old) Object.assign(old, x); else r.health.push({ id: 'h' + Date.now(), show: true, ...x }); dlg.close(); render(true); }
   if (fm.id === 'pform') { r.puppies.push({ id: 'p' + Date.now(), name: d.name, sex: d.sex, status: 'coming_soon', photo: 0 }); dlg.close(); render(true); }
   if (fm.id === 'mform') {
-    const k = fm.dataset.k, id = 'd' + Date.now(), dog = mkDog({ call: d.name, sex: k === 'sire' ? 'Male' : 'Female', whose: 'other', owner: d.owner, breedPick: d.breed === 'other' ? 'other' : d.breed || '', breedText: d.other || '', slug: '' });
+    const k = fm.dataset.k, id = 'd' + Date.now(), dog = mkDog({ call: d.name, sex: k === 'sire' ? 'Male' : 'Female', whose: 'other', owner: d.owner, breed: d.breed, slug: '' });
     W().saved[id] = dog; W().draft[id] = clone(dog); r[k] = id; r[k + 'Name'] = ''; dlg.close(); render(true); toast(`${d.name} now has a record. Save to keep it here.`);
   }
 });
@@ -1260,7 +1240,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a, summary'); if (!t) return;
   if (t.dataset.d) { settle(t.dataset.d); return; }
   if (t.dataset.p) { protoTap(t.dataset.p, t.dataset.v); return; }
-  if (t.dataset.choose) { let v = t.dataset.v; const r = R(), f = t.dataset.choose; if (f === 'whose' && v === 'co' && !S.sec && r.whose === 'coaway') return; if (f === 'breedPick' && KEN().breeds.length === 1 && v === KEN().breeds[0] && !r.breedPick) return; if (f === 'breedPick' && v === 'other' && r.breedPick && !KEN().breeds.includes(r.breedPick)) return; if (f === 'breedPick' && KEN().breeds.length === 1 && v !== 'other') v = ''; setChoice(f, v); return; }
+  if (t.dataset.choose) { const v = t.dataset.v, r = R(), f = t.dataset.choose; if (f === 'whose' && v === 'co' && !S.sec && r.whose === 'coaway') return; setChoice(f, v); return; }
   const a = t.dataset.act; if (!a) { if (t.tagName === 'A' && t.getAttribute('href')?.startsWith('#') && t.getAttribute('href').slice(1).split('-')[0] !== S.at && R() && changed().length) { e.preventDefault(); leave(t.getAttribute('href').slice(1)); } return; }
   const r = R();
   if (t.tagName === 'A') e.preventDefault();
@@ -1271,7 +1251,6 @@ document.addEventListener('click', (e) => {
   if (a === 'save') save();
   if (a === 'undo') ask({ title: 'Undo what you haven’t saved?', body: `<ul class="goes">${changed().map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`, yes: 'Undo it', no: 'Keep editing', danger: true, go: () => { const l = r.linked, k = r.kosPrices; W().draft[S.at] = { ...clone(saved(S.at)), linked: l, kosPrices: k }; S.errs = []; render(true); } });
   if (a === 'see') open(`<p class="eyebrow">On your website</p><div class="site">${siteCard(r)}</div><div class="row">${close}</div>`);
-  if (a === 'q') { const n = +t.dataset.n; open(`<ul class="qlist"><li><span class="q">${n}</span><div><h2>${esc(Q[n - 1][0])}</h2><p style="margin-top:.4rem">${esc(Q[n - 1][1])}</p></div></li></ul><div class="row">${close}</div>`); }
   if (a === 'photo') { r.photo = +t.dataset.n; render(true); }
   if (a === 'vadd') { const i = document.getElementById('v-new'), u = i.value.trim(); if (!/^https?:\/\/\S+\.\S+/.test(u)) { toast('Paste a full link, starting with https://'); i.focus(); return; } const host = new URL(u).hostname.replace(/^(www|m)\./, ''); r.videos.push({ id: 'v' + Date.now(), from: { 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'facebook.com': 'Facebook', 'instagram.com': 'Instagram' }[host] ?? host, title: 'New video' }); render(true); }
   if (a === 'vdel') { r.videos.splice(+t.dataset.i, 1); render(true); }
@@ -1282,10 +1261,9 @@ document.addEventListener('click', (e) => {
   if (a === 'notmine') { const was = { whose: r.whose, coWith: r.coWith, livesWith: r.livesWith, stage: r.stage }; setChoice('whose', 'other', { notMine: true, kosWas: was }); }
   if (a === 'minenow') { const w = r.kosWas ?? { whose: 'mine' }; setChoice('whose', w.whose, { ...w, notMine: false }); }
   if (a === 'addpup') open(`<form id="pform" class="stack" style="gap:.8rem"><h2>Add a puppy</h2><label>Name<input name="name" required autocomplete="off"></label><div class="pillpick"><label><input type="radio" name="sex" value="Female" checked>♀ Girl</label><label><input type="radio" name="sex" value="Male">♂ Boy</label></div><div class="row"><button class="btn solid">Add</button><button type="button" class="btn line" data-act="close">Cancel</button></div></form>`);
-  if (a === 'make') { const k = t.dataset.k, B = KEN().breeds; open(`<form id="mform" class="stack" style="gap:.8rem" data-k="${k}"><h2>Make a dog record</h2><label>Name<input name="name" required value="${esc(r[k + 'Name'])}"></label><label>Owned by<input name="owner" placeholder="The kennel’s name"></label><label>Breed<select name="breed">${B.length > 1 ? '<option value="">Choose…</option>' : ''}${B.map((b) => `<option value="${B.length > 1 ? esc(b) : ''}">${esc(b)}</option>`).join('')}<option value="other">Another breed</option></select></label><label id="m-other" hidden>Which breed?<input name="other"></label><div class="row"><button class="btn solid">Make it</button><button type="button" class="btn line" data-act="close">Cancel</button></div></form>`); dlgIn.querySelector('select').onchange = (ev) => { document.getElementById('m-other').hidden = ev.target.value !== 'other'; }; }
+  if (a === 'make') { const k = t.dataset.k; open(`<form id="mform" class="stack" style="gap:.8rem" data-k="${k}"><h2>Make a dog record</h2><label>Name<input name="name" required value="${esc(r[k + 'Name'])}"></label><label>Owned by<input name="owner" placeholder="The kennel’s name"></label><label>Breed<input name="breed" list="breeds" autocomplete="off"></label><div class="row"><button class="btn solid">Make it</button><button type="button" class="btn line" data-act="close">Cancel</button></div></form>`); }
   if (a === 'remove') ask({ title: `Remove ${t.dataset.what}?`, body: '<p>It leaves your website for good.</p>', yes: 'Remove', no: 'Keep', danger: true, go: () => toast('Removing is switched off in the prototype') });
-  if (a === 'breedadd') { const v = document.getElementById('b-new').value.trim(); if (!v || r.breeds.some((b) => b.toLowerCase() === v.toLowerCase())) return; r.breeds.push(v); render(true); }
-  if (a === 'breeddel') { const b = r.breeds[+t.dataset.i], who = dogs().filter(([, d]) => breedOf(d) === b).map(([, d]) => d.call), cut = () => { r.breeds = r.breeds.filter((x) => x !== b); render(true); }; if (!who.length) cut(); else ask({ title: `Remove ${b}?`, body: `<p>${who.length === 1 ? 'This dog keeps' : 'These dogs keep'} it as ${who.length === 1 ? 'its' : 'their'} breed: ${esc(who.join(', '))}.</p>`, yes: 'Remove', no: 'Keep it', go: cut }); }
+  if (a === 'parentbreed') { r.breed = ''; render(true); }
 });
 function protoTap(p, v) {
   const r = R();
@@ -1295,9 +1273,7 @@ function protoTap(p, v) {
   if (p === 'linked') { r.linked = !!v; if (S.at === 'planned' || S.at === 'gem') r.kosPrices = S.at === 'gem' && !!v; }
   if (p === 'kosPrices') r.kosPrices = !r.kosPrices;
   if (p === 'theme') S.theme = v;
-  if (p === 'q') S.q = !S.q;
   if (p === 'reset') { S.w = fresh(); S.errs = []; if (!R()) S.at = 'willow'; toast('Back to the samples'); }
-  if (p === 'qlist') { open(`<h2>To decide</h2><ul class="qlist">${Q.map(([t, x], i) => `<li><span class="q">${i + 1}</span><div><b>${esc(t)}</b><br>${esc(x)}</div></li>`).join('')}</ul><div class="row">${close}</div>`); return; }
   render(p !== 'kennel');
 }
 function route() {

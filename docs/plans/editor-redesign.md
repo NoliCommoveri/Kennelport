@@ -184,7 +184,7 @@ Status can also be changed on the quick Puppies screen (`/puppies`).
 - **The form code is shared.** `fields()` also draws reviews, extras, products, albums, partners
   and kennel details.
 - Dropped fields come off the form only: leave their columns, and keep accepting what KennelOS
-  sends. The only migration this may need is for a kennel's list of breeds (decision 2).
+  sends. The only migration this may need is for a litter's breed and the kennel's country (decisions 2 and 4).
 
 ## 7. A starting point for the tiles (a suggestion, not decided)
 
@@ -203,25 +203,31 @@ Components to reuse, from `docs/reference/portal-prototype.html`: `admEdit` (the
 
 ## 8. The owner's decisions (2026-12-30)
 
-These win over sections 1 to 7, which describe today's code. Points marked *proposed* are ours,
-to show in the prototype for a yes.
+These win over sections 1 to 7, which describe today's code.
 
 1. **Date of death goes.** KennelPort doesn't need it.
 2. **A dog shows its own breed** where it differs from the kennel's, on its card and page. Today
    the kennel's breed is one text box in Kennel details (`sites.breed`), printed on every dog, so a
-   kennel with two breeds can't be right. The owner calls that a bad design. *Proposed:*
-   - Kennel details takes one or more breeds.
-   - With one, a dog follows it unless hers differs. With several, each dog's breed is picked
-     from the list (or typed, for an outside dog); one with none set shows none, never a guess.
-   - A litter's breed is worked out from its parents, never typed.
-   - Family Home prints the kennel's breed too (`portal/family.js`): use the puppy's litter's.
+   kennel with two breeds can't be right. The owner calls that a bad design. **Decided**
+   (answers of 2026-12-30, after the prototype):
+   - KennelOS already sends each dog's breed (`lineage`, `siteExport.js`) and KennelPort stores it
+     (`dogs.breed`); only the site ignores it. The card and page print it, locked like the rest.
+   - A dog that didn't come with one: a Breed box, suggesting the breeds her dogs already have. A new
+     dog's starts filled when all her dogs share one breed (ours).
+   - **No list of breeds.** Kennel details keeps its one breed line, about the kennel.
+   - A litter's breed comes from its parents ("Boston Terrier × French Bulldog"), **and she can type
+     over it** ("Frenchton"). A parent with no breed: none shows until she types it. Needs a litter
+     breed column.
+   - Family Home uses the puppy's litter's breed, not the kennel's (`portal/family.js`).
+   - When building: dogs and litters already live with no breed of their own must not lose the breed
+     they show today (fill it in from the kennel's, or fall back to it).
 3. **Role goes.** The line beside the name is the breed alone; the light card's line is the sex
    alone. The Dogs list shows Life stage in its place. Before removing it, check whether any
    site's blocks or tags by rule use Role (`content/fields.js`).
 4. **Country of origin and Imported from stay two things**, and country of origin shows on the
    dog's page. The case: Cassius lives in Romania. She imported a dam already pregnant by him, so
    he is foreign but was never imported. He should show his country, with a "Foreign" tag or
-   similar. *Proposed:* one question, Where is this dog from?, revealing only what it needs:
+   similar. **Agreed:** one question, Where is this dog from?, revealing only what it needs:
 
    | Choice | Fields | Stored as | On its page |
    |---|---|---|---|
@@ -230,7 +236,8 @@ to show in the prototype for a yes.
    | Lives abroad | Country | `imported` off, `country_of_origin` | "Foreign • Romania" |
 
    Foreign means not imported, with a country of origin other than the kennel's own country. That
-   country is an owner setting (`rules.dogs.home_country`), empty by default, so it must be set.
+   country is an owner setting today (`rules.dogs.home_country`), empty. **Decided:** the breeder sets
+   it, Your country in Kennel details, starting as United States.
 5. **A field that needs a choice isn't displayed until the choice is made.** If she changes
    the choice and something filled in would be erased, warn her first and name what goes
    ("Owned by: Crazy Cry's"). No warning when nothing is filled in. This includes the asking price
@@ -239,9 +246,13 @@ to show in the prototype for a yes.
 7. **Tiles are tapped** (after the first prototype, same day). A tile opens its own view; it isn't a
    section of a long page. A record's first screen is its tiles, on one phone screen.
 8. **Whose dog stays at the top level, above the tiles, and decides which tiles there are.** No
-   co-owner tile unless the dog is co-owned, and so on. *Proposed:* three answers (Mine, Co-owned,
+   co-owner tile unless the dog is co-owned, and so on. **Agreed:** three answers (Mine, Co-owned,
    Another kennel's), with who a co-owned dog lives with asked in its Co-owner tile (stored as in
    section 3); no Life stage tile on another kennel's dog; Whose litter works the same way.
+9. **Agreed as in the prototype:** Not my dog? stays on a dog from KennelOS; the Sire list shows boys
+   and the Dam list girls (a dog with no sex filled in shows in both); a Past litter has no Prices
+   tile, and its prices come back with Born; On your website beside the tiles on a computer and
+   behind See it on a phone.
 
 ## Where the code is
 
