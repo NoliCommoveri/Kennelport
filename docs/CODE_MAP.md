@@ -159,6 +159,8 @@ read that before the rest. Update this map when you add, move or split a file.
 - `documents.js`: vet documents families add (checks, pages, limits, new-to-her), with
   `family/documents.js` (their page, Records' card) and `admin/documents.js` (her card).
   `camera.js`: takes the camera's data, such as where it was taken, out of a photo.
+- `shots.js`: the shots and deworming a family adds to Records, and which ones a timeline task
+  names; `family/shots.js` draws the box (Records and under a ticked shot task).
 - `albums.js`: families' own photo albums, and whether the breeder sees each. **Every read says
   who is asking** (`FAMILY` or `BREEDER`), which is what keeps a hidden album from her. With
   `family/albums.js` (their pages) and `admin/albums.js` (her card, album and photo pages).

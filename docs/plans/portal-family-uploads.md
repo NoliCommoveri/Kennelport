@@ -83,6 +83,7 @@ record as in, and she alone accepts or declines it. A document added on the new 
   family are one line. Activity lists each one added or removed.
 - **There's nothing to accept.** She reads them; only the first visit has Accept and Decline.
 - **Health records stay hers.** A document doesn't add a row to Shots, tests and vet visits.
+  (Since 2026-12-31 a family can add their own shots and deworming there: build log.)
   Beside a document, **Add to health records** opens her existing form with its date and type
   filled in.
 - Her new lines go in `manage/wording-portal.js`.

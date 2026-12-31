@@ -11,6 +11,7 @@
 // helpers (h), so the rules stay in one place.
 import { escapeHtml as esc } from '../../lib/html.js';
 import { HOME_SECTIONS } from '../home.js';
+import { taskShots } from './shots.js';
 import { vetRuleClause, vetRuleShort } from '../vet.js';
 
 // The prototype's icons, as drawn there (its sprite), under their own ids: i-k-<name>.
@@ -101,7 +102,7 @@ const goHref = (id, from) => `/family/go/${esc(id)}?from=${from}`;
 export const uploadForm = (cls, words, icon = true) => `<form method="post" action="/family/vet/proof" enctype="multipart/form-data" class="upf"><label class="btn ${cls}">${icon ? lk('up') : ''}${words}<input class="sr" type="file" name="file" accept="image/*,application/pdf" required data-send></label><noscript><button class="btn line small">${words}</button></noscript></form>`;
 
 // A task, as the prototype draws it: the day, the title and its word, the words, the buttons.
-export function taskRow(t, kennel, back, h) {
+export function taskRow(t, kennel, back, h, shots) {
   const vetLink = t.auto === 'vet_booking' ? '/family/vet#booked' : t.auto === 'vet_visit' ? '/family/vet#proof' : null;
   const acts = [];
   if (!t.done && !t.hers) {
@@ -112,7 +113,7 @@ export function taskRow(t, kennel, back, h) {
   if (t.auto === 'potty') acts.push(`<a class="btn line small" href="/family/potty${t.done ? '#schedule' : ''}">${t.done ? 'See the schedule' : 'Make the schedule'}</a>`);
   if (!t.auto && !t.hers) acts.push(`<form method="post" action="/family/step" class="tickf"><input type="hidden" name="kind" value="task"><input type="hidden" name="id" value="${esc(t.id)}"><input type="hidden" name="done" value="${t.done ? 0 : 1}"><input type="hidden" name="back" value="${back}"><button class="btn text small">${t.done ? 'Undo' : 'Mark done'}</button></form>`);
   const day = t.due ? `${h.MON[Number(t.due.slice(5, 7)) - 1]}<b>${Number(t.due.slice(8, 10))}</b>` : lk('cal');
-  return `<div class="task${t.done ? ' done' : ''}" id="t-${esc(t.id)}"><div class="d">${day}</div><div class="stack tk"><div class="between"><h3>${esc(t.title)}</h3>${h.taskWord(t, kennel)}</div>${t.body ? `<p class="small">${esc(t.body)}</p>` : ''}${acts.length ? `<div class="row">${acts.join('')}</div>` : ''}</div></div>`;
+  return `<div class="task${t.done ? ' done' : ''}" id="t-${esc(t.id)}"><div class="d">${day}</div><div class="stack tk"><div class="between"><h3>${esc(t.title)}</h3>${h.taskWord(t, kennel)}</div>${t.body ? `<p class="small">${esc(t.body)}</p>` : ''}${acts.length ? `<div class="row">${acts.join('')}</div>` : ''}${taskShots(t, shots)}</div></div>`;
 }
 
 // The programs below the food (Recommended), each with its picture, words and button.
@@ -256,7 +257,7 @@ export function timeline(c, h) {
   const { name, kennel, groups } = c;
   // The group under way opens the page, as its title over a card; the rest follow.
   const nowAt = Math.max(0, groups.findIndex(([, l]) => l.some((t) => !t.done && !t.hers)));
-  const rows = (l) => l.map((t) => taskRow(t, kennel, 'timeline', h)).join('');
+  const rows = (l) => l.map((t) => taskRow(t, kennel, 'timeline', h, c.shots)).join('');
   const first = groups[nowAt];
   const rest = groups.filter((_, i) => i !== nowAt);
   return `<div class="mk-head green bleed"><span class="eyebrow">${esc(name)}'s first months</span><h1>Timeline</h1><span class="fo-paw">${lk('paw')}</span><p>${c.dated}Mark a step done and its reminders stop.</p>${CAL_ART}${WAVE}</div>
@@ -295,7 +296,7 @@ export function records(c) {
   const { name } = c;
   return `<section class="mk mypup"><span class="paw only-cream">${lk('paw')}</span>${BOSTON}<div class="mk-b"><p class="eyebrow mp">${lk('paw')}My puppy</p><h1 class="script">${esc(name)}</h1>
       <dl>${c.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></section>
-    ${mkCard('syringe', 'Shots, tests and vet visits', c.records.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>What</th><th>Kind</th></tr></thead><tbody>${c.records.map(([d, what, note, kind]) => `<tr><td>${esc(d)}</td><td>${esc(what)}${note ? `<br><span class="small muted">${esc(note)}</span>` : ''}</td><td>${esc(kind)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">None recorded yet.</p>')}
+    ${mkCard('syringe', 'Shots, tests and vet visits', `${c.records.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>What</th><th>Kind</th></tr></thead><tbody>${c.records.map(([d, what, note, kind, extra]) => `<tr><td>${esc(d)}</td><td>${esc(what)}${note ? `<br><span class="small muted">${esc(note)}</span>` : ''}${extra}</td><td>${esc(kind)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">None recorded yet.</p>'}${c.shotsPart}`, { id: 'shots' })}
     ${c.vetDocs ? mkCard('steth', 'Vet documents', c.vetDocs, { id: 'vet-documents' }) : ''}
     ${mkCard('file', 'Papers', `${c.contractId ? `<a class="pinline" href="/family/file/${esc(c.contractId)}/view">${lk('file')}<u>Your contract</u></a>` : '<p class="muted">Your contract will be here once it\'s added.</p>'}${c.proofId ? `<a class="pinline" href="/family/file/${esc(c.proofId)}/view">${lk('steth')}<u>Vet visit record</u></a>` : ''}${c.potty ? `<a class="pinline" href="/family/potty">${lk('clock')}<u>Potty schedule</u></a>` : ''}${c.training ? `<a class="pinline" href="/family/training">${lk('award')}<u>Training</u></a>` : ''}`)}
     ${c.bag}

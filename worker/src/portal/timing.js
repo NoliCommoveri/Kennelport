@@ -23,6 +23,9 @@ export const PORTAL_TIMING = Object.freeze({
   trouble_hours: 48,
   // The families' Vet visit tab stays this many hours past the deadline.
   vet_tab_hours: 24,
+  // A missed vet visit, or a record she declined, stays in her Needs you this many days
+  // past the deadline (or her declining, if later), unless she closes it first.
+  vet_chase_days: 7,
   // An extended stay starts at this age, in weeks.
   stay_starts_weeks: 8,
   // An unticked timeline task reads Overdue for this many days after its day, then Past.
@@ -40,6 +43,7 @@ export const PORTAL_TIMING_FIELDS = Object.freeze({
   morning_hour: { min: 0, max: 23 },
   trouble_hours: { min: 1, max: 168 },
   vet_tab_hours: { min: 0, max: 336 },
+  vet_chase_days: { min: 1, max: 90 },
   stay_starts_weeks: { min: 6, max: 26 },
   overdue_days: { min: 1, max: 90 },
   potty_until_weeks: { min: 8, max: 104 },

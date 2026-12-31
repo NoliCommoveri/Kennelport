@@ -95,7 +95,7 @@ export async function dogsTab(env, site, now = new Date(), say = defaultSay) {
   const { results: litters } = await env.DB.prepare(`SELECT id, name, born_on, ready_on, stage FROM litters WHERE site_id = ? AND left_site_at IS NULL
     ORDER BY stage = 'past', COALESCE(born_on, created_at) DESC LIMIT 12`).bind(site.id).all();
   const { results: pups } = await env.DB.prepare(`SELECT pu.id, pu.name, pu.status, pu.litter_id,
-      pl.id AS placement_id, pl.family_id, pl.go_home_on, pl.pickup_booked_at, pl.picked_up_at, pl.vet_deadline_at, pl.vet_booked_at, pl.proof_uploaded_at, pl.proof_accepted_at, pl.pickup_state, pl.call_name,
+      pl.id AS placement_id, pl.family_id, pl.go_home_on, pl.pickup_booked_at, pl.picked_up_at, pl.vet_deadline_at, pl.vet_booked_at, pl.proof_uploaded_at, pl.proof_accepted_at, pl.proof_declined_at, pl.vet_settled, pl.pickup_state, pl.call_name,
       f.name AS family,
       (SELECT GROUP_CONCAT(name, ', ') FROM portal_placement_extras x WHERE x.placement_id = pl.id AND x.confirmed_at IS NOT NULL) AS extras
     FROM puppies pu LEFT JOIN portal_placements pl ON pl.puppy_id = pu.id AND pl.status = 'open'

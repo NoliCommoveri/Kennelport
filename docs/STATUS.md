@@ -81,6 +81,9 @@ anyone outside the family.
   the answer, and the rest still land (2026-11-27).
 - The Vet visit tab goes 24 hours past the deadline, or as soon as a record is in; she can
   decline a record, which brings it back (2026-11-24, migration 0045). Build log, 2026-11-24.
+- A missed vet visit leaves her Today once she closes it (They went / Close as missed) or after 7 days
+  (a Timing rule), and families add their own shots and deworming, offered when they tick a shot
+  task: built 2026-12-31 on `claude/bold-mendel-0g26p0`, migration 0052, no version bump. Not merged.
 - **Looks** (2026-11-21, migration 0042): each breeder picks Classic, Forest or Cream in
   her portal settings; Forest and Cream are the owner's mockups (`docs/reference/portal-looks.html`).
   `PORTAL_VERSION` 6 on this branch. Forest and Cream drawn as the prototype draws them

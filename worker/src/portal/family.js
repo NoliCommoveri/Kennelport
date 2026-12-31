@@ -35,6 +35,8 @@ import { skillsList, updateCard, stayContext } from './family/stay.js';
 import { active } from './family/parts.js';
 import { papersFor, documentsOf, addDocument, removeDocument, MAX_UPLOAD_BYTES, TOO_BIG } from './documents.js';
 import { documentsBody, latest, sees } from './family/documents.js';
+import { isShotTask, shotsNamed, addShots, changeShot, removeShot } from './shots.js';
+import { shotsPart, taskShots, theirsLine } from './family/shots.js';
 import { viewerPage, FAMILY_WORDS } from './viewer.js';
 import {
   FAMILY, BREEDER, MAX_ADD_BYTES, albumsOf, getAlbum, albumPhotos, getAlbumPhoto, albumPhotoResponse, createAlbum, renameAlbum, setBreederSees, deleteAlbum, addAlbumPhoto, changePhoto,
@@ -278,7 +280,7 @@ function taskWord(t, kennel) {
   return '<span class="st">Later</span>';
 }
 
-function taskRow(t, kennel, back) {
+function taskRow(t, kennel, back, shots) {
   const vetLink = t.auto === 'vet_booking' ? '/family/vet#booked' : t.auto === 'vet_visit' ? '/family/vet#proof' : null;
   const acts = [];
   if (!t.done && !t.hers) {
@@ -289,7 +291,7 @@ function taskRow(t, kennel, back) {
   if (t.auto === 'potty') acts.push(`<a class="btn line small" href="/family/potty${t.done ? '#schedule' : ''}">${t.done ? 'See the schedule' : 'Make the schedule'}</a>`);
   if (!t.auto && !t.hers) acts.push(tickForm('task', t, back, t.done).replace('class="tick"', 'class="btn text small"').replace(`>${ic('check')}</button>`, `>${t.done ? 'Undo' : 'Mark done'}</button>`));
   return `<li class="task${t.done ? ' done' : ''}" id="t-${esc(t.id)}">${dayBlock(t.due)}<div><div class="between"><h3>${esc(t.title)}</h3>${taskWord(t, kennel)}</div>
-    ${t.body ? `<p class="small">${esc(t.body)}</p>` : ''}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</div></li>`;
+    ${t.body ? `<p class="small">${esc(t.body)}</p>` : ''}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${taskShots(t, shots)}</div></li>`;
 }
 
 // "What's next": the family's next open tasks as big numbered steps.
@@ -687,14 +689,18 @@ async function handbookPhoto(env, site, fam, id) {
 
 // The first months, grouped by when: what she does before go-home, the first
 // week, the first two months, and later. Each task with its day, status, program
-// link and Mark done; reminders and her screens see the ticks.
-async function timelinePage(env, site, fam, { error } = {}, now = new Date()) {
+// link and Mark done; reminders and her screens see the ticks. offer: a shot task just
+// marked done ({ id, added, v, error }): the box to add its shots to Records opens under it,
+// the ones it names ticked (family/shots.js).
+async function timelinePage(env, site, fam, { error, offer } = {}, now = new Date()) {
   const { p, s, pup } = await loadContext(env, site, fam);
   if (!p) return noPlacement(site, fam);
   const name = pupName(p);
   const kennel = site.kennel_name || site.subdomain;
   if (!active(p)) return frame(site, 'Timeline', `<section class="card"><h1>Timeline</h1><p class="muted">Nothing here now.</p></section>`, { fam, tab: '/family/timeline' });
   const { tasks, checklist, bases } = await stepsFor(env, site.id, p, pup, s, { now });
+  const offered = offer?.id ? tasks.find((t) => t.id === offer.id && !t.auto && !t.hers && isShotTask(t)) : null;
+  const shots = offered ? { ...offer, today: localParts(now, s.time_zone).ymd, v: offer.v ?? { shots: shotsNamed(offered) } } : null;
   const home = bases.pickup;
   const group = (t) => {
     if (!t.due) return 'Once there\'s a go-home date';
@@ -710,16 +716,16 @@ async function timelinePage(env, site, fam, { error } = {}, now = new Date()) {
   const pickup = home ? `${p.picked_up_at ? 'pickup' : 'go-home'} (${esc(formatDay(home))})` : null;
   if (isLook(site)) {
     const dated = [born, pickup].filter(Boolean).length ? `Dated from ${[born, pickup].filter(Boolean).join(' and ')}. ` : '';
-    const page = mk.timeline({ name, kennel, groups, dated, list, disclosure: disclosure(s), checklistLink: stage(p, now) === 'before' && checklist.length }, H());
-    return frame(site, 'Timeline', `${errorBox(error)}${page}`, { mkp: true, fam, tab: '/family/timeline', status: error ? 400 : 200 });
+    const page = mk.timeline({ name, kennel, groups, shots, dated, list, disclosure: disclosure(s), checklistLink: stage(p, now) === 'before' && checklist.length }, H());
+    return frame(site, 'Timeline', `${errorBox(error)}${page}`, { mkp: true, fam, tab: '/family/timeline', status: error || offer?.error ? 400 : 200 });
   }
   const body = `${errorBox(error)}<section class="band"><p class="eyebrow">${esc(name)}'s first months</p><h1>Timeline</h1>
     <p class="small muted">${[born, pickup].filter(Boolean).length ? `Dated from ${[born, pickup].filter(Boolean).join(' and ')}. ` : ''}Mark a step done and its reminders stop.</p></section>
-    ${groups.length ? groups.map(([g, l], i) => `<section class="card ${i % 2 ? 'c-paper' : 'c-green'}"><h2>${hh('calendar')}${esc(g)}</h2><ul class="tasks">${l.map((t) => taskRow(t, kennel, 'timeline')).join('')}</ul></section>`).join('')
+    ${groups.length ? groups.map(([g, l], i) => `<section class="card ${i % 2 ? 'c-paper' : 'c-green'}"><h2>${hh('calendar')}${esc(g)}</h2><ul class="tasks">${l.map((t) => taskRow(t, kennel, 'timeline', shots)).join('')}</ul></section>`).join('')
       : `<section class="card c-paper"><p class="muted">${esc(kennel)} hasn't added the timeline yet.</p></section>`}
     ${stage(p, now) === 'before' && checklist.length ? `<p class="small"><a class="go" href="/family#checklist">The go-home checklist ${ic('arrow')}</a></p>` : ''}
     ${list.length ? `<section class="card c-sand"><h2>${hh('paw')}Recommended for ${esc(name)}</h2>${programList(list, 'timeline', kennel)}</section>${disclosure(s)}` : ''}`;
-  return frame(site, 'Timeline', body, { fam, tab: '/family/timeline', status: error ? 400 : 200 });
+  return frame(site, 'Timeline', body, { fam, tab: '/family/timeline', status: error || offer?.error ? 400 : 200 });
 }
 
 // Once the first visit's record is in: the way to add its follow-ups (portal/documents.js).
@@ -837,11 +843,16 @@ async function documentsPost(env, site, fam, request, path) {
   }
 }
 
-async function recordsPage(env, site, fam) {
+// shot: one of the family's own shots open to change; error and v: what they sent.
+async function recordsPage(env, site, fam, { shot, error, v } = {}) {
   const { p, s, pup, photos } = await loadContext(env, site, fam);
   if (!p) return noPlacement(site, fam);
   const name = pupName(p);
   const records = await healthRecords(env, site.id, p.id);
+  const open = active(p);
+  const edit = open && shot ? records.find((r) => r.id === shot && r.added_by === 'family') : null;
+  const addShot = open ? shotsPart({ today: localParts(new Date(), s.time_zone).ymd, edit: edit && { ...edit, ...v }, v, error }) : '';
+  const status = error ? 400 : 200;
   const bag = active(p) ? await familyBag(env, site.id, p) : [];
   const docs = await documentsOf(env, site.id, p, s.time_zone);
   const vetDocs = p.picked_up_at || docs.length ? latest(docs, pup?.born_on, site.kennel_name || site.subdomain, name) : null;
@@ -854,10 +865,10 @@ async function recordsPage(env, site, fam) {
       ['Sex', pup ? (pup.sex === 'female' ? 'Female' : 'Male') : null], ['Colour', pup?.color], ['Parents', [pup?.dam_call || pup?.dam_name, pup?.sire_call || pup?.sire_name].filter(Boolean).join(' × ') || null],
       ['Microchip', p.microchip], ['Registration', reg], ['Registration number', p.registration_no], [p.picked_up_at ? 'Came home' : 'Coming home', goHomeWords(p, s)]].filter(([, v]) => v);
     const page = mk.records({
-      name, kennel, facts, records: records.map((r) => [formatDay(r.given_on), r.name, r.notes, recordKind(r)]), contractId: contract?.id, proofId: p.proof_file_id, potty: !s.potty_off, training: !s.training_off,
+      name, kennel, facts, records: records.map((r) => [formatDay(r.given_on), r.name, r.notes, recordKind(r), theirsLine(r, open)]), shotsPart: addShot, contractId: contract?.id, proofId: p.proof_file_id, potty: !s.potty_off, training: !s.training_off,
       vetDocs, bag: mk.bag(bag, name, kennel, disclosure(s)), photos, phone: s.her_phone || site.contact_phone, email: s.her_email || site.contact_email, v: vetOf(p, s), dialable,
     });
-    return frame(site, 'Records', page, { mkp: true, fam, tab: '/family/records' });
+    return frame(site, 'Records', page, { mkp: true, fam, tab: '/family/records', status });
   }
   const body = `<section class="card c-sand mypup"><p class="eyebrow">${hh('paw')}My puppy</p><h1 class="script">${esc(name)}</h1>
     <dl class="facts">
@@ -868,8 +879,8 @@ async function recordsPage(env, site, fam) {
       ${row('Microchip', p.microchip)}${row('Registration', reg)}${row('Registration number', p.registration_no)}
       ${row(p.picked_up_at ? 'Came home' : 'Coming home', goHomeWords(p, s))}
     </dl></section>
-  <section class="card c-paper"><h2>${hh('syringe')}Shots, tests and vet visits</h2>
-    ${records.length ? `<table class="records"><thead><tr><th>Date</th><th>What</th><th>Kind</th></tr></thead><tbody>${records.map((r) => `<tr><td>${esc(formatDay(r.given_on))}</td><td>${esc(r.name)}${r.notes ? `<br><span class="muted small">${esc(r.notes)}</span>` : ''}</td><td>${esc(recordKind(r))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None recorded yet.</p>'}</section>
+  <section class="card c-paper" id="shots"><h2>${hh('syringe')}Shots, tests and vet visits</h2>
+    ${records.length ? `<table class="records"><thead><tr><th>Date</th><th>What</th><th>Kind</th></tr></thead><tbody>${records.map((r) => `<tr><td>${esc(formatDay(r.given_on))}</td><td>${esc(r.name)}${r.notes ? `<br><span class="muted small">${esc(r.notes)}</span>` : ''}${theirsLine(r, open)}</td><td>${esc(recordKind(r))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None recorded yet.</p>'}${addShot}</section>
   ${vetDocs ? `<section class="card c-sand" id="vet-documents"><h2>${hh('stethoscope')}Vet documents</h2>${vetDocs}</section>` : ''}
   <section class="card c-green"><h2>${hh('file')}Papers</h2><ul class="links">
     ${contract ? `<li><a href="/family/file/${esc(contract.id)}/view">${ic('file')} Your contract</a></li>` : '<li class="muted">Your contract will be here once it\'s added.</li>'}
@@ -882,7 +893,7 @@ async function recordsPage(env, site, fam) {
   <section class="card c-green" id="photos"><h2>${hh('image')}Photos of ${esc(name)}</h2>
     ${photos.length ? `<ul class="gallery">${photos.map((ph) => `<li><a href="/family/photo/${esc(ph.id)}/view"><img src="/family/photo/${esc(ph.id)}?s=t" alt="${esc(ph.alt ?? '')}" loading="lazy"></a></li>`).join('')}</ul>` : '<p class="muted">Photos will appear here.</p>'}
     <p class="acts"><a class="btn line small" href="/family/photos#albums">Your own albums</a></p></section>`;
-  return frame(site, 'Records', body, { fam, tab: '/family/records' });
+  return frame(site, 'Records', body, { fam, tab: '/family/records', status });
 }
 
 // The stay (plan 8.5): the countdown, every skill's progress, the updates newest first.
@@ -1275,9 +1286,12 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
     if (path === '/family') return homePage(env, site, fam);
     if (path === '/family/vet') return vetPage(env, site, fam, { note: url.searchParams.get('note') === 'booked' ? 'Saved. Thank you!' : url.searchParams.get('note') === 'uploaded' ? 'Uploaded. Thank you!' : null });
     if (path === '/family/documents') return documentsPage(env, site, fam, { pup: url.searchParams.get('pup'), note: { added: 'Added.', removed: 'Removed.' }[url.searchParams.get('note')] });
-    if (path === '/family/records') return recordsPage(env, site, fam);
+    if (path === '/family/records') return recordsPage(env, site, fam, { shot: url.searchParams.get('shot') });
     if (fam.loss && ['/family/timeline', '/family/vet', '/family/records', '/family/messages', '/family/handbook', '/family/resources', '/family/potty', '/family/training'].includes(path)) return redirect('/family');
-    if (path === '/family/timeline') return timelinePage(env, site, fam);
+    if (path === '/family/timeline') {
+      const added = url.searchParams.get('added');
+      return timelinePage(env, site, fam, { offer: { id: added ?? url.searchParams.get('shots'), added: Boolean(added) } });
+    }
     if (path === '/family/handbook') return handbookPage(env, site, fam, url);
     const hp = path.match(/^\/family\/handbook\/photo\/([0-9a-f-]{36})$/);
     if (hp) return handbookPhoto(env, site, fam, hp[1]);
@@ -1351,6 +1365,25 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
     }
     return redirect(path === '/family/potty' ? '/family/potty#schedule' : '/family/potty');
   }
+  // Their own shots and deworming: added from Records or a timeline task, changed, removed.
+  const sm = path.match(/^\/family\/shots(?:\/(change|remove))?$/);
+  if (sm) {
+    if (fam.loss || !active(p)) return redirect('/family');
+    const form = await request.formData();
+    const get = (k) => String(form.get(k) ?? '');
+    const today = localParts(new Date(), (await getSettings(env, site.id)).time_zone).ymd;
+    const v = { given_on: get('given_on'), notes: get('notes'), ...(sm[1] ? { type: get('type'), name: get('name') } : { shots: form.getAll('shots').map(String), other: get('other'), medicine: get('medicine') }) };
+    const task = !sm[1] && get('task');
+    try {
+      if (sm[1] === 'remove') await removeShot(env, site.id, p.id, get('id'));
+      else if (sm[1]) await changeShot(env, site.id, p.id, get('id'), v, today);
+      else await addShots(env, site.id, p.id, v, today);
+      return redirect(task ? `/family/timeline?added=${encodeURIComponent(task)}#t-${encodeURIComponent(task)}` : '/family/records#shots');
+    } catch (err) {
+      if (!(err instanceof PortalError)) throw err;
+      return task ? timelinePage(env, site, fam, { offer: { id: task, v, error: err.message } }) : recordsPage(env, site, fam, { shot: sm[1] ? get('id') : null, error: err.message, v: sm[1] === 'remove' ? {} : v });
+    }
+  }
   // Ticks and "I've done this": back to the page they came from.
   if (path === '/family/step' || path === '/family/program') {
     const form = await request.formData();
@@ -1360,7 +1393,10 @@ async function portalRoutes(request, env, ctx, subdomain, { onDomain = false } =
       if (path === '/family/step') {
         const kind = String(form.get('kind'));
         if (kind !== 'checklist' && kind !== 'task') throw new PortalError('Unknown list.');
-        await setDone(env, site.id, p, kind, String(form.get('id') ?? ''), form.get('done') === '1', 'family');
+        const id = String(form.get('id') ?? '');
+        const done = form.get('done') === '1';
+        const step = await setDone(env, site.id, p, kind, id, done, 'family');
+        if (done && kind === 'task' && isShotTask(step)) return redirect(`/family/timeline?shots=${encodeURIComponent(id)}#t-${encodeURIComponent(id)}`);
         return redirect(`${back}${kind === 'checklist' ? '#checklist' : `#t-${encodeURIComponent(String(form.get('id') ?? ''))}`}`);
       }
       await setProgramStatus(env, site.id, p, String(form.get('product') ?? ''), 'done', 'family');

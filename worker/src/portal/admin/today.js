@@ -4,7 +4,7 @@
 // lists are read by manage/index.js too. Their wording is the owner's
 // (manage/wording-portal.js).
 import { escapeHtml as esc } from '../../lib/html.js';
-import { vetStatus, formatAt, timeLeft, clockRunning, formatDay } from '../vet.js';
+import { vetStatus, vetListed, formatAt, timeLeft, clockRunning, formatDay } from '../vet.js';
 import { roundPhoto } from '../../manage/hub.js';
 import { pupName, familyFilters, sayHtml, vetRuleSay } from './parts.js';
 import { getSettings, listFamilies } from '../store.js';
@@ -13,7 +13,7 @@ import { defaultSay } from '../../manage/wording.js';
 
 // Vet visits: each placement with its status in words and time left, red only when in trouble.
 export function vetVisits(site, families, s, now = new Date(), say = defaultSay) {
-  const rows = families.filter((f) => f.placement_id && f.status === 'open' && f.life_status === 'with_family');
+  const rows = families.filter((f) => f.placement_id && f.status === 'open' && f.life_status === 'with_family' && vetListed(f, now, s.timing));
   if (!rows.length) return `<section class="card" id="vet-visits"><h2>${esc(say('ptoday.visits_title'))}</h2><p class="muted">${esc(say('ptoday.visits_none'))}</p></section>`;
   return `<section class="card" id="vet-visits"><h2>${esc(say('ptoday.visits_title'))}</h2><ul class="list">${rows.map((f) => {
     const v = vetStatus(f, now, s.timing);
@@ -30,17 +30,20 @@ export function vetVisits(site, families, s, now = new Date(), say = defaultSay)
 // program's line is its own status words; the rest are the owner's (pactivity.*). Photos
 // are counted as they stand, from the albums she can see now (portal/albums.js), so an
 // album turned off takes its lines with it; the line doesn't name the album.
-export const ACTIVITY = new Set(['checklist', 'task', 'vet_booked_at', 'proof_uploaded_at', 'document', 'document_removed', 'program', 'account_erased']);
+export const ACTIVITY = new Set(['checklist', 'task', 'vet_booked_at', 'proof_uploaded_at', 'document', 'document_removed', 'health_record', 'program', 'account_erased']);
+
+// A shot's name from its History line ("Vaccine: Rabies, 2026-12-31", portal/shots.js).
+const shotName = (v) => v.replace(/^[^:]+: /, '').replace(/, \d{4}-\d{2}-\d{2}$/, '');
 
 export async function activity(env, site, s, now = new Date(), say = defaultSay) {
   const since = new Date(now.getTime() - 14 * 86400000).toISOString();
-  const { results } = await env.DB.prepare(`SELECT h.field, h.new_value, h.changed_at, f.id AS family_id, f.name FROM portal_history h
+  const { results } = await env.DB.prepare(`SELECT h.field, h.old_value, h.new_value, h.changed_at, f.id AS family_id, f.name FROM portal_history h
     JOIN portal_placements p ON p.id = h.row_id AND h.tbl = 'portal_placements' JOIN portal_families f ON f.id = p.family_id
     WHERE h.site_id = ? AND h.changed_by = 'family' AND h.changed_at > ? AND h.new_value IS NOT NULL AND f.status = 'active' AND f.deleted_at IS NULL
     ORDER BY h.id DESC LIMIT 60`).bind(site.id, since).all();
   const photos = (await newAlbumPhotos(env, site.id, since)).map((x) => ({ field: 'photos', new_value: x.n, changed_at: x.at, family_id: x.family_id, name: x.name }));
-  const rows = [...results.filter((h) => ACTIVITY.has(h.field)), ...photos].sort((a, b) => b.changed_at.localeCompare(a.changed_at)).slice(0, 15);
-  const what = (h) => (h.field === 'program' ? h.new_value.replace(/^./, (c) => c.toUpperCase()) : h.field === 'photos' ? say.n('pactivity.photos', h.new_value) : say(`pactivity.${h.field}`, { item: h.new_value }));
+  const rows = [...results.filter((h) => ACTIVITY.has(h.field) && !(h.field === 'health_record' && h.old_value)), ...photos].sort((a, b) => b.changed_at.localeCompare(a.changed_at)).slice(0, 15);
+  const what = (h) => (h.field === 'program' ? h.new_value.replace(/^./, (c) => c.toUpperCase()) : h.field === 'photos' ? say.n('pactivity.photos', h.new_value) : say(`pactivity.${h.field}`, { item: h.field === 'health_record' ? shotName(h.new_value) : h.new_value }));
   return `<section class="card" id="activity"><h2>${esc(say('ptoday.activity_title'))}</h2>${rows.length
     ? `<ul class="list">${rows.map((h) => `<li><span class="grow"><a class="rowlink" href="/s/${esc(site.subdomain)}/portal/f/${esc(h.family_id)}"><b>${esc(h.name)}</b></a><br><span class="small">${esc(what(h))}</span></span><span class="small muted">${esc(formatAt(h.changed_at, s.time_zone, { weekday: false }))}</span></li>`).join('')}</ul>`
     : `<p class="muted">${esc(say('ptoday.activity_none'))}</p>`}</section>`;
