@@ -3679,4 +3679,4 @@ Built to the approved prototype (`docs/plans/done/editor-redesign.md`, section 8
 - **Checked** at 390px and 1280px, light and dark, beside the prototype; saving, warnings, refusals,
   leaving unsaved and being signed out, by script; the portal's Home in its three looks. Real phones
   not tried. `tests/editor.test.js` is new; tests that read the old forms now read the editor.
-- **Not bumped:** `APP_VERSION` (21 is out), so `versions.test.js` fails until the owner says yes.
+- `APP_VERSION` 21 to 22, with the owner's yes (2026-12-31).
