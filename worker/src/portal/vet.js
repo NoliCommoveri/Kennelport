@@ -192,17 +192,51 @@ export function vetTabShown(p, now = new Date(), timing = PORTAL_TIMING) {
   return new Date(now).getTime() < until;
 }
 
+// How she closed a visit, while that still counts: a record in and not declined is newer.
+const settledAs = (p) => (clockRunning(p) && !p.proof_accepted_at && (!p.proof_uploaded_at || p.proof_declined_at) ? p.vet_settled || null : null);
+
 // Where a vet visit stands (plan 7.3), and whether it's trouble: its key, for the
 // owner's words on her screens (manage/wording-portal.js pvet.*), and today's word.
 export function vetStatus(p, now = new Date(), timing = PORTAL_TIMING) {
   const t = new Date(now).getTime();
   const end = p.vet_deadline_at ? Date.parse(p.vet_deadline_at) : null;
   if (p.proof_accepted_at) return { key: 'accepted', word: 'Accepted', trouble: false };
+  const settled = settledAs(p);
+  if (settled) return settled === 'went' ? { key: 'went', word: 'Went, no record', trouble: false } : { key: 'missed', word: 'Missed', trouble: false };
   if (p.proof_declined_at) return { key: 'declined', word: 'Record declined', trouble: true };
   if (p.proof_uploaded_at) return { key: 'uploaded', word: 'Record uploaded', trouble: false };
   if (end && clockRunning(p) && t >= end) return { key: 'missed', word: 'Missed', trouble: true };
   if (p.vet_booked_at) return { key: 'booked', word: 'Booked', trouble: false };
   return { key: 'not_booked', word: 'Not booked', trouble: Boolean(end && clockRunning(p) && end - t < hoursMs(timing.trouble_hours)) };
+}
+
+// What she can close it as (the owner, 2026-12-31): once it's missed, either; with a
+// record she declined before the deadline, only that they went. → [] when neither fits.
+export function vetSettleChoices(p, now = new Date()) {
+  if (!clockRunning(p) || settledAs(p)) return [];
+  const { key } = vetStatus(p, now);
+  if (key !== 'missed' && key !== 'declined') return [];
+  return new Date(now).getTime() >= Date.parse(p.vet_deadline_at) ? ['went', 'missed'] : ['went'];
+}
+
+// The end of the days a visit past its deadline stays on Today.
+const chaseEnds = (p, timing) => Math.max(Date.parse(p.vet_deadline_at), p.proof_declined_at ? Date.parse(p.proof_declined_at) : 0) + timing.vet_chase_days * DAY;
+
+// Whether a visit in trouble is still in her Needs you: until she closes it, or its days
+// are up. Its status on the family's screen stays as it is.
+export function vetNeedsHer(p, now = new Date(), timing = PORTAL_TIMING) {
+  if (!clockRunning(p)) return false;
+  const v = vetStatus(p, now, timing);
+  if (!v.trouble) return false;
+  return v.key === 'not_booked' || new Date(now).getTime() < chaseEnds(p, timing);
+}
+
+// Whether it's in Today's Vet visits list: until it's closed or those days are up. A
+// record waiting for her always is.
+export function vetListed(p, now = new Date(), timing = PORTAL_TIMING) {
+  if (!clockRunning(p)) return true;
+  if (vetStatus(p, now, timing).key === 'uploaded') return true;
+  return !settledAs(p) && new Date(now).getTime() < chaseEnds(p, timing);
 }
 
 // "2 days 5 hours", "5 hours", "40 minutes".

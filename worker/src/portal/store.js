@@ -6,7 +6,7 @@
 import { LOOKS } from './looks.js';
 import { emailHash, normalizeEmail } from '../auth.js';
 import { randomHex } from '../lib/crypto.js';
-import { vetDeadline, validTimeZone, zonedToUtc, parseVetRule } from './vet.js';
+import { vetDeadline, validTimeZone, zonedToUtc, parseVetRule, vetSettleChoices } from './vet.js';
 import { portalTimingFor } from './timing.js';
 import { portalHomeFor } from './home.js';
 import { loadBuild } from '../content/rules.js';
@@ -259,7 +259,7 @@ export async function familyEmails(env, familyId) {
 export async function listFamilies(env, siteId) {
   const { results } = await env.DB.prepare(`SELECT f.id, f.name, f.invited_at, f.first_signed_in_at, f.last_activity_at, f.kennelos_id,
       p.id AS placement_id, p.puppy_name, p.call_name, p.go_home_on, p.pickup_booked_at, p.picked_up_at, p.pickup_state, p.vet_deadline_at,
-      p.vet_booked_at, p.proof_uploaded_at, p.proof_accepted_at, p.proof_declined_at, p.status, p.life_status, p.vet_booked_for, p.kennelos_id AS placement_kennelos_id,
+      p.vet_booked_at, p.proof_uploaded_at, p.proof_accepted_at, p.proof_declined_at, p.vet_settled, p.status, p.life_status, p.vet_booked_for, p.kennelos_id AS placement_kennelos_id,
       COALESCE(pu.photo_id, k.photo_id) AS photo_id, COALESCE(pu.sex, k.sex) AS sex, COALESCE(l.name, k.litter_name) AS litter_name,
       (SELECT GROUP_CONCAT(x.name, '|') FROM portal_placement_extras x WHERE x.placement_id = p.id AND x.confirmed_at IS NOT NULL) AS extras
     FROM portal_families f LEFT JOIN portal_placements p ON p.family_id = f.id AND p.status = 'open'
@@ -437,7 +437,11 @@ export async function applyChanges(env, siteId, p, values, by) {
   if ('picked_up_at' in changes || 'pickup_state' in changes) {
     const settings = await getSettings(env, siteId);
     const deadline = next.picked_up_at && ['confirmed', 'assumed'].includes(next.pickup_state) ? vetDeadline(next.picked_up_at, settings.vet_rule, settings.time_zone) : null;
-    if (show(deadline) !== show(p.vet_deadline_at)) { changes.vet_deadline_at = [p.vet_deadline_at, deadline]; next.vet_deadline_at = deadline; }
+    if (show(deadline) !== show(p.vet_deadline_at)) { 
+      changes.vet_deadline_at = [p.vet_deadline_at, deadline]; next.vet_deadline_at = deadline;
+      // A visit she had closed starts over when its deadline is ahead again, or gone.
+      if (p.vet_settled && (!deadline || Date.parse(deadline) > Date.now())) { changes.vet_settled = [p.vet_settled, null]; next.vet_settled = null; }
+    }
   }
   const sets = Object.keys(changes);
   const edited = by === 'breeder' ? mergeEdited(p.edited_fields, sets.filter((k) => PLACEMENT_FIELDS.includes(k) || k === 'picked_up_at')) : p.edited_fields;
@@ -515,7 +519,7 @@ export async function recordVetBooking(env, siteId, id, { day, time, clinic }) {
 export async function acceptProof(env, siteId, id) {
   const p = await getPlacement(env, siteId, id);
   if (!p?.proof_file_id) throw new PortalError('No vet record to accept yet.');
-  return applyChanges(env, siteId, p, { proof_accepted_at: now(), proof_declined_at: null }, 'breeder');
+  return applyChanges(env, siteId, p, { proof_accepted_at: now(), proof_declined_at: null, vet_settled: null }, 'breeder');
 }
 
 // She declines the record they uploaded: their pages read as if none were in and their
@@ -524,6 +528,15 @@ export async function declineProof(env, siteId, id) {
   const p = await getPlacement(env, siteId, id);
   if (!p?.proof_file_id) throw new PortalError('No vet record to decline yet.');
   return applyChanges(env, siteId, p, { proof_declined_at: now(), proof_accepted_at: null }, 'breeder');
+}
+
+// She closes a visit with no record to accept: they went, or they didn't ('went',
+// 'missed'); null takes that back. Off Today at once; the family sees no change.
+export async function settleVet(env, siteId, id, as, at = new Date()) {
+  const p = await getPlacement(env, siteId, id);
+  if (!p) throw new PortalError('No such placement.');
+  if (as !== null && !vetSettleChoices(p, at).includes(as)) throw new PortalError('This vet visit can\'t be closed that way now.');
+  return applyChanges(env, siteId, p, { vet_settled: as }, 'breeder');
 }
 
 export async function setLifeStatus(env, siteId, id, status, on) {
@@ -615,7 +628,7 @@ export async function saveFile(env, siteId, placementId, { kind, bytes, name, by
   const t = now();
   await env.DB.prepare('INSERT INTO portal_files (id, site_id, placement_id, kind, r2_key, type, bytes, name, uploaded_by, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, siteId, placementId, kind, key, type, bytes.length, clean(name, 120), by, t).run();
-  if (kind === 'proof') await applyChanges(env, siteId, p, { proof_file_id: id, proof_uploaded_at: t, proof_accepted_at: null, proof_declined_at: null }, by);
+  if (kind === 'proof') await applyChanges(env, siteId, p, { proof_file_id: id, proof_uploaded_at: t, proof_accepted_at: null, proof_declined_at: null, vet_settled: null }, by);
   if (kind === 'contract') await applyChanges(env, siteId, p, { contract_file_id: id }, by);
   return id;
 }

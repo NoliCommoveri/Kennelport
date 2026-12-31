@@ -112,7 +112,7 @@ export async function addDocument(env, siteId, p, input, files, tz, at = new Dat
     await env.FILES.delete(pages.map((x) => x.key));
     throw err;
   }
-  if (first) await applyChanges(env, siteId, p, { proof_file_id: doc, proof_uploaded_at: t, proof_accepted_at: null, proof_declined_at: null }, 'family');
+  if (first) await applyChanges(env, siteId, p, { proof_file_id: doc, proof_uploaded_at: t, proof_accepted_at: null, proof_declined_at: null, vet_settled: null }, 'family');
   return doc;
 }
 

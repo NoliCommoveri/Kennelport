@@ -12,7 +12,7 @@
 import { escapeHtml as esc } from '../lib/html.js';
 import {
   getSettings, saveSettings, listFamilies, getFamily, familyEmails, createFamily, updateFamily, deleteFamily, placementFor, createPlacement,
-  updatePlacement, markPickedUp, confirmPickup, pickupNotYet, acceptProof, declineProof, setLifeStatus, addHealthRecord, removeHealthRecord, healthRecords,
+  updatePlacement, markPickedUp, confirmPickup, pickupNotYet, acceptProof, declineProof, settleVet, setLifeStatus, addHealthRecord, removeHealthRecord, healthRecords,
   saveFile, getFile, removeContract, fileResponse, emailLog, history, placeablePuppies, PortalError, RECORD_TYPES, recordKind, MAX_FILE_BYTES,
 } from './store.js';
 import { sendInvites, portalBase, autoInvite } from './auth.js';
@@ -25,7 +25,7 @@ import {
   PROGRAM_WORDS,
 } from './steps.js';
 import { sendDueFor } from './reminders.js';
-import { vetStatus, formatAt, formatDay, localParts, timeLeft, clockRunning } from './vet.js';
+import { vetStatus, vetNeedsHer, vetSettleChoices, formatAt, formatDay, localParts, timeLeft, clockRunning } from './vet.js';
 import { MailError } from '../mail.js';
 import { roundPhoto } from '../manage/hub.js';
 import {
@@ -88,7 +88,7 @@ export async function portalNeedsYou(env, siteId, now = new Date(), say = defaul
     }
     if (f.proof_uploaded_at && !f.proof_accepted_at && !f.proof_declined_at) out.push({ href, label: say('ptoday.proof', { name }), note: f.name });
     const v = vetStatus(f, now, s.timing);
-    if (clockRunning(f) && v.trouble) out.push({ href, label: say('ptoday.vet', { name, status: say(`pvet.${v.key}`).toLowerCase() }), note: v.key === 'missed' ? say('ptoday.vet_missed_note', { time: formatAt(f.vet_deadline_at, s.time_zone) }) : say('ptoday.vet_left_note', { left: timeLeft(f.vet_deadline_at, now) }) });
+    if (vetNeedsHer(f, now, s.timing)) out.push({ href, label: say('ptoday.vet', { name, status: say(`pvet.${v.key}`).toLowerCase() }), note: t >= Date.parse(f.vet_deadline_at) ? say('ptoday.vet_missed_note', { time: formatAt(f.vet_deadline_at, s.time_zone) }) : say('ptoday.vet_left_note', { left: timeLeft(f.vet_deadline_at, now) }) });
     // Going home in the next 7 days has its own card on Today (manage/hub.js goingHome);
     // here only what that card doesn't say: not invited yet.
     if (!f.picked_up_at && f.pickup_state !== 'not_yet' && !f.invited_at && !f.kennelos_id) {
@@ -313,6 +313,7 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
           <label class="check"><input type="checkbox" name="send" value="1"> <span>${t('pf.loss_email')}</span></label><p><button class="primary">${t('pf.loss_save')}</button></p>`)}
         <div class="row">${p.loss_note ? form('loss-note-remove', `<button class="link">${t('pf.loss_note_remove')}</button>`) : ''}${p.kennelos_id ? '' : form('loss-undo', `<button class="link">${t('pf.loss_undo', { name })}</button>`)}</div></section>`);
     }
+    const closeAs = vetSettleChoices(p, now);
     const proof = p.proof_file_id ? await getFile(env, site.id, p.proof_file_id) : null;
     parts.push(`<section class="card"><h2>${sayHtml(say, 'pf.vet_title', {}, { status: `<span${v.trouble ? ' class="error"' : ''}>${t(`pvet.${v.key}`)}</span>` })}</h2>
       <dl class="kv">
@@ -322,6 +323,8 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
       </dl>
       ${proof && !p.proof_accepted_at ? `<div class="row">${form('accept', `<button class="primary">${t('pf.accept')}</button>`)}${p.proof_declined_at ? '' : form('decline', `<button>${t('pf.decline')}</button>`)}</div>
       ${p.proof_declined_at ? '' : `<p class="hint">${t('pf.decline_hint')}</p>`}` : ''}
+      ${closeAs.length ? `<div class="row">${closeAs.map((k) => form(`vet-${k}`, `<button>${t(`pf.vet_${k}`)}</button>`)).join('')}</div><p class="hint">${t(closeAs.includes('missed') ? 'pf.vet_close_hint' : 'pf.vet_went_hint')}</p>` : ''}
+      ${p.vet_settled && !v.trouble && (v.key === 'went' || v.key === 'missed') ? form('vet-reopen', `<button class="link">${t('pf.vet_reopen')}</button>`) : ''}
     </section>`);
     const vetDocs = await documentsCard(env, site, f.id, p.id, s.time_zone, url, say);
     if (vetDocs) parts.push(vetDocs);
@@ -413,7 +416,7 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
     // From a vet document's Add to health records: the form open, filled in from it.
     const from = await recordFrom(env, site, p, s.time_zone, url.searchParams.get('doc'));
     parts.push(`<section class="card" id="records"><h2>${t('pf.records')}</h2>
-      ${records.length ? `<dl class="kv">${records.map((r) => `<dt>${esc(formatDay(r.given_on))}</dt><dd><b>${esc(r.name)}</b> · ${esc(recordKind(r))}${r.notes ? ` · ${esc(r.notes)}` : ''} ${form(`record/${esc(r.id)}/remove`, `<button class="link">${t('pf.remove')}</button>`)}</dd>`).join('')}</dl>` : `<p class="muted">${t('pf.records_none')}</p>`}
+      ${records.length ? `<dl class="kv">${records.map((r) => `<dt>${esc(formatDay(r.given_on))}</dt><dd><b>${esc(r.name)}</b> · ${esc(recordKind(r))}${r.notes ? ` · ${esc(r.notes)}` : ''}${r.added_by === 'family' ? ` <span class="hint">${t('pf.record_theirs')}</span>` : ''} ${form(`record/${esc(r.id)}/remove`, `<button class="link">${t('pf.remove')}</button>`)}</dd>`).join('')}</dl>` : `<p class="muted">${t('pf.records_none')}</p>`}
       <details${from ? ' open' : ''}><summary>${t('pf.record_add')}</summary>${form('record', `<div class="fgrid"><div class="row"><label>${t('pf.record_kind')}<select name="type">${Object.keys(RECORD_TYPES).map((k) => `<option value="${k}"${from?.type === k ? ' selected' : ''}>${t(`pchoice.record.${k}`)}</option>`).join('')}</select></label><label>${t('pf.record_date')}<input type="date" name="given_on" value="${esc(from?.given_on ?? '')}" required></label></div>
         <label>${t('pf.record_what')}<input name="name" value="${esc(from?.name ?? '')}" required maxlength="120" placeholder="${t('pf.record_what_ph')}"></label><label>${t('pf.record_notes')}<input name="notes" value="${esc(from?.notes ?? '')}" maxlength="400"></label><p><button>${t('pf.add')}</button></p></div>`)}</details>
     </section>`);
@@ -471,7 +474,8 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
     const field = (k) => (k === 'bag' ? say('bag.history') : HISTORY_FIELDS.includes(k) ? say(`phist.${k}`) : k);
     const isTime = (v) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(v ?? '');
     const val = (v) => (v === null ? say('phist.blank') : isTime(v) ? at(v) : /_file_id$/.test(v) ? say('phist.a_file') : v);
-    const hist = (await history(env, site.id, 'portal_placements', p.id)).filter((h) => !['puppy_id', 'proof_file_id', 'contract_file_id', 'extra_declined'].includes(h.field));
+    const settledWord = (h) => (h.field === 'vet_settled' ? { ...h, old_value: h.old_value && say(`pvet.${h.old_value}`), new_value: h.new_value && say(`pvet.${h.new_value}`) } : h);
+    const hist = (await history(env, site.id, 'portal_placements', p.id)).filter((h) => !['puppy_id', 'proof_file_id', 'contract_file_id', 'extra_declined'].includes(h.field)).map(settledWord);
     parts.push(`<details class="card"><summary>${t('phist.title')}</summary><dl class="kv">${hist.map((h) => {
       const undone = h.new_value === null && HISTORY_UNDONE.includes(h.field);
       const was = h.old_value !== null && !undone ? t('phist.was', { value: val(h.old_value) }) : '';
@@ -518,7 +522,7 @@ async function familyScreen(env, site, familyId, url, { error, say = defaultSay 
 const LOG_KINDS = ['invite', 'vet_book', 'vet_pickup', 'vet_day_before', 'vet_morning'];
 const LOG_RESULTS = ['sent', 'outbox', 'failed', 'delivered', 'bounced'];
 const HISTORY_FIELDS = ['picked_up_at', 'pickup_state', 'vet_deadline_at', 'pickup_booked_at', 'go_home_on', 'puppy_id', 'puppy_name', 'call_name', 'microchip', 'registration_no', 'registration',
-  'vet_booked_for', 'vet_clinic', 'vet_booked_at', 'proof_file_id', 'proof_uploaded_at', 'proof_accepted_at', 'proof_declined_at', 'contract_file_id', 'life_status', 'life_status_on', 'health_record', 'extra',
+  'vet_booked_for', 'vet_clinic', 'vet_booked_at', 'proof_file_id', 'proof_uploaded_at', 'proof_accepted_at', 'proof_declined_at', 'vet_settled', 'contract_file_id', 'life_status', 'life_status_on', 'health_record', 'extra',
   'extra_suggested', 'extra_declined', 'stay_update', 'account_erased', 'document', 'document_removed', 'checklist', 'task', 'step_hidden', 'step_shown', 'task_day', 'program', 'program_code', 'merged'];
 const HISTORY_UNDONE = ['checklist', 'task', 'program_code'];
 
@@ -885,6 +889,9 @@ export async function handlePortalAdmin({ env, request, url, site: signedInSite,
       case 'not-yet': await pickupNotYet(env, site.id, needP().id); return to('notyet');
       case 'accept': await acceptProof(env, site.id, needP().id); return to('accepted');
       case 'decline': await declineProof(env, site.id, needP().id); return to('declined');
+      case 'vet-went': await settleVet(env, site.id, needP().id, 'went'); return to('vetclosed');
+      case 'vet-missed': await settleVet(env, site.id, needP().id, 'missed'); return to('vetclosed');
+      case 'vet-reopen': await settleVet(env, site.id, needP().id, null); return to('saved');
       case 'bag':
         try { await saveBag(env, site.id, needP(), form); } catch (err) {
           if (err instanceof PortalError && /^bag\./.test(err.message)) throw new PortalError(say(err.message));

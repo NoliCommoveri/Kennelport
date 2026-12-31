@@ -399,19 +399,20 @@ const history = (env, siteId, p, field, from, to, by) => env.DB.prepare(`INSERT 
   VALUES (?, 'portal_placements', ?, ?, ?, ?, ?, ?)`).bind(siteId, p.id, field, from, to, now(), by);
 
 // Tick or untick a step. Steps the portal ticks itself can't be ticked by hand.
-// A done task linked to a program marks the family's program status done too.
+// → the step. A done task linked to a program marks the family's program status done too.
 export async function setDone(env, siteId, p, kind, itemId, done, by) {
   const item = await itemFor(env, siteId, p, kind, itemId);
   if (item.auto) throw new PortalError('This one ticks itself when it happens.');
   const cur = await progressRow(env, p, kind, itemId);
   if (by === 'family' && cur?.hidden) throw new PortalError('That step isn\'t on your list.');
-  if (Boolean(cur?.done_at) === Boolean(done)) return;
+  if (Boolean(cur?.done_at) === Boolean(done)) return item;
   const stmts = [
     await upsertProgress(env, siteId, p, kind, itemId, done ? { done_at: now(), done_by: by } : { done_at: null, done_by: null }),
     history(env, siteId, p, kind === 'checklist' ? 'checklist' : 'task', done ? null : item.title, done ? item.title : null, by),
   ];
   if (done && kind === 'task' && item.product_id) stmts.push(await programStatement(env, siteId, p, item.product_id, { status: 'done' }, by));
   await env.DB.batch(stmts);
+  return item;
 }
 
 // Hers alone: hide a template step from one family, or show it again.

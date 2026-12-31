@@ -21,6 +21,7 @@ export const PORTAL_TIMING_ROWS = [
   ['morning_hour', 'The deadline day\'s reminder goes out at', 'The morning of the vet deadline, her time', 'o\'clock'],
   ['trouble_hours', 'A vet visit not booked shows red with', 'On her Today and Families screens', 'hours left'],
   ['vet_tab_hours', 'The families\' Vet visit tab stays', 'After the deadline, with no record in', 'hours after'],
+  ['vet_chase_days', 'A missed vet visit stays in her Needs you', 'After the deadline, or after she declines a record, unless she closes it', 'days after'],
   ['stay_starts_weeks', 'An extended stay starts at', 'The puppy\'s age, unless she sets the first day', 'weeks old'],
   ['overdue_days', 'An unticked timeline task reads Overdue for', 'After its day; then it reads Past', 'days'],
   ['potty_until_weeks', 'The potty schedule is in Quick links until', 'The puppy\'s age; after that it\'s under Records', 'weeks old'],

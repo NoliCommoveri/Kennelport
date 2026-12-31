@@ -3680,3 +3680,30 @@ Built to the approved prototype (`docs/plans/done/editor-redesign.md`, section 8
   leaving unsaved and being signed out, by script; the portal's Home in its three looks. Real phones
   not tried. `tests/editor.test.js` is new; tests that read the old forms now read the editor.
 - `APP_VERSION` 21 to 22, with the owner's yes (2026-12-31).
+
+## 2026-12-31: a missed vet visit leaves Today; families add their own shots
+
+The owner: "vet visit missed" stayed in Needs you for good, since only accepting a record cleared
+it. And families should be able to add to the shots and deworming the breeder started. Branch
+`claude/bold-mendel-0g26p0`.
+
+- **Closing a visit:** once it's missed, or its record is declined, her family screen has **They went**
+  ("Went, no record") and **Close as missed**, with Undo. Before the deadline (a record declined
+  early) only They went. Off Needs you at once (`vet.js` `vetNeedsHer`, `vetSettleChoices`;
+  `store.js` `settleVet`). A record uploaded or accepted later clears it, and so does a corrected
+  pickup that puts the deadline ahead again. The family's pages don't change.
+- **By itself:** it leaves Needs you 7 days after the deadline, or after she declined a record if
+  that's later: the owner's Timing rule `vet_chase_days`. Its status on the family's screen stays Missed.
+- **Today's Vet visits list** follows the same days (`vetListed`); a record to review always stays.
+- **Families' shots** (`portal/shots.js`, `family/shots.js`): Add a shot or deworming on Records, with
+  tick boxes, another shot, the medicine, one date and a note. Theirs read "Added by you" and only
+  theirs can be changed or removed; she sees "added by the family" and a line in Recent activity, not
+  in Needs you. It never answers the contract's vet visit.
+- **From the timeline:** marking a shot or deworming task done opens the same box under it, with the
+  shots it names ticked. Tasks are free text, so names are matched by word, in the title, else the
+  line under it, skipping what's only talked about ("ask your vet about", "if"). None matched: the
+  box opens with nothing ticked. Not now closes it.
+- **Migration 0052**, additive: `portal_placements.vet_settled`, `portal_health_records.added_by`.
+- No prototype screen for the box: built from the portal's forms and buttons. Nothing under
+  `public/` changed, so no version bump. Checked at 390px in Classic (light and dark), Forest and
+  Cream; the vet card and Today too. Real phones not tried. `tests/portal-shots.test.js` is new.
