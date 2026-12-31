@@ -167,7 +167,7 @@ export function pedigreeOf(d, rc, gens = GENERATIONS) {
 // she leaves out of Import-descended, nor for one not born in the breeder's country
 // (the owner's definition, 2026-11-14): an import itself, or, where both are known, a
 // country of origin other than hers (rules.dogs.home_country).
-const sameCountry = (a, b) => norm(a) === norm(b);
+export const sameCountry = (a, b) => norm(a) === norm(b);
 export function importedAncestors(d, rc) {
   if (d.import_descended_off || d.imported) return [];
   if (rc.homeCountry && d.country_of_origin && !sameCountry(d.country_of_origin, rc.homeCountry)) return [];
@@ -202,10 +202,14 @@ export function championAncestors(d, rc) {
   return pedigreeOf(d, rc, championGens(rc)).filter((a) => a.titles.some((t) => set.has(titleKey(t))));
 }
 export const championDescended = (d, rc) => championAncestors(d, rc).length > 0;
-// The countries behind its Origin line: its own, imported; else every different
+// The countries behind its Origin line: its own, imported or foreign; else every different
 // country among the imported ancestors it counts, nearest first.
+// A dog that lives abroad: not imported, from a country other than hers (the owner,
+// 2026-12-30: an outside stud she never imported).
+const foreign = (d, rc) => Boolean(!d.imported && rc.homeCountry && d.country_of_origin && !sameCountry(d.country_of_origin, rc.homeCountry));
 export function originOf(d, rc) {
   if (d.imported) return { kind: 'import', countries: d.import_country ? [d.import_country] : [] };
+  if (foreign(d, rc)) return { kind: 'foreign', countries: [d.country_of_origin] };
   const anc = importedAncestors(d, rc);
   if (!anc.length) return null;
   return { kind: 'ancestry', countries: [...new Set(anc.map((a) => a.import_country).filter(Boolean))] };
@@ -249,7 +253,7 @@ const DOG = {
   country_of_origin: f('Country of origin', 'text', own('country_of_origin')),
   foreign_bloodlines: f('Foreign bloodlines', 'bool', foreignBloodlines, { no: 'No foreign bloodlines' }),
   ancestor_country: f("An ancestor's country of origin", 'list', (d, rc) => [...new Set(pedigreeOf(d, rc, Math.min(GENERATIONS, Number(rc.foreignGens) || FOREIGN_GENERATIONS)).map((a) => a.country_of_origin).filter(Boolean))]),
-  breed: f('Breed (from KennelOS)', 'text', own('breed')),
+  breed: f('Breed', 'text', own('breed')),
   ancestor_title: f("An ancestor's title (as far back as Champion-descended counts)", 'list', ancestorTitles),
   champion_descended: f('Champion-descended', 'bool', championDescended, { no: 'Not champion-descended' }),
 };

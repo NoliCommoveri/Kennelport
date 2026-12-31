@@ -6,7 +6,7 @@
 // src/manage/version.js: the one number to bump when anything in public/_kp/m/
 // changes. A new number means a new cache, so every file here is fetched again.
 const VERSION = 'kp-manage-__APP_VERSION__';
-const SHELL = ['/offline', '/_kp/m/app.css?v=__APP_VERSION__', '/_kp/m/app.js?v=__APP_VERSION__', '/_kp/m/photos.js?v=__APP_VERSION__', '/_kp/m/icon-192.png', '/_kp/m/icon-64.png'];
+const SHELL = ['/offline', '/_kp/m/app.css?v=__APP_VERSION__', '/_kp/m/app.js?v=__APP_VERSION__', '/_kp/m/photos.js?v=__APP_VERSION__', '/_kp/m/editor.css?v=__APP_VERSION__', '/_kp/m/editor.js?v=__APP_VERSION__', '/_kp/m/paw.svg', '/_kp/m/icon-192.png', '/_kp/m/icon-64.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

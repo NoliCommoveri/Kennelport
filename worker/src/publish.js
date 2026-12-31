@@ -167,7 +167,7 @@ export async function buildSnapshot(env, siteId) {
     }
   }
   const litters = littersRaw.map((l) => {
-    const out = { ...keep(l, [...SYSTEM, 'show_placed', 'show_puppy_photos', ...(l.show_prices ? [] : LITTER_PRICES)]), show_prices: Boolean(l.show_prices), ask_full_reg: Boolean(l.ask_full_reg), outside: Boolean(l.outside) };
+    const out = { ...keep(l, [...SYSTEM, 'show_placed', 'show_puppy_photos', 'breed', ...(l.show_prices ? [] : LITTER_PRICES)]), show_prices: Boolean(l.show_prices), ask_full_reg: Boolean(l.ask_full_reg), outside: Boolean(l.outside) };
     // A parent that isn't shown on the site is named, never linked: by the name
     // typed for her, else the dog's own call name, as plain text.
     for (const role of ['dam', 'sire']) {
@@ -314,7 +314,8 @@ export async function buildSnapshot(env, siteId) {
     built_at: new Date().toISOString(),
     site: {
       id: site.id, subdomain: site.subdomain, kennel_name: site.kennel_name ?? site.subdomain, tagline: site.tagline, blurb: site.blurb,
-      breed: site.breed, monogram: site.monogram, logo_photo_id: site.logo_photo_id, town: site.town, region: site.region, contact_email: site.contact_email,
+      // own_breeds: from here on each dog shows its own breed and country (content/breeds.js).
+      breed: site.breed, own_breeds: true, country: site.country, monogram: site.monogram, logo_photo_id: site.logo_photo_id, town: site.town, region: site.region, contact_email: site.contact_email,
       contact_phone: site.contact_phone, facebook_url: site.facebook_url, facebook_label: site.facebook_label,
       instagram_url: site.instagram_url, template: site.template, scheme: site.scheme, dark_mode: site.dark_mode,
       show_other_prices: Boolean(site.show_other_prices),

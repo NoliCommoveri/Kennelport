@@ -4,6 +4,7 @@
 // record for a KennelOS ancestor known by name.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { editorOf, pedigreeWith } from './helpers/editor.js';
 import { makeEnv, call, addSite } from './helpers/env.js';
 
 const { importContent } = await import('../src/content/io.js');
@@ -74,7 +75,7 @@ test('origin and lineage land on a dog: its origin, breed, parents and ancestors
   // Pippa comes first: her sire and dam are made later in the same bundle, and still link.
   await send([PIPPA, ATLAS, CLOVER, WREN]);
   const [atlas, clover, pippa, wren] = ['k-atlas', 'k-clover', 'k-pippa', 'k-wren'].map(dog);
-  assert.deepEqual([atlas.imported, atlas.import_country, atlas.breed, atlas.kennelos_origin], [1, 'Hungary', 'Boston Terrier', 1]);
+  assert.deepEqual([atlas.imported, atlas.import_country, atlas.breed, atlas.kennelos_origin], [1, 'Hungary', 'Boston Terrier', 17]);
   assert.deepEqual([clover.imported, clover.kennelos_origin], [0, 1]);
   assert.deepEqual([pippa.sire_id, pippa.dam_id, pippa.sire_name], [atlas.id, clover.id, null]);
   // Duna isn't a dog on the site: Atlas's sire is his name.
@@ -84,10 +85,11 @@ test('origin and lineage land on a dog: its origin, breed, parents and ancestors
   assert.deepEqual([wren.ancestors, wren.kennelos_origin, wren.imported], [null, 0, null]);
 
   // Her dog form: what KennelOS sent is locked; Wren's parents and origin are hers.
-  const form = await get(`/dogs/${atlas.id}`);
-  assert.match(form, /<b>Imported from<\/b><br>Hungary <span class="muted small">· from KennelOS/);
-  assert.match(form, /<b>Sire, if not one of your dogs<\/b><br>Duna <span class="muted small">· from KennelOS/);
-  assert.doesNotMatch(await get(`/dogs/${wren.id}`), /<b>Imported from<\/b><br>/);
+  const wrenPage = await get(`/dogs/${wren.id}`);
+  const at = editorOf(await get(`/dogs/${atlas.id}`));
+  assert.deepEqual([at.rec.from, at.rec.importFrom, at.rec.sireName, at.rec.breed], ['import', 'Hungary', 'Duna', 'Boston Terrier']);
+  assert.ok(['from', 'importFrom', 'sire', 'sireName', 'breed'].every((f) => at.ctx.lock.includes(f)));
+  assert.ok(!['from', 'sire', 'dam', 'breed'].some((f) => editorOf(wrenPage).ctx.lock.includes(f)));
   await post(`/dogs/${wren.id}`, { call_name: 'Wren', sex: 'female', slug: wren.slug, show_on_site: '1', life_stage: 'breeding', sire_name: 'Moose', imported: '1', import_country: 'Romania' });
   assert.deepEqual([dog('k-wren').sire_name, dog('k-wren').imported, dog('k-wren').import_country], ['Moose', 1, 'Romania']);
 
@@ -114,7 +116,7 @@ test('import and import-descended: fields, the owner\'s generations, her switch,
   // Pippa has an imported sire and grandsire. Atlas has an imported sire too, but is an
   // import himself (the owner's definition: born in the breeder's country).
   assert.deepEqual(names([{ field: 'import_descended', op: 'yes' }]), ['Pippa']);
-  assert.deepEqual(names([{ field: 'breed', op: 'is', value: 'boston terrier' }]), ['Atlas']);
+  assert.deepEqual(names([{ field: 'breed', op: 'is', value: 'boston terrier' }]), ['Atlas', 'Clover', 'Pippa'], 'the breed all her dogs share, where KennelOS sent none');
 
   // Origin: the dog's own country, or every different one of its imported ancestors, nearest first.
   const by = (s, n) => s.dogs.find((d) => d.call_name === n);
@@ -173,16 +175,17 @@ test('her records\' pedigree, with no KennelOS: the same part, from her dogs\' s
 test('her pedigree card: KennelOS\'s ancestors, and Make a dog record for one known by name', async () => {
   const { send, dog, get, post, byName, env, site } = await linkedSite();
   await send([PIPPA, ATLAS, CLOVER]);
-  const card = (html) => html.slice(html.indexOf('id="pedigree"'));
+  const tree = async (id) => pedigreeWith(editorOf(await get(`/dogs/${id}`)));
   const pippa = dog('k-pippa');
-  let html = card(await get(`/dogs/${pippa.id}`));
-  assert.match(html, /<b>Atlas<\/b><span>Sire<\/span>/);
-  assert.match(html, /<b>Duna<\/b><span>Sire&#39;s sire · from KennelOS<\/span><\/a>\s*<form method="post" action="\/s\/akbostons\/dogs\/[0-9a-f-]{36}\/make-ancestor"><input type="hidden" name="path" value="sire.sire">/);
+  let p = await tree(pippa.id);
+  assert.equal(p.get('sire').id, dog('k-atlas').id);
+  assert.deepEqual(p.get('sire.sire'), { name: 'Duna', id: '', make: { dog: pippa.id, path: 'sire.sire' } });
   const made = await post(`/dogs/${pippa.id}/make-ancestor`, { path: 'sire.sire' });
   const duna = byName('Duna');
   assert.equal(made.headers.get('location'), `/s/akbostons/dogs/${duna.id}?note=made_ancestor`);
   assert.deepEqual([duna.outside, duna.sex, duna.titles, duna.imported, duna.import_country, duna.kennelos_ancestor_id], [1, 'male', 'HCH', 1, 'Romania', 'k-duna']);
-  assert.match(card(await get(`/dogs/${pippa.id}`)), /<b>Duna<\/b><span>Sire&#39;s sire<\/span>/);
+  p = await tree(pippa.id);
+  assert.equal(p.get('sire.sire').id, duna.id);
   // Again: nothing more is made.
   await post(`/dogs/${pippa.id}/make-ancestor`, { path: 'sire.sire' });
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM dogs WHERE call_name = 'Duna'").get().n, 1);
@@ -256,13 +259,16 @@ test('country of origin (origin_country) and the owner\'s two conditions: Import
   await send([pippa, { ...ATLAS, country_of_origin: 'Hungary', ancestors: ATLAS.ancestors.map((x) => ({ ...x, country_of_origin: 'Hungary' })) }, clover]);
   assert.deepEqual([dog('k-clover').country_of_origin, dog('k-clover').kennelos_origin], ['United States', 3]);
   assert.equal(JSON.parse(dog('k-clover').ancestors)[0].country_of_origin, 'Serbia');
-  assert.match(await get(`/dogs/${dog('k-clover').id}`), /<b>Country of origin<\/b><br>United States <span class="muted small">· from KennelOS/);
+  const ed = editorOf(await get(`/dogs/${dog('k-clover').id}`));
+  assert.deepEqual([ed.rec.country, ed.ctx.lock.includes('country')], ['United States', true]);
 
   const names = async (where) => blockRows(await buildSnapshot(env, site.id), cleanBlock({ id: 'd', type: 'dogs', where }), TODAY).map((d) => d.call_name).filter((x) => ['Atlas', 'Clover', 'Pippa'].includes(x)).sort();
+  const home = (c) => env.DB.raw.prepare('UPDATE sites SET country = ? WHERE id = ?').run(c, site.id);
+  home(null);
   // Without her country: no Foreign bloodlines.
   assert.deepEqual(await names([{ field: 'foreign_bloodlines', op: 'yes' }]), []);
   const build = await loadBuild(env, site.id);
-  await saveBuild(env, site.id, { ...build, rules: { dogs: { home_country: 'united states' } } });
+  home('united states');
   // Clover: a Serbian sire (not an import). Pippa: Serbian grandsire, Hungarian sire.
   // Atlas: a Hungarian sire.
   assert.deepEqual(await names([{ field: 'foreign_bloodlines', op: 'yes' }]), ['Atlas', 'Clover', 'Pippa']);
@@ -271,7 +277,7 @@ test('country of origin (origin_country) and the owner\'s two conditions: Import
   // imported; Atlas is from Hungary.
   assert.deepEqual(await names([{ field: 'import_descended', op: 'yes' }]), ['Pippa']);
   // Parents only: Clover still (her sire), Pippa still (her sire Atlas, from Hungary).
-  await saveBuild(env, site.id, { ...build, rules: { dogs: { home_country: 'United States', foreign_generations: 1 } } });
+  await saveBuild(env, site.id, { ...build, rules: { dogs: { foreign_generations: 1 } } });
   assert.deepEqual(await names([{ field: 'foreign_bloodlines', op: 'yes' }]), ['Atlas', 'Clover', 'Pippa']);
   // A KennelOS without origin_country: what's stored stays.
   await send([PIPPA, ATLAS, CLOVER]);

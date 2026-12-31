@@ -21,14 +21,17 @@ const KEPT = `SELECT pl.id FROM portal_placements pl JOIN portal_families f ON f
 // the front of a batch that deletes puppies, litters or photos.
 export function keepStatements(env, siteId, at = new Date().toISOString()) {
   return [
-    env.DB.prepare(`INSERT INTO portal_pups (placement_id, site_id, name, sex, color, registration, registry, photo_id, litter_name, born_on, ready_on, dam_name, sire_name, dam_call, sire_call, kept_at)
-      SELECT pl.id, pl.site_id, p.name, p.sex, p.color, p.registration, p.registry, p.photo_id, l.name, l.born_on, l.ready_on, l.dam_name, l.sire_name, dam.call_name, sire.call_name, ?
+    env.DB.prepare(`INSERT INTO portal_pups (placement_id, site_id, name, sex, color, registration, registry, photo_id, litter_name, born_on, ready_on, dam_name, sire_name, dam_call, sire_call, breed, kept_at)
+      SELECT pl.id, pl.site_id, p.name, p.sex, p.color, p.registration, p.registry, p.photo_id, l.name, l.born_on, l.ready_on, l.dam_name, l.sire_name, dam.call_name, sire.call_name,
+        COALESCE(NULLIF(trim(l.breed), ''), CASE WHEN trim(COALESCE(dam.breed, '')) = '' OR trim(COALESCE(sire.breed, '')) = '' THEN NULL
+          WHEN lower(trim(dam.breed)) = lower(trim(sire.breed)) THEN trim(dam.breed) ELSE trim(dam.breed) || ' × ' || trim(sire.breed) END), ?
       FROM portal_placements pl JOIN puppies p ON p.id = pl.puppy_id AND p.site_id = pl.site_id JOIN litters l ON l.id = p.litter_id
         LEFT JOIN dogs dam ON dam.id = l.dam_id LEFT JOIN dogs sire ON sire.id = l.sire_id
       WHERE pl.id IN (${KEPT})
       ON CONFLICT (placement_id) DO UPDATE SET name = excluded.name, sex = excluded.sex, color = excluded.color, registration = excluded.registration,
         registry = excluded.registry, photo_id = COALESCE(excluded.photo_id, portal_pups.photo_id), litter_name = excluded.litter_name, born_on = excluded.born_on,
         ready_on = excluded.ready_on, dam_name = excluded.dam_name, sire_name = excluded.sire_name, dam_call = excluded.dam_call, sire_call = excluded.sire_call,
+        breed = COALESCE(excluded.breed, portal_pups.breed),
         kept_at = excluded.kept_at`).bind(at, siteId),
     // Its photos as the family sees them now (puppyPhotos): its main photo and any tagged with it.
     env.DB.prepare(`INSERT OR IGNORE INTO portal_pup_photos (placement_id, site_id, photo_id, kept_at)
@@ -82,7 +85,7 @@ export async function pupOf(env, siteId, p) {
   if (!k) return null;
   return {
     id: null, litter_id: null, kept: true, name: k.name, sex: k.sex, color: k.color, registration: k.registration, registry: k.registry, photo_id: k.photo_id,
-    litter_name: k.litter_name, born_on: k.born_on, ready_on: k.ready_on, dam_name: k.dam_name, sire_name: k.sire_name, dam_call: k.dam_call, sire_call: k.sire_call,
+    litter_name: k.litter_name, born_on: k.born_on, ready_on: k.ready_on, dam_name: k.dam_name, sire_name: k.sire_name, dam_call: k.dam_call, sire_call: k.sire_call, breed: k.breed,
   };
 }
 

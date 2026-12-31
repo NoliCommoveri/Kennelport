@@ -13,7 +13,8 @@ import {
   fullRegSurchargeRow, galleryHtml, faqBlock, addedOn, addedWords, addedRow, customPage, rulesOf, pillClass, snapCtx, healthGroups,
   pagePath, zoomed, tagPills, originText, ownLitters, outsideHome,
 } from './parts.js';
-import { pedigreeOf } from '../content/fields.js';
+import { pedigreeOf, originOf } from '../content/fields.js';
+import { shownBreed } from '../content/breeds.js';
 import { HEALTH_KINDS } from '../content/rules.js';
 import { embedView } from '../embeds.js';
 import { litterAlbums, dogAlbums } from './pages/albumLists.js';
@@ -517,20 +518,24 @@ export function dog(snap, ctx, slug) {
     if (v) fact[role] = [word(snap, `${role}_fact`), v];
   }
   if (d.outside && d.owner_name) fact.owner = [word(snap, 'outside_fact'), d.owner_url ? `<a href="${attr(d.owner_url)}" rel="noopener">${esc(d.owner_name)}</a>` : esc(d.owner_name)];
-  // Its Origin, in the words its cards use ("Import • Romania"); off unless ticked.
+  // Its Origin, in the words its cards use ("Import • Romania").
   const origin = originText(snap, d);
   if (origin) fact.origin = [word(snap, 'origin_label'), esc(origin)];
-  const facts = pr.facts.map((k) => fact[k]).filter(Boolean);
+  // An imported or foreign dog always says so on its own page (the owner, 2026-12-30);
+  // Import Ancestry only where the owner ticks Origin.
+  const own = snap.site.own_breeds && ['import', 'foreign'].includes(originOf(d, snapCtx(snap))?.kind);
+  const facts = [...pr.facts, ...(own && !pr.facts.includes('origin') ? ['origin'] : [])].map((k) => fact[k]).filter(Boolean);
+  const breed = shownBreed(snap, d);
   const tests = healthLists(snap, d.health);
   const litters = ownLitters(snap).filter((l) => l.dam_id === d.id || l.sire_id === d.id);
   // Offspring, grand offspring and on: light cards a generation at a time.
   const offspring = descendantsOf(snap, d).map((gen, i) => `<div class="mt-26">${head(word(snap, `offspring_${i + 1}`), null)}${slider(gen.map((x) => coCard(snap, x)), { cls: 'light' })}</div>`).join('');
   const sale = saleOf(snap, ctx, d);
   return {
-    title: d.call_name, section: pagePath(snap, 'dogs'), description: d.bio || `${d.call_name}, ${[snap.site.breed, d.role].filter(Boolean).join(' ')}`, image: d.photo_id,
+    title: d.call_name, section: pagePath(snap, 'dogs'), description: d.bio || [d.call_name, breed].filter(Boolean).join(', '), image: d.photo_id,
     body: profileBody(pr, {
       faq: faqBlock(snap, 'dog'),
-      role: `<span class="eyebrow">${esc([snap.site.breed, d.role].filter(Boolean).join(' · '))}</span>`,
+      role: breed ? `<span class="eyebrow">${esc(breed)}</span>` : '',
       name: `<h1>${esc(d.call_name)}</h1>`,
       reg: d.registered_name ? `<p class="reg">${esc(d.registered_name)}</p>` : '',
       // Its tags as pills, in the site's pill style, as on its cards; off unless placed.

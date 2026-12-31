@@ -538,11 +538,14 @@ async function homePage(env, site, fam, now = new Date()) {
   const sectionsHtml = home.custom
     ? recolour(home.order.map((k) => parts[k]).filter(Boolean).join('\n  '))
     : `${band}\n  ${HOME_SECTIONS.slice(1).map((k) => parts[k]).join('\n  ').trim()}`;
+  // Under its name: its litter's breed (the owner, 2026-12-30), else the litter; a puppy
+  // that isn't from one of her litters, the kennel's.
+  const breed = pup ? pup.breed || pup.litter_name : site.breed;
   if (isLook(site)) {
     const h = H();
     const c = {
       p, s, st, name, kennel, now, days, goYmd, statusUrl, main, sex, hello, greeting, tasks: steps.tasks, next: openTasks(steps.tasks, 1)[0],
-      breed: site.breed || pup?.litter_name, expected: st === 'before' && p.pickup_booked_at ? vetDeadline(p.pickup_booked_at, s.vet_rule, s.time_zone) : null,
+      breed, expected: st === 'before' && p.pickup_booked_at ? vetDeadline(p.pickup_booked_at, s.vet_rule, s.time_zone) : null,
       facts: [born ? ['cal', `Born ${born}`] : null, goYmd ? ['home', `${p.picked_up_at ? 'Came home' : 'Home'} ${formatDay(goYmd).replace(/^\w+, /, '')}`] : null].filter(Boolean),
       contactsLead: lead, rest: recommended, food, ins, extra, order: home.order, phone: s.her_phone || site.contact_phone, email: s.her_email || site.contact_email, v: vetOf(p, s), dialable,
       quick: quick.map(([href, icon, label]) => [href, icon === 'paw' ? 'image' : icon, label]),
@@ -561,7 +564,7 @@ async function homePage(env, site, fam, now = new Date()) {
   <section class="bento">
     <a class="tile pup" href="/family/records">${photoTag(main ? `${main}?s=t` : null, name, 'round')}
       <span class="pname">${esc(name)}${sex ? `<span class="sex ${sex[1]}" aria-label="${sex[1]}">${sex[0]}</span>` : ''}</span>
-      ${site.breed || pup?.litter_name ? `<span class="small muted">${esc(site.breed || pup.litter_name)}</span>` : ''}
+      ${breed ? `<span class="small muted">${esc(breed)}</span>` : ''}
       ${facts ? `<ul class="pfacts">${facts}</ul>` : ''}</a>
     ${calendar}
   </section>

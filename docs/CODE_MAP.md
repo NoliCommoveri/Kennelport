@@ -81,12 +81,15 @@ read that before the rest. Update this map when you add, move or split a file.
 - `src/manage/screens.js`: the editing screens under `/s/<subdomain>/`, in `createScreens`.
   Split out into `src/manage/screens/`, each a factory given what `createScreens` holds:
   `share.js`, `inbox.js`, `queue.js` (reviews to approve), `account.js` (storage, download,
-  delete), `dogform.js` (a dog's Life stage choice and its pedigree card), `pages.js` (her
+  delete), `editor.js` (the dog, litter and puppy editors on the server: what a page carries, its
+  one Save, making a dog record for a parent), `dogform.js` (a dog's fields from a plain form,
+  its Life stage), `pages.js` (her
   Pages and Home, and the blocks placed on them), `picks.js` (which records a data block
   shows: her ticks and picks); `parts.js` small shared pieces.
 - `src/manage/forms.js`: an input per content field, with `LABELS` (field wording).
 - `src/manage/wording.js`: every other line she reads, as one list (`say('key')`).
 - `src/manage/wording-portal.js`: the family portal's screens for her, in that list (step 2.4, moved screen by screen).
+- `src/manage/wording-editor.js`: the dog, litter and puppy editors, in that list (`ed.*`).
 - `src/manage/unpublished.js`: her home screen's one notice of unpublished changes, and the dogs
   and litters that need a photo.
 - `src/manage/hub.js`: Today, Families, Dogs, Website, Portal: the app for sites with the
@@ -101,6 +104,8 @@ read that before the rest. Update this map when you add, move or split a file.
   `render/pages.js`, `portal/admin.js`, `portal/family.js`) are split further a screen at a
   time as they're touched (`review/senior-review-2026-11.md`, item 7): don't grow them.
 - `src/push.js`: push notifications. `src/manage/version.js`: `APP_VERSION`.
+- `public/_kp/m/editor.js`, `editor.css`: the dog, litter and puppy editors, tiles and views. The
+  server draws the first screen with the same `editor.js` the browser runs.
 - `public/_kp/m/`: the app's CSS, JS, service worker, photo resizing, zip, icons. A change
   here needs an `APP_VERSION` bump (ask first).
 

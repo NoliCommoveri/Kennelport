@@ -33,6 +33,9 @@ export const SITE_FIELDS = {
   tagline: S(80),
   blurb: ML(300),
   breed: S(60),
+  // Her own country, as KennelOS writes countries (English names): a dog from anywhere
+  // else reads Foreign. Starts as United States (migration 0051).
+  country: S(60),
   monogram: S(3),
   logo_photo_id: { type: 'photo' },
   town: S(60),
@@ -103,7 +106,7 @@ export const DOG_FIELDS = {
   import_country: S(60),
   // Where it's from, imported or not (the origin_country section, else hers).
   country_of_origin: S(60),
-  // Its breed, KennelOS's with the lineage section (C7).
+  // Its breed: KennelOS's where it sent one (the lineage section, C7), else hers.
   breed: S(60),
   // Hers: leave this dog out of Import-descended, for a pedigree known only in part.
   import_descended_off: BOOL,
@@ -133,6 +136,8 @@ export const LITTER_FIELDS = {
   sire: { type: 'dogref' },
   dam_name: S(60),
   sire_name: S(60),
+  // Hers, over the breed its parents give (content/breeds.js); empty: the parents'.
+  breed: S(60),
   born_on: DATE,
   ready_on: DATE,
   expected_label: S(60),

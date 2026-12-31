@@ -154,19 +154,19 @@ export const COLS_ACROSS = Object.freeze({ 2: 'Two', 3: 'Three' });
 // What a card shows (decision 15): its items, by face for a flip card, in order.
 // The defaults draw today's cards exactly.
 export const DOG_ITEMS = Object.freeze({
-  photo: 'Photo', call: 'Call name', reg: 'Registered name', role: 'Breed and role', titles: 'Titles',
+  photo: 'Photo', call: 'Call name', reg: 'Registered name', role: 'Breed', titles: 'Titles',
   tests: 'Details and health tests', bio: 'Bio', ask: '“Ask about” and price (for sale)', profile: 'View profile',
-  where: 'Where it lives (co-owned) or its owner (outside dogs)', tags: 'Tags', origin: 'Origin (Import, or Import Ancestry)',
+  where: 'Where it lives (co-owned) or its owner (outside dogs)', tags: 'Tags', origin: 'Origin (Import, Foreign, or Import Ancestry)',
 });
 // A light card's items: its sex and role on one line, as the Co-owned section has it.
-export const LIGHT_ITEMS = Object.freeze({ photo: 'Photo', call: 'Call name', reg: 'Registered name', line: 'Sex and role', titles: 'Titles', where: 'Where it lives (co-owned) or its owner (outside dogs)', tags: 'Tags', origin: 'Origin (Import, or Import Ancestry)' });
+export const LIGHT_ITEMS = Object.freeze({ photo: 'Photo', call: 'Call name', reg: 'Registered name', line: 'Sex', titles: 'Titles', where: 'Where it lives (co-owned) or its owner (outside dogs)', tags: 'Tags', origin: 'Origin (Import, Foreign, or Import Ancestry)' });
 export const LITTER_ITEMS = Object.freeze({ eyebrow: 'Eyebrow (Current litter, Coming up…)', pair: 'The pair', facts: 'Facts', summary: 'Summary (planned litters)', link: 'Meet the puppies or See the waitlist' });
 export const LITTER_PAIR = Object.freeze({ photos: "The parents' photos", name: "The litter's name", parents: "The pair's names" });
 export const LITTER_ROWS = Object.freeze({ born: 'Born', deposits: 'Deposits from', puppies: 'Puppies', going: 'Going home or Ready now', expected: 'Expected (planned)', price: 'Price', deposit: 'Deposit' });
 export const REVIEW_ITEMS = Object.freeze({ stars: 'Stars', quote: 'The quote', who: 'Who it is from' });
 // A Featured block's items beside its photo, under the name (B5). A dog's are its
 // card's (render/parts.js dogItems); a pup's its own.
-export const FEATURE_DOG_ITEMS = Object.freeze({ reg: 'Registered name', role: 'Breed and role', titles: 'Titles', where: 'Where it lives (co-owned) or its owner (outside dogs)', tests: 'Details and health tests', bio: 'Bio', ask: '“Ask about” and price (for sale)', tags: 'Tags', origin: 'Origin (Import, or Import Ancestry)' });
+export const FEATURE_DOG_ITEMS = Object.freeze({ reg: 'Registered name', role: 'Breed', titles: 'Titles', where: 'Where it lives (co-owned) or its owner (outside dogs)', tests: 'Details and health tests', bio: 'Bio', ask: '“Ask about” and price (for sale)', tags: 'Tags', origin: 'Origin (Import, Foreign, or Import Ancestry)' });
 export const FEATURE_PUP_ITEMS = Object.freeze({ line: 'Sex and colour', status: 'Status', litter: 'Its litter and parents', price: 'Price', bio: 'Bio', tags: 'Tags' });
 // Under the big figure. More details folds her details and a package's checklist; in
 // expanders they show open in the fold itself.
@@ -1092,7 +1092,7 @@ export const PROFILE_PARTS = Object.freeze({
 });
 export const PROFILE_ITEMS = Object.freeze({
   dog: {
-    faq: 'FAQ spot: the questions she ticks for every dog', role: 'Breed and role', name: 'Call name', reg: 'Registered name', facts: 'Facts',
+    faq: 'FAQ spot: the questions she ticks for every dog', role: 'Breed', name: 'Call name', reg: 'Registered name', facts: 'Facts',
     bio: 'Bio', sale: 'Looking for a home: price and “Ask about”', tests: 'Health testing (with verify links)', share: 'Share button',
     badges: 'Badge row: the badges she ticks for every dog', embeds: 'Videos and posts', litters: "The dog's litters",
     albums: 'Albums with a photo tagged as the dog', offspring: 'Offspring on the site, then grand offspring and on (four generations)',
@@ -1113,12 +1113,12 @@ export const PROFILE_FIXED = Object.freeze({ dog: ['name'], puppy: ['name'], lit
 export const PROFILE_ONLY = Object.freeze({ dog: {}, puppy: {}, litter: { pair: 'head', summary: 'head', faq: 'body', parents: 'body', facts: 'body', note: 'body', fullreg: 'body', share: 'body', pups: 'body', badges: 'body', embeds: 'body', albums: 'body' } });
 // The facts on a dog's and a puppy's page, today's order.
 export const PROFILE_FACTS = Object.freeze({
-  dog: { sex: 'Sex', color: 'Color', born: 'Born', weight: 'Weight', registry: 'Registry', titles: 'Titles', sire: 'Sire', dam: 'Dam', co_owned: 'Co-owned with', lives_with: 'Lives with', owner: 'Owned by (outside dogs)', origin: 'Origin (Import, or Import Ancestry)' },
+  dog: { sex: 'Sex', color: 'Color', born: 'Born', weight: 'Weight', registry: 'Registry', titles: 'Titles', sire: 'Sire', dam: 'Dam', co_owned: 'Co-owned with', lives_with: 'Lives with', owner: 'Owned by (outside dogs)', origin: 'Origin: Import Ancestry too (Import and Foreign always show)' },
   puppy: { sex: 'Sex', color: 'Color', collar: 'Collar', status: 'Status', price: 'Price', registration: 'Registration', registry: 'Registry', parents: 'Parents', born: 'Born' },
 });
 // Today's pages: each part's items in order. What isn't listed is off (a dog's
-// badge row and tags: today's dog pages have none). A dog's Origin fact is off too,
-// so today's pages read as they did (2026-11-25).
+// badge row and tags: today's dog pages have none). A dog's Origin fact is off too
+// (2026-11-25), save an import's or a foreign dog's own (render/pages.js dog).
 export const PROFILE_DEFAULT = Object.freeze({
   dog: { parts: { above: ['faq'], side: ['role', 'name', 'reg', 'facts', 'bio', 'sale', 'tests', 'share'], below: ['embeds', 'litters', 'offspring', 'albums'] }, facts: Object.keys(PROFILE_FACTS.dog).filter((k) => k !== 'origin') },
   puppy: { parts: { above: ['faq'], side: ['status', 'name', 'facts', 'bio', 'ask', 'surcharge', 'notice', 'share'], below: ['badges', 'photos', 'albums'] }, facts: Object.keys(PROFILE_FACTS.puppy) },

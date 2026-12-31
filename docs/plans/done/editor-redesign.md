@@ -2,9 +2,8 @@
 
 Grounding for the redesign of the dog, litter and puppy editors in the Site Manager.
 Read from the code on 2026-12-30, not from the older plans. The owner's decisions are in
-section 8. The next step is a prototype of
-the editors in `docs/reference/`, with clearly labelled tiles; build from it once the owner
-approves it.
+section 8. Built 2026-12-30 to the approved prototype, `docs/reference/editor-prototype.html`;
+sections 1 to 7 describe the editors it replaced.
 
 **Scope:** the redesign will eventually cover every screen of the KennelPort Site Manager. These
 three editors (dog, litter, puppy) are the top priority and go live before any others.

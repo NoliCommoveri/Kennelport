@@ -157,8 +157,8 @@ between Auto, Light and Dark.
   marked *, the second kennel (Hollow Creek Goldens*), prices and the FAQ list.
 
 **`editor-prototype.html`** is a clickable prototype of the redesigned dog, litter and puppy
-editors ([`../plans/editor-redesign.md`](../plans/editor-redesign.md), section 8), waiting for the
-owner's yes. A record opens on its tiles, one phone screen; tapping a tile opens that part as its own
+editors ([`../plans/done/editor-redesign.md`](../plans/done/editor-redesign.md), section 8), approved by
+the owner 2026-12-30 and built. A record opens on its tiles, one phone screen; tapping a tile opens that part as its own
 view (`#cassius-owner`). Whose dog is asked above the tiles and decides which there are. A bar at the top switches between the examples, a kennel with one breed or two, From
 KennelOS or Added by hand for the record on screen, KennelOS prices, and Auto, Light and Dark.
 Everything is in memory; Start over resets it. "Today" is Dec 18, 2026, as in the portal prototype.

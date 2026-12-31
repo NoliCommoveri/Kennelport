@@ -27,8 +27,11 @@ function sections(kind) {
 }
 
 const option = (v, l, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`;
+// A dog's Role isn't asked for any more (the owner, 2026-12-30): a block already using it
+// keeps it, and it isn't offered for a new one.
+const offered = (f, cur) => !/(^|\.)role$/.test(f) || f === cur;
 const fieldSelect = (name, kind, cur, { label, filter = () => true, first = null } = {}) => `<label class="half">${esc(label)}<select name="${name}">${first ? option(first[0], first[1], cur) : ''}${sections(kind)
-  .map(([title, fs]) => [title, fs.filter(([k, s]) => filter(k, s))]).filter(([, fs]) => fs.length)
+  .map(([title, fs]) => [title, fs.filter(([k, s]) => offered(k, cur) && filter(k, s))]).filter(([, fs]) => fs.length)
   .map(([title, fs]) => `<optgroup label="${esc(title)}">${fs.map(([k, s]) => option(k, s.label, cur)).join('')}</optgroup>`).join('')}</select></label>`;
 
 const ORDER_WORDS = { text: ['A to Z', 'Z to A'], list: ['A to Z', 'Z to A'], date: ['earliest first', 'latest first'], number: ['lowest first', 'highest first'], enum: ['in its list order', 'in reverse'], bool: ['no first', 'yes first'] };

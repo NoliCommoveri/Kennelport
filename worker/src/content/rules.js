@@ -88,6 +88,7 @@ export const WORDS = [
   ['dogs', 'Origin and pedigree', [
     ['origin_label', 'Origin', 'On a card with the Origin item: its label'],
     ['origin_import', 'Import', 'Its words for an imported dog (then • and the country)'],
+    ['origin_foreign', 'Foreign', 'For a dog that lives in another country (then • and the country)'],
     ['origin_ancestry', 'Import Ancestry', 'For a dog with an imported ancestor (then • and their countries)'],
     ['pedigree_heading', 'Pedigree', 'On a dog\'s page, over its pedigree'],
     ['pedigree_1', 'Parents', 'Its first generation'], ['pedigree_2', 'Grandparents', 'The second'],
@@ -187,8 +188,9 @@ export const DEFAULT_RULES = {
   // titles make one (any of them, as KennelOS sends titles; case and dots evened out).
   dogs: { sale_price: 'site', sale_pill: 'ok', health_kind_1: 'other', health_kind_2: 'genetic', health_kind_3: 'ofa', health_kind_4: 'breed', import_generations: 3,
     champion_generations: 3, champion_titles: 'CH GCH GCHB GCHS GCHG GCHP',
-    // The breeder's own country, for Import-descended and Foreign bloodlines; and how
-    // far back a foreign ancestor counts.
+    // How far back a foreign ancestor counts. home_country was the breeder's country, set
+    // here by the owner until it became hers (sites.country, migration 0051): read only
+    // from a snapshot published before that.
     home_country: '', foreign_generations: 3 },
   words: Object.fromEntries(WORD_LIST.map(([k, d]) => [k, d])),
   // Short names for health tests, on cards only (render/parts.js testName): the test's

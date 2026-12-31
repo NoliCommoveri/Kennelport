@@ -3,6 +3,7 @@
 // pup stored as reserved reads as placed everywhere and is saved as placed next time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { editorOf } from './helpers/editor.js';
 import { readFileSync } from 'node:fs';
 import { makeEnv, call, addSite } from './helpers/env.js';
 
@@ -66,8 +67,7 @@ test('in the Site Manager a pup stored as reserved shows and opens as placed, an
   assert.match(list, /<option value="placed" selected>/);
   assert.doesNotMatch(list, /value="reserved"/);
   const form = await get(`/litters/${pup.litter_id}/puppies/${pup.id}`);
-  assert.match(form, /<option value="placed" selected>/);
-  assert.doesNotMatch(form, /value="reserved"/);
+  assert.equal(editorOf(form).rec.status, 'placed');
 
   // Saved again, it is stored as placed.
   assert.equal((await post(`/puppies/${pup.id}/status`, { status: 'reserved' })).status, 303);

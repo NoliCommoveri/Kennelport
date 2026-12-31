@@ -4,7 +4,9 @@
 // Every word of it is the owner's (manage/wording.js, the Publish screen's
 // publish.diff.* lines), read with the site's say().
 import { PAGES, HOME_BLOCK_ORDER } from './content/model.js';
-import { statusText, pagePath as addressOf } from './render/parts.js';
+import { statusText, pagePath as addressOf, originText } from './render/parts.js';
+import { shownBreed } from './content/breeds.js';
+import { DEFAULT_RULES } from './content/rules.js';
 import { defaultSay } from './manage/wording.js';
 
 // Two values the same to a visitor. A blank (null, '', false, an empty list or
@@ -20,7 +22,14 @@ function canon(v) {
 const same = (a, b) => (blank(a) && blank(b)) || JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 const strip = (o, keys) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => !keys.includes(k)));
 // The kennel details the list names, each by its publish.diff.site.* line.
-const SITE_NAMES = ['kennel_name', 'tagline', 'blurb', 'breed', 'monogram', 'logo_photo_id', 'town', 'region', 'contact_email', 'contact_phone', 'facebook_url', 'facebook_label', 'instagram_url', 'dark_mode', 'show_other_prices', 'group_health', 'pill_style'];
+const SITE_NAMES = ['kennel_name', 'tagline', 'blurb', 'breed', 'country', 'monogram', 'logo_photo_id', 'town', 'region', 'contact_email', 'contact_phone', 'facebook_url', 'facebook_label', 'instagram_url', 'dark_mode', 'show_other_prices', 'group_health', 'pill_style'];
+
+// A dog as its page reads: its breed and, for an import or a foreign dog, where it's
+// from. A live site from before dogs had their own (content/breeds.js) read as the
+// kennel's breed and said nothing of where, so only a dog that will read differently is listed.
+const dogAsShown = (snap) => (d) => ({ ...d, breed: shownBreed(snap, d), _from: snap.site.own_breeds && (d.imported || d.country_of_origin) ? originText(snap, d) : null });
+// Rules as they read: one the live site was published without is at its default.
+const readRules = (r) => r && { ...r, words: { ...DEFAULT_RULES.words, ...r.words } };
 
 function byId(list) { return Object.fromEntries((list ?? []).map((x) => [x.id, x])); }
 
@@ -55,7 +64,9 @@ export function changes(live, draft, say = defaultSay) {
   // A page's address on the draft: hers (content/addresses.js), else its starting one.
   const at = (key) => addressOf(draft, key);
 
-  const siteChanged = SITE_NAMES.filter((k) => !same(live.site[k], draft.site[k]));
+  // Her country was the owner's to set before it was hers (rules.dogs.home_country).
+  const was = live.site.own_breeds ? live.site : { ...live.site, country: draft.site.country };
+  const siteChanged = SITE_NAMES.filter((k) => !same(was[k], draft.site[k]));
   if (siteChanged.length) lines.push({ text: line(part('site'), w('fields_edited', { fields: [...new Set(siteChanged.map((k) => say(`publish.diff.site.${k}`)))].join(', ') })), path: at('contact') });
 
   if ((live.site.family_login ?? null) !== (draft.site.family_login ?? null)) {
@@ -79,7 +90,7 @@ export function changes(live, draft, say = defaultSay) {
     lines.push({ text: line(part('page', { page: label }), onOff), path: b?.enabled ? at(key) : null });
   }
 
-  records(lines, line, w, live.dogs.map((d) => strip(d, [])), draft.dogs, {
+  records(lines, line, w, live.dogs.map(dogAsShown(live)), draft.dogs.map(dogAsShown(draft)), {
     name: (d) => d.call_name, path: (d) => `/dogs/${d.slug}`,
     describe: (a, b) => why(w, a, b, { health: (x, y) => (same(strip(a, ['health']), strip(b, ['health'])) ? w('health') : null) }),
   });
@@ -170,7 +181,7 @@ export function changes(live, draft, say = defaultSay) {
   }
   if (!same(la.menu, lb.menu)) lines.push({ text: line(part('menu'), w('changed')), path: '/' });
   if (!same(la.profiles, lb.profiles)) lines.push({ text: line(part('profiles'), w('layout')), path: null });
-  if (!same(live.rules, draft.rules)) lines.push({ text: line(part('rules'), w('changed')), path: at('litters') });
+  if (!same(readRules(live.rules), readRules(draft.rules))) lines.push({ text: line(part('rules'), w('changed')), path: at('litters') });
   // The contact and review forms' fields (content/forms.js).
   if (!same(live.forms, draft.forms)) lines.push({ text: line(part('forms'), w('changed')), path: at('contact') });
   if (!same(live.timing, draft.timing)) lines.push({ text: line(part('timing'), w('changed')), path: at('litters') });
@@ -178,7 +189,7 @@ export function changes(live, draft, say = defaultSay) {
   // Anything else the site draws from: never "Nothing to publish" while the live
   // site and the draft differ, even for a part this list doesn't name yet.
   const SAID = new Set(['v', 'built_at', 'id', 'site', 'pages', 'home', 'dogs', 'litters', 'reviews', 'steps', 'extras', 'products', 'partners', 'questions', 'albums', 'expanders', 'embeds', 'payment', 'layout', 'added', 'rules', 'timing', 'forms']);
-  const SITE_SAID = new Set([...SITE_NAMES, 'family_login', 'template', 'scheme']);
+  const SITE_SAID = new Set([...SITE_NAMES, 'own_breeds', 'family_login', 'template', 'scheme']);
   const otherKeys = new Set([...Object.keys(live), ...Object.keys(draft)].filter((k) => !SAID.has(k)));
   const siteKeys = new Set([...Object.keys(live.site ?? {}), ...Object.keys(draft.site ?? {})].filter((k) => !SITE_SAID.has(k)));
   const other = [...otherKeys].some((k) => !same(live[k], draft[k])) || [...siteKeys].some((k) => !same(live.site?.[k], draft.site?.[k]));

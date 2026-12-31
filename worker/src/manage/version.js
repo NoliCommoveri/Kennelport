@@ -8,5 +8,5 @@
 // changes, tests/versions.test.js fails until both are updated: bump APP_VERSION,
 // then run `node worker/scripts/fingerprint.mjs` and paste its APP_FILES value here.
 // Ask the owner before bumping (CLAUDE.md).
-export const APP_VERSION = '21';
-export const APP_FILES = 'a8d5070069bf72e1';
+export const APP_VERSION = '22';
+export const APP_FILES = 'fbc10a65cbd2a744';

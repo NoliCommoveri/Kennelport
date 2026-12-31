@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { editorOf } from './helpers/editor.js';
 import { makeEnv, call, addSite } from './helpers/env.js';
 
 const { importContent } = await import('../src/content/io.js');
@@ -30,7 +31,7 @@ async function breeder() {
 
 test("a new record's form starts with Show on my website ticked", async () => {
   const b = await breeder();
-  assert.match(await (await b.get('/litters/new')).text(), /name="show_on_site" value="1" checked/);
+  assert.match(await (await b.get('/litters/new')).text(), /data-f="show" checked/);
 });
 
 test('every editing screen opens', async () => {
@@ -68,7 +69,7 @@ test('edit a dog: the form keeps what was typed when something is wrong', async 
   const dog = b.id('dogs', "slug = 'willow'");
   const bad = await (await b.post(`/dogs/${dog}`, { call_name: 'Willow', sex: 'female', slug: 'willow', registered_name: 'A new name', date_of_birth: '2026-13-45' })).text();
   assert.match(bad, /Not saved: dogs\.date_of_birth: a date is YYYY-MM-DD/);
-  assert.match(bad, /value="A new name"/);
+  assert.equal(editorOf(bad).rec.reg, 'A new name');
   const ok = await b.post(`/dogs/${dog}`, { call_name: 'Willow', sex: 'female', slug: 'willow', registered_name: 'A new name', show_on_site: '1' });
   assert.equal(ok.status, 303);
   assert.equal(b.env.DB.raw.prepare("SELECT registered_name FROM dogs WHERE slug = 'willow'").get().registered_name, 'A new name');
@@ -163,7 +164,7 @@ test('upload a photo and put it on a dog', async () => {
   assert.equal((await b.get(`/photos/${photo}/thumb`)).status, 200);
   const dog = b.id('dogs', "slug = 'willow'");
   const w = b.env.DB.raw.prepare('SELECT * FROM dogs WHERE id = ?').get(dog);
-  const body = Object.fromEntries(['slug', 'call_name', 'registered_name', 'sex', 'role', 'color', 'bio', 'status', 'health_display'].map((k) => [k, w[k] ?? '']));
+  const body = Object.fromEntries(['slug', 'call_name', 'registered_name', 'sex', 'role', 'color', 'bio', 'status', 'health_display', 'breed'].map((k) => [k, w[k] ?? '']));
   await b.post(`/dogs/${dog}`, { ...body, show_on_site: '1', photo_id: photo });
   assert.match(await (await b.get('/publish')).text(), /Willow: photo added/);
   await b.post('/publish');
