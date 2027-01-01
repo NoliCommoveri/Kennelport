@@ -2,6 +2,7 @@
 // the menu. Every value from a snapshot passes through esc() (or attr()) here.
 import { SHOW_DEFAULT, isCustom, hersOn, BLOCK_TYPES, defaultMenu, MENU_PLACES, PAGE_DEFAULTS, recordsOf, pageBlocks, DOGS_ALL } from '../content/blocks.js';
 import { shownBreed } from '../content/breeds.js';
+import { dogFlags } from './flags.js';
 import { BLOCK_KIND, matches, ordered, grouped, GENERATIONS, tagsOf, originOf, outsideAsked, isOutside } from '../content/fields.js';
 import { applyPicks } from '../content/picks.js';
 import { escapeHtml as esc } from '../lib/html.js';
@@ -743,6 +744,8 @@ export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs, tagOnc
   // status does (content/tags.js), whether or not the card shows its tags.
   const rib = show.front.includes('photo') ? tagsOf('dog', d, snapCtx(snap)).find((t) => t.ribbon) : null;
   if (rib && tagOnce) item.tags = () => tagPills(snap, 'dog', d, null, rib.id);
+  // Beside its caption, the flag of where it, or its imported ancestor, came from.
+  const flags = dogFlags(d, snapCtx(snap), originText(snap, d));
   const face = (items) => faceOf(item, items);
   const front = show.front.filter((k) => k !== 'photo');
   const back = show.back.filter((k) => k !== 'photo');
@@ -752,7 +755,7 @@ export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs, tagOnc
   return `<div class="flip" tabindex="0" role="button" aria-label="${attr(d.call_name)}: turn the card over">
     <div class="flip-in">
       <div class="face front">${rib ? `<span class="ribbon">${esc(rib.words)}</span>` : ''}${show.front.includes('photo') ? photo : ''}<span class="turn" aria-hidden="true">↻</span>
-        <div class="cap">${face(front)}</div></div>
+        ${flags ? `<div class="cap flagged"><div class="capin">${face(front)}</div>${flags}</div>` : `<div class="cap">${face(front)}</div>`}</div>
       <div class="face back">${show.back.includes('photo') || show.front.includes('photo') ? bg : ''}${backHtml}</div>
     </div></div>`;
 }

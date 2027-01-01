@@ -3720,3 +3720,22 @@ The owner wanted an Import tag as a wavy ribbon on Up and coming, whose card was
   `tagOnce`). Dog cards blocks, Girls and boys among them, are unchanged: Tags is ticked there.
 - No migration, and nothing under `public/` changed, so no version bump. Checked at 390px in the
   wavy and dot styles and at 1200px in satin.
+
+## 2027-01-01: Flags on dog cards
+
+The owner's sister asked for the country's flag in the empty space beside a card's caption. Same branch.
+
+- **An imported dog** has its country's flag; **an import-descended one** a flag cut corner to corner,
+  the ancestor's country at the lower left (a crest on the left, as Serbia's, stays whole) and the
+  dog's own at the upper right (its country of origin, else the breeder's country). Ancestors from two countries:
+  one flag each, nearest first, two at most (`render/flags.js`).
+- It follows the same facts as Origin (`originOf`), so leaving a dog out of Import-descended takes its
+  flag off. No flag: no country set, a country not in the list, a dog that lives abroad and was never
+  imported, or import-descended with neither its own nor the breeder's country known.
+- On the front of every flip card, Dog cards blocks and the built-in sections; no tick for it, and live
+  without a Publish. Light cards and Photo beside details have none.
+- 67 flags, every country the editor offers and more, as 288 by 216 WebP (230 KB in all, loaded
+  only when shown), from flag-icons (MIT). Spoken as the dog's Origin words.
+- No prototype has flags: new CSS beside the flip card's. Files under `public/_kp/t/` changed, so
+  `ASSET_VERSION` 35 needs a bump; asked, not done, and `versions.test.js` fails until then.
+  Checked at 390px and 1200px. No migration.
