@@ -3726,8 +3726,8 @@ The owner wanted an Import tag as a wavy ribbon on Up and coming, whose card was
 The owner's sister asked for the country's flag in the empty space beside a card's caption. Same branch.
 
 - **An imported dog** has its country's flag; **an import-descended one** a flag cut corner to corner,
-  the ancestor's country at the lower left (a crest on the left, as Serbia's, stays whole) and the
-  dog's own at the upper right (its country of origin, else the breeder's country). Ancestors from two countries:
+  the ancestor's country at the upper right and the dog's own at the lower left, so the US keeps its
+  stars (the owner's pick of four cuts; a crest on the left, as Serbia's, is partly cut) (its country of origin, else the breeder's country). Ancestors from two countries:
   one flag each, nearest first, two at most (`render/flags.js`).
 - It follows the same facts as Origin (`originOf`), so leaving a dog out of Import-descended takes its
   flag off. No flag: no country set, a country not in the list, a dog that lives abroad and was never
