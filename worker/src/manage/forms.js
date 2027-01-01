@@ -35,7 +35,7 @@ export const LABELS = {
     dark_mode: ['Dark mode', 'Follow each visitor\'s phone or computer setting, or always show the light version.'],
     show_other_prices: ['Show prices of extras and adults', 'Extras, and dogs looking for a home. Off: visitors see "Contact us for pricing". Litter prices have their own switch on each litter.'],
     pill_style: ['Pill style', 'How small labels are drawn across your site: a puppy\'s status, tags, and a dog looking for a home.'],
-    group_health: ['Group health results by kind', 'On each dog\'s page: genetic tests, OFA / PennHIP and other tests each under their own heading, sorted by KennelOS. Off: one list.'],
+    group_health: ['Group health results by kind', 'On each dog\'s page: genetic tests, OFA / PennHIP and other tests each under their own heading. Off: one list.'],
   },
   dogs: {
     // Read by the editor (screens/editor.js); a hint only where it helps while filling it in.
@@ -61,7 +61,7 @@ export const LABELS = {
     url: ['Their website', 'Their name and logo link here.'],
     photo_id: ['Their logo', 'Shown small beside their name. A square logo works best.'],
   },
-  health: { test: ['Test', 'For example "Patellas (OFA)".'], result: ['Result', null], normal: ['This is a normal result', null], date: ['Date', null], verify_url: ['Link to check it', 'For example the OFA page for this result.'], show: ['Show on my website', null] },
+  health: { test: ['Test', 'For example "Patellas (OFA)".'], result: ['Result', null], normal: ['This is a normal result', null], date: ['Date', null], verify_url: ['Link to check it', 'For example the OFA page for this result.'], test_type: ['Type', null], show: ['Show on my website', null] },
   litters: {
     name: ['Name', null], stage: ['Stage', null], outside: ['Whose litter', null],
     outside_name: ['Bred by', null], outside_url: ['Their website', null],
@@ -195,6 +195,7 @@ export const ENUM_WORDS = {
   registration: { limited: 'Limited', full: 'Full' },
   status_reviews: { approved: 'Shown', hidden: 'Hidden' },
   health_display: { normal_only: 'Normal results only', all: 'All ticked results', none: 'None' },
+  test_type: { genetic_test: 'Genetic test', ofa_pennhip: 'OFA / PennHIP', breed_specific_test: 'Breed-specific test' },
   stage: { planned: 'Planned', current: 'Born (current)', past: 'Past' },
   banner_focus: { top: 'The top', middle: 'The middle', bottom: 'The bottom' },
   frame: { mat: 'A soft mat around each photo', double: 'A mat with a fine inner line, like a framed print', sprig: 'A leafy vine round each photo', none: 'No frame' },
@@ -424,7 +425,7 @@ export function photoSlot(name, label, hint, chosen, ctx, { multiple = false, ma
 const GROUPS = {
   partners: [['The kennel', ['name', 'url', 'photo_id']]],
   site: [['Your kennel', ['kennel_name', 'tagline', 'monogram', 'blurb', 'logo_photo_id']], ['What you breed', ['breed']], ['Your country', ['country']], ['Where families find you', ['town', 'region', 'contact_email', 'contact_phone', 'facebook_url', 'facebook_label', 'instagram_url']], ['Look', ['scheme', 'dark_mode', 'pill_style']]],
-  health: [['The result', ['test', 'result', 'date', 'verify_url']]],
+  health: [['The result', ['test', 'test_type', 'result', 'date', 'verify_url']]],
   reviews: [['The review', ['quote', 'first_name', 'rating', 'town', 'puppy_name', 'home_month', 'topic', 'photo_id']], ['Shown', ['status']]],
   extras: [['The extra', ['kind', 'name', 'grp', 'description', 'site_description', 'details', 'photo_id']], ['Price and length', ['price_from', 'price_to', 'weeks']], ['What\u2019s included', ['lead_in', 'checklist', 'closing']]],
   products: [['The product', ['name', 'grp', 'description', 'photo_id', 'image_url', 'website_url']], ['Link and code', ['link_url', 'link_label', 'code', 'code_note']], ['Badges on other pages', ['badge_places']]],
