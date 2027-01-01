@@ -3744,5 +3744,5 @@ The owner's sister asked for the country's flag in the empty space beside a card
 - 67 flags, every country the editor offers and more, as 288 by 216 WebP (230 KB in all, loaded
   only when shown), from flag-icons (MIT). Spoken as the dog's Origin words.
 - No prototype has flags: new CSS beside the flip card's. Files under `public/_kp/t/` changed, so
-  `ASSET_VERSION` 35 needs a bump; asked, not done, and `versions.test.js` fails until then.
+  `ASSET_VERSION` is 36 (the owner's yes).
   Checked at 390px and 1200px. No migration.
