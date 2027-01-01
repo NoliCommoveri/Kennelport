@@ -3798,5 +3798,4 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   export and import carry it too. A type KennelOS adds later is kept.
 - Wording: `f.health.test_type`, `c.test_type.*`; the switch's hint no longer says "sorted by KennelOS".
 - The prototype's result window has no Type; it's built from the window's own pieces. Checked at
-  390px light and 1200px dark. No migration. `public/_kp/m/editor.js` changed: the `APP_VERSION`
-  bump is waiting for the owner, so `versions.test.js` fails until then.
+  390px light and 1200px dark. No migration. `public/_kp/m/editor.js` changed: `APP_VERSION` 23.
