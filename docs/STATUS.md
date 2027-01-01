@@ -138,6 +138,7 @@ anyone outside the family.
   its link), and a warning on a template task that names one puppy: built 2026-11-21. No
   migration, no version bump. Build log, 2026-11-21. Insurance now starts at 1 day after
   pickup (2026-11-24).
+- A dog's pedigree chart on the website: planned 2027-01-01, for the owner's answers ([`plans/pedigree-page.md`](plans/pedigree-page.md)).
 
 ## Finished feature plans
 
