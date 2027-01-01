@@ -446,7 +446,7 @@ export function dogs(snap, ctx) {
   // A group with nothing in it doesn't appear (plan 3.12).
   const group = (id, eyebrow, heading, lede, dogsIn) => (dogsIn.length ? `<section class="section band" id="${id}"><div class="wrap">
       ${head(eyebrow, heading, lede)}
-      <div class="grid${dogsIn.length === 1 ? ' narrow-grid' : ''}">${dogsIn.map((d) => dogCard(snap, d, { sale: saleOf(snap, ctx, d), show: SECTION_SHOW, tagOnce: true })).join('')}</div>
+      <div class="grid${dogsIn.length === 1 ? ' narrow-grid' : ''}">${dogsIn.map((d) => dogCard(snap, d, { sale: saleOf(snap, ctx, d), show: SECTION_SHOW })).join('')}</div>
     </div></section>` : '');
   return {
     title: snap.pages.dogs.heading || label(snap, 'dogs'), section: pagePath(snap, 'dogs'), description: p.lede,

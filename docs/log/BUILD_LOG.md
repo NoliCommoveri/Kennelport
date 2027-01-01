@@ -3746,3 +3746,9 @@ The owner's sister asked for the country's flag in the empty space beside a card
 - No prototype has flags: new CSS beside the flip card's. Files under `public/_kp/t/` changed, so
   `ASSET_VERSION` is 36 (the owner's yes).
   Checked at 390px and 1200px. No migration.
+
+## 2027-01-01: Up and coming shows a ribbon tag's pill too
+
+The breeder wants both: a tag that runs as the photo's ribbon now shows among the pills (or over the
+flag) in Up and coming and Looking for a home as well, as Dog cards blocks always did. `tagOnce` is
+gone from `dogCard`. Nothing under `public/` changed: no version bump, no migration.

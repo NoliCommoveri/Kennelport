@@ -735,22 +735,20 @@ function faceOf(item, items) {
 export const dogFace = (snap, d, items, { sale = null } = {}) => faceOf(dogItems(snap, d, { sale }), items);
 
 // show: what each face shows, in order (content/blocks.js SHOW_DEFAULT.dogs is today's card).
-// tagOnce: a tag running as the photo's ribbon isn't among its pills too.
-export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs, tagOnce = false } = {}) {
+export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs } = {}) {
   const photo = img(snap, d.photo_id, { alt: d.call_name }) ?? '<div class="ph-photo">Photos coming soon</div>';
   const bg = img(snap, d.photo_id, { alt: '', cls: 'bg', thumb: true }) ?? '';
   const item = dogItems(snap, d, { sale });
   // The first of its tags the owner set as a ribbon runs across its photo, as a pup's
   // status does (content/tags.js), whether or not the card shows its tags.
   const rib = show.front.includes('photo') ? tagsOf('dog', d, snapCtx(snap)).find((t) => t.ribbon) : null;
-  const once = (t) => !(rib && tagOnce && t.id === rib.id);
   // Beside its caption, the flag of where it, or its imported ancestor, came from. The
   // Import tag (or Import-descended) goes over it, level with the call name, where the
   // front shows its tags (the owner, 2027-01-01); the rest stay in their place.
   const flags = dogFlags(d, snapCtx(snap), originText(snap, d));
-  const overId = flags && show.front.includes('tags') ? tagsOf('dog', d, snapCtx(snap)).find((t) => once(t) && originTag(snap.tags, t.id))?.id : null;
+  const overId = flags && show.front.includes('tags') ? tagsOf('dog', d, snapCtx(snap)).find((t) => originTag(snap.tags, t.id))?.id : null;
   const over = overId ? tagPills(snap, 'dog', d, null, (t) => t.id === overId) : '';
-  item.tags = () => tagPills(snap, 'dog', d, null, (t) => once(t) && t.id !== overId);
+  item.tags = () => tagPills(snap, 'dog', d, null, (t) => t.id !== overId);
   const face = (items) => faceOf(item, items);
   const front = show.front.filter((k) => k !== 'photo');
   // Its names, where they head the caption, have the card's full width; the flag starts
