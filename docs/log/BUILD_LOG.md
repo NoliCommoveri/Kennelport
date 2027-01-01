@@ -3846,8 +3846,8 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   and the Site Manager's own pedigree stay at four (`GENERATIONS`).
 - A dog with any title has the scheme's second colour (`--brass`), faint, behind its box and around it. A key under the chart
   when one is drawn: new site word `pedigree_key` (Origin and pedigree), emptied to hide it.
-- Checked in a browser at 390, 800 and 1280 px, and in seven schemes. `ASSET_VERSION` not bumped yet: `site.css` and `site.js`
-  changed (`tests/versions.test.js` fails until then). No migration.
+- Checked in a browser at 390, 800 and 1280 px, and in seven schemes. `ASSET_VERSION` 38 → 39 (the owner): `site.css` and `site.js`
+  changed. No migration.
 
 ## 2027-01-01: Registries up to 80 letters
 
