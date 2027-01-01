@@ -6,5 +6,5 @@
 // there changes, tests/versions.test.js fails until both are updated: bump
 // ASSET_VERSION, then run `node worker/scripts/fingerprint.mjs` and paste its
 // TEMPLATE_FILES value here. Ask the owner before bumping (CLAUDE.md).
-export const ASSET_VERSION = '35';
-export const TEMPLATE_FILES = '19013e8eae052461';
+export const ASSET_VERSION = '36';
+export const TEMPLATE_FILES = 'eaf32c4ddf874be1';

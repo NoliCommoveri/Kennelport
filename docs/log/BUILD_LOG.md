@@ -3707,3 +3707,42 @@ it. And families should be able to add to the shots and deworming the breeder st
 - No prototype screen for the box: built from the portal's forms and buttons. Nothing under
   `public/` changed, so no version bump. Checked at 390px in Classic (light and dark), Forest and
   Cream; the vet card and Today too. Real phones not tried. `tests/portal-shots.test.js` is new.
+
+## 2027-01-01: Tags on the Dogs page's built-in sections
+
+The owner wanted an Import tag as a wavy ribbon on Up and coming, whose card was fixed. Branch
+`claude/focused-planck-fduhn2`.
+
+- Up and coming and Looking for a home (flip cards) and Shared with friends (light cards) now show a
+  dog's tags, last in the caption, in the site's pill style (`render/pages.js` `SECTION_SHOW`).
+  A dog with no tags has the same card as before.
+- On the flip card, a tag set to run as the photo's ribbon isn't repeated as a pill (`dogCard`
+  `tagOnce`). Dog cards blocks, Girls and boys among them, are unchanged: Tags is ticked there.
+- No migration, and nothing under `public/` changed, so no version bump. Checked at 390px in the
+  wavy and dot styles and at 1200px in satin.
+
+## 2027-01-01: Flags on dog cards
+
+The owner's sister asked for the country's flag in the empty space beside a card's caption. Same branch.
+
+- **An imported dog** has its country's flag; **an import-descended one** a flag cut corner to corner,
+  the ancestor's country at the upper right and the dog's own at the lower left, so the US keeps its
+  stars (the owner's pick of four cuts; a crest on the left, as Serbia's, is partly cut) (its country of origin, else the breeder's country). Ancestors from two countries:
+  one flag each, nearest first, two at most (`render/flags.js`).
+- **The Import tag over the flag:** where the front shows its tags, a tag by rule on Import or
+  Import-descended (`originTag`, by its condition, not its words) sits level with the call name over
+  the flag, the other tags in the caption (full width under the flag when they end it); with no flag it stays there too. Only the first such tag moves. One too long for the
+  line goes under the name.
+- The call name and registered name keep the card's full width, and the flag starts under them, beside
+  the breed, so a registered name doesn't wrap for it.
+- A 1pt border round each flag, and the line across a split one, in the scheme's ink (navy on Harbor).
+- It follows the same facts as Origin (`originOf`), so leaving a dog out of Import-descended takes its
+  flag off. No flag: no country set, a country not in the list, a dog that lives abroad and was never
+  imported, or import-descended with neither its own nor the breeder's country known.
+- On the front of every flip card, Dog cards blocks and the built-in sections; no tick for it, and live
+  without a Publish. Light cards and Photo beside details have none.
+- 67 flags, every country the editor offers and more, as 288 by 216 WebP (230 KB in all, loaded
+  only when shown), from flag-icons (MIT). Spoken as the dog's Origin words.
+- No prototype has flags: new CSS beside the flip card's. Files under `public/_kp/t/` changed, so
+  `ASSET_VERSION` is 36 (the owner's yes).
+  Checked at 390px and 1200px. No migration.

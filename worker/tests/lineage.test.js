@@ -124,7 +124,7 @@ test('import and import-descended: fields, the owner\'s generations, her switch,
   assert.equal(originText(snap, by(snap, 'Pippa')), 'Import Ancestry • Hungary, Romania');
   assert.equal(originText(snap, by(snap, 'Clover')), '');
   // On a card only where the owner puts it.
-  assert.doesNotMatch(dogCard(snap, by(snap, 'Pippa')), /Import/);
+  assert.doesNotMatch(dogCard(snap, by(snap, 'Pippa')), /<span>Origin|>Import/);
   const show = { ...structuredClone(SHOW_DEFAULT.dogs), back: ['call', 'origin'] };
   assert.match(dogCard(snap, by(snap, 'Pippa'), { show }), /<ul class="tests"><li><span>Origin<\/span><span>Import Ancestry • Hungary, Romania<\/span><\/li><\/ul>/);
 

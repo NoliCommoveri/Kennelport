@@ -24,7 +24,7 @@ import { dataBlock, saleOf } from './pages/blocks.js';
 import { descriptionOf } from './pages/extras.js';
 import { docUrl } from '../documents.js';
 import { cardsBlock } from './pages/cards.js';
-import { homeBlocks, pageBlocks, BREEDER_SWITCH, PAGE_PARTS, PAGE_HEADS, headFor, BLOCK_TYPES, cleanProfile, DOGS_ALL } from '../content/blocks.js';
+import { homeBlocks, pageBlocks, BREEDER_SWITCH, PAGE_PARTS, PAGE_HEADS, headFor, BLOCK_TYPES, cleanProfile, DOGS_ALL, SHOW_DEFAULT } from '../content/blocks.js';
 import { HOME_WORDS, COLLAGE_LAYOUTS, collageLayout, HOME_BADGES_MAX, brandImageOk, badgeAddress, PAGES } from '../content/model.js';
 
 // A question from her FAQ, where she has placed it (plan 3.9): its own band under
@@ -435,6 +435,10 @@ function storyBlock(snap, ctx) {
 
 // ---------- Kennel residents ----------
 
+// What the Dogs page's built-in sections show on a card: the usual card and, under the
+// rest of its caption, the dog's tags as pills (the owner, 2027-01-01). A Dog cards
+// block has its own ticks for this, so its defaults stay as they are.
+const SECTION_SHOW = { front: [...SHOW_DEFAULT.dogs.front, 'tags'], back: SHOW_DEFAULT.dogs.back, light: [...SHOW_DEFAULT.dogs.light, 'tags'] };
 
 export function dogs(snap, ctx) {
   const p = snap.pages.dogs;
@@ -442,7 +446,7 @@ export function dogs(snap, ctx) {
   // A group with nothing in it doesn't appear (plan 3.12).
   const group = (id, eyebrow, heading, lede, dogsIn) => (dogsIn.length ? `<section class="section band" id="${id}"><div class="wrap">
       ${head(eyebrow, heading, lede)}
-      <div class="grid${dogsIn.length === 1 ? ' narrow-grid' : ''}">${dogsIn.map((d) => dogCard(snap, d, { sale: saleOf(snap, ctx, d) })).join('')}</div>
+      <div class="grid${dogsIn.length === 1 ? ' narrow-grid' : ''}">${dogsIn.map((d) => dogCard(snap, d, { sale: saleOf(snap, ctx, d), show: SECTION_SHOW, tagOnce: true })).join('')}</div>
     </div></section>` : '');
   return {
     title: snap.pages.dogs.heading || label(snap, 'dogs'), section: pagePath(snap, 'dogs'), description: p.lede,
@@ -470,7 +474,7 @@ function coOwnedSection(snap, p, away) {
   }).join('')}</ul>` : '';
   return `<section class="section" id="co-owned"><div class="wrap">
       ${head(word(snap, 'co_owned_eyebrow'), p.co_owned_heading || word(snap, 'co_owned_heading'), p.co_owned_lede || word(snap, 'co_owned_lede'))}
-      ${slider(away.map((d) => coCard(snap, d)), { cls: 'light' })}${strip}
+      ${slider(away.map((d) => coCard(snap, d, { show: SECTION_SHOW })), { cls: 'light' })}${strip}
     </div></section>`;
 }
 

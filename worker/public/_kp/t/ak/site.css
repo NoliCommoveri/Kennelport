@@ -259,6 +259,23 @@ nav.main li.open > .navtop .chev { transform: rotate(225deg) translate(-2px, -1p
 .cap .call { font: var(--display-w) 1.35rem/1.1 var(--f-display); }
 .cap .reg { font-size: .8rem; color: var(--muted); font-style: italic; }
 .cap .line1 { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); font-weight: 700; margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
+/* An imported dog's flag beside its caption (render/flags.js); import-descended, cut corner
+   to corner: its own country's with the ancestor's (.from) over the upper right. */
+.cap.flagged { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+.capin { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.cap.flagged .line1 { justify-content: flex-start; flex-wrap: wrap; }
+.flags { display: grid; gap: 8px; justify-items: end; }
+/* The Import tag over the flag, level with the call name; too long for the line, it goes under the name. */
+.captop { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.cap .captop .tags { margin: 0 0 0 auto; justify-content: flex-end; }
+.cap.flagged .flags { align-content: start; }
+.cap.flagged > :is(.call, .reg, .tags) { grid-column: 1 / -1; }
+.cap.flagged > .reg + .capin, .cap.flagged > .reg + .capin + .flags { margin-top: 4px; }
+.flag { position: relative; display: block; box-sizing: content-box; width: 72px; aspect-ratio: 4 / 3; border: 1pt solid var(--ink); border-radius: 4px; overflow: hidden; }
+.flag + .flag, .flag:has(+ .flag) { width: 60px; }
+.flag img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.flag .from { clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.flag.split::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) calc(50% - 1px), var(--ink) calc(50% + 1px), transparent calc(50% + 1px)); }
 .turn { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; display: grid; place-items: center; background: color-mix(in srgb, var(--surface) 88%, transparent); border-radius: var(--r); color: var(--ink); font-size: .95rem; }
 .back { transform: rotateY(180deg); padding: 20px 18px 18px; gap: 10px; }
 .back .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .1; }
