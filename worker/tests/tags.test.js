@@ -225,6 +225,7 @@ test('the Import tag sits over the flag, level with the call name; other tags, a
 
   assert.match(top(card()), /^<span class="call">[^<]+<\/span><span class="line1 tags"><span class="status c-brass">From afar<\/span><\/span>$/);
   assert.equal(card().match(/From afar/g).length, 1);
+  assert.match(card({ registered_name: 'A Long Name' }), /<\/div><span class="reg">A Long Name<\/span><div class="capin"><\/div><span class="flags"/, 'the registered name has its own line, the flag under it');
   assert.match(card(), /<\/span><\/span><span class="line1 tags">.*Second.*Lovely.*<\/div>/);
   assert.doesNotMatch(top(card({}, ['photo', 'reg', 'tags'])), /call/);
   assert.equal(top(card({ import_country: null })), null, 'no flag');

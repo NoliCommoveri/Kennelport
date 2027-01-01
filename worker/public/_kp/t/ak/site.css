@@ -264,12 +264,13 @@ nav.main li.open > .navtop .chev { transform: rotate(225deg) translate(-2px, -1p
 .cap.flagged { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
 .capin { display: grid; gap: 2px; align-content: start; min-width: 0; }
 .cap.flagged .line1 { justify-content: flex-start; flex-wrap: wrap; }
-.flags { display: grid; gap: 8px; align-content: center; justify-items: end; }
+.flags { display: grid; gap: 8px; justify-items: end; }
 /* The Import tag over the flag, level with the call name; too long for the line, it goes under the name. */
-.captop { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
+.captop { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .cap .captop .tags { margin: 0 0 0 auto; justify-content: flex-end; }
-.captop ~ .flags { align-content: start; }
-.cap.flagged > .tags { grid-column: 1 / -1; }
+.cap.flagged .flags { align-content: start; }
+.cap.flagged > :is(.call, .reg, .tags) { grid-column: 1 / -1; }
+.cap.flagged > .reg + .capin, .cap.flagged > .reg + .capin + .flags { margin-top: 4px; }
 .flag { position: relative; display: block; box-sizing: content-box; width: 72px; aspect-ratio: 4 / 3; border: 1pt solid var(--ink); border-radius: 4px; overflow: hidden; }
 .flag + .flag, .flag:has(+ .flag) { width: 60px; }
 .flag img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

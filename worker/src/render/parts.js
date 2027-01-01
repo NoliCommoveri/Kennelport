@@ -753,7 +753,10 @@ export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs, tagOnc
   item.tags = () => tagPills(snap, 'dog', d, null, (t) => once(t) && t.id !== overId);
   const face = (items) => faceOf(item, items);
   const front = show.front.filter((k) => k !== 'photo');
-  const top = over ? front.slice(0, front[0] === 'call' ? 1 : 0) : [];
+  // Its names, where they head the caption, have the card's full width; the flag starts
+  // under them (the owner, 2027-01-01: a registered name shouldn't wrap for it).
+  const names = flags ? front.slice(0, front.findIndex((k) => k !== 'call' && k !== 'reg') >>> 0) : [];
+  const top = over && names[0] === 'call' ? ['call'] : [];
   // Tags that end the caption go under the flag, the card's full width.
   const under = flags && front.at(-1) === 'tags' ? ['tags'] : [];
   const back = show.back.filter((k) => k !== 'photo');
@@ -763,7 +766,7 @@ export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs, tagOnc
   return `<div class="flip" tabindex="0" role="button" aria-label="${attr(d.call_name)}: turn the card over">
     <div class="flip-in">
       <div class="face front">${rib ? `<span class="ribbon">${esc(rib.words)}</span>` : ''}${show.front.includes('photo') ? photo : ''}<span class="turn" aria-hidden="true">↻</span>
-        ${flags ? `<div class="cap flagged">${over ? `<div class="captop">${face(top)}${over}</div>` : ''}<div class="capin">${face(front.slice(top.length, front.length - under.length))}</div>${flags}${face(under)}</div>` : `<div class="cap">${face(front)}</div>`}</div>
+        ${flags ? `<div class="cap flagged">${over ? `<div class="captop">${face(top)}${over}</div>` : ''}${face(names.slice(top.length))}<div class="capin">${face(front.slice(names.length, front.length - under.length))}</div>${flags}${face(under)}</div>` : `<div class="cap">${face(front)}</div>`}</div>
       <div class="face back">${show.back.includes('photo') || show.front.includes('photo') ? bg : ''}${backHtml}</div>
     </div></div>`;
 }
