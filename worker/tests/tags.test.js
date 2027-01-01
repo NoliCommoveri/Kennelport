@@ -212,3 +212,22 @@ test("a dog card's flag: an import's whole, an import-descended dog's split with
   assert.deepEqual(flags({ country_of_origin: 'Romania' }), [], 'lives abroad, never imported');
   assert.doesNotMatch(card({}), /flag/);
 });
+
+test('the Import tag sits over the flag, level with the call name; other tags, and a dog with no flag, as before', async () => {
+  const { env, site } = await setUp();
+  const { dogCard } = await import('../src/render/parts.js');
+  const snap = await buildSnapshot(env, site.id);
+  const dog = { ...snap.dogs[0], imported: 1, import_country: 'Romania' };
+  const rule = (words, field, more) => ({ kind: 'dog', words, pill: 'brass', where: [{ field, op: 'yes' }], ...more });
+  const rules = [rule('From afar', 'import'), rule('Second', 'import'), { kind: 'dog', words: 'Lovely', pill: 'brass', where: [] }];
+  const card = (d, front = ['photo', 'call', 'reg', 'tags'], r = rules) => dogCard({ ...snap, tags: cleanTags({ rules: r }) }, { ...dog, ...d }, { show: { front, back: ['call'] } });
+  const top = (h) => h.match(/<div class="captop">(.*?)<\/div>/)?.[1] ?? null;
+
+  assert.match(top(card()), /^<span class="call">[^<]+<\/span><span class="line1 tags"><span class="status c-brass">From afar<\/span><\/span>$/);
+  assert.equal(card().match(/From afar/g).length, 1);
+  assert.match(card(), /<\/span><\/span><span class="line1 tags">.*Second.*Lovely.*<\/div>/);
+  assert.doesNotMatch(top(card({}, ['photo', 'reg', 'tags'])), /call/);
+  assert.equal(top(card({ import_country: null })), null, 'no flag');
+  assert.match(card({ import_country: null }), /From afar<\/span><span class="status c-brass">Second/);
+  assert.doesNotMatch(card({}, ['photo', 'call']), /From afar|captop/, 'tags not shown on this front');
+});

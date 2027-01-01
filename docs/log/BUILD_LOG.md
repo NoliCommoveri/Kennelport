@@ -3729,6 +3729,11 @@ The owner's sister asked for the country's flag in the empty space beside a card
   the ancestor's country at the upper right and the dog's own at the lower left, so the US keeps its
   stars (the owner's pick of four cuts; a crest on the left, as Serbia's, is partly cut) (its country of origin, else the breeder's country). Ancestors from two countries:
   one flag each, nearest first, two at most (`render/flags.js`).
+- **The Import tag over the flag:** where the front shows its tags, a tag by rule on Import or
+  Import-descended (`originTag`, by its condition, not its words) sits level with the call name over
+  the flag, the other tags in the caption (full width under the flag when they end it); with no flag it stays there too. Only the first such tag moves. One too long for the
+  line goes under the name.
+- A 1pt border round each flag, and the line across a split one, in the scheme's ink (navy on Harbor).
 - It follows the same facts as Origin (`originOf`), so leaving a dog out of Import-descended takes its
   flag off. No flag: no country set, a country not in the list, a dog that lives abroad and was never
   imported, or import-descended with neither its own nor the breeder's country known.

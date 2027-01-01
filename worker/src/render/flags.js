@@ -28,6 +28,11 @@ export const FLAGS = Object.freeze({
 const CODE = new Map(Object.entries(FLAGS).flatMap(([code, names]) => names.map((n) => [norm(n), code])));
 export const flagOf = (country) => CODE.get(norm(country)) ?? null;
 
+// Whether a tag says what the flag does: one by rule, on for an import or an
+// import-descended dog, whatever its words.
+const ORIGIN_FIELDS = ['import', 'import_descended'];
+export const originTag = (tags, id) => Boolean(tags?.rules.find((t) => t.id === id)?.where.some((c) => ORIGIN_FIELDS.includes(c.field) && c.op === 'yes'));
+
 // At most this many flags on a card: a dog with imported ancestors from two countries
 // has one for each, the nearest ancestor's first.
 export const FLAGS_MAX = 2;
