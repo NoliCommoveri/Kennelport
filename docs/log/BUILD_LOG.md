@@ -3808,4 +3808,4 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   kind, in the list's own order. A row too long for half the width still takes the whole line.
   Details lists do the same. A list with no pair at all stays one per line.
 - Checked in a browser on sample cards at 390px. No migration. Template files changed
-  (`site.js`, `site.css`): **needs `ASSET_VERSION` 37** (36 is on `main`); the owner is asked.
+  (`site.js`, `site.css`): `ASSET_VERSION` 36 → 37 (the owner's yes).
