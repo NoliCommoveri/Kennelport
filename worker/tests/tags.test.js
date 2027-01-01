@@ -159,7 +159,7 @@ test("a dog's tag as the ribbon across its card's photo; tags and Origin on its 
   assert.match(html, /<dt>Origin<\/dt><dd>Import • Romania<\/dd>/);
 });
 
-test("the Dogs page's built-in sections show a dog's tags, on the flip card and the light one; one on its photo's ribbon isn't repeated", async () => {
+test("the Dogs page's built-in sections show a dog's tags, on the flip card and the light one; one on its photo's ribbon shows as a pill too", async () => {
   const { env, site } = await setUp();
   const snap = await buildSnapshot(env, site.id);
   const base = snap.dogs.find((d) => d.slug === 'boone');
@@ -181,7 +181,7 @@ test("the Dogs page's built-in sections show a dog's tags, on the flip card and 
 
   const ribboned = html(true);
   assert.match(section(ribboned, 'up-and-coming'), /<span class="ribbon">Import<\/span>/);
-  assert.equal(count(ribboned, 'up-and-coming'), 0);
+  assert.equal(count(ribboned, 'up-and-coming'), 1, 'both');
   assert.equal(count(ribboned, 'co-owned'), 1, 'the light card has no ribbon');
 });
 
