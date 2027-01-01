@@ -3799,3 +3799,13 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
 - Wording: `f.health.test_type`, `c.test_type.*`; the switch's hint no longer says "sorted by KennelOS".
 - The prototype's result window has no Type; it's built from the window's own pieces. Checked at
   390px light and 1200px dark. No migration. `public/_kp/m/editor.js` changed: `APP_VERSION` 23.
+
+## 2027-01-01: An odd result out keeps to its column
+
+- On a dog's card with its lists in two columns, a short row with no other to pair with (BAER
+  after Patella and Cardiac) now sits in the left column with a blank beside it, its result
+  under the one above, rather than stretched over the whole line (owner). It's the last of its
+  kind, in the list's own order. A row too long for half the width still takes the whole line.
+  Details lists do the same. A list with no pair at all stays one per line.
+- Checked in a browser on sample cards at 390px. No migration. Template files changed
+  (`site.js`, `site.css`): `ASSET_VERSION` 36 → 37 (the owner's yes).

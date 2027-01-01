@@ -292,11 +292,12 @@ nav.main li.open > .navtop .chev { transform: rotate(225deg) translate(-2px, -1p
    results; in health results each kind on its own rows, set by site.js with order), so
    the short ones pair up rather than going long, short, long, short. The
    left column's rows (.l) draw the dotted line between the columns, down to the last
-   pair (.end).
+   pair (.end). An odd short one left over (.odd) sits in the left column, blank beside it.
    Without the script, one per line in its own order, as before. */
 .tests.cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
 .tests.cols li:not(.wide) { white-space: nowrap; }
 .tests.cols li.wide { grid-column: 1 / -1; order: -1; }
+.tests.cols li.l, .tests.cols li.odd { grid-column: 1; }
 .tests.cols li.l { position: relative; }
 .tests.cols li.l::after { content: ""; position: absolute; top: 0; bottom: -5px; right: -9px; border-right: 1px dotted var(--line); }
 .tests.cols li.l.end::after { bottom: 0; }
