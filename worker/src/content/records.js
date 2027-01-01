@@ -35,7 +35,7 @@ const ALBUM_RECORD_FIELDS = { ...omit(ALBUM_FIELDS, ['litter']), litter_id: { ty
 
 // kind → where it lives and what it holds. `scope` is the parent column, if any.
 export const KINDS = {
-  dogs: { table: 'dogs', fields: DOG_RECORD_FIELDS, slug: 'call_name', label: 'call_name', defaults: { status: 'active', health_display: 'normal_only', show_on_site: 1, upcoming: 0, for_sale: 0, co_owned: 0, lives_away: 0, outside: 0 }, json: ['co_owned_with_ids', 'tags'], stamps: true },
+  dogs: { table: 'dogs', fields: DOG_RECORD_FIELDS, slug: 'call_name', label: 'call_name', defaults: { status: 'active', health_display: 'normal_only', show_on_site: 1, upcoming: 0, for_sale: 0, co_owned: 0, lives_away: 0, not_home: 0, outside: 0 }, json: ['co_owned_with_ids', 'tags'], stamps: true },
   health: { table: 'health_results', fields: HEALTH_FIELDS, scope: 'dog_id', label: 'test', defaults: { normal: 1, show: 0 } },
   litters: { table: 'litters', fields: LITTER_RECORD_FIELDS, slug: 'name', label: 'name', defaults: { show_on_site: 1, show_prices: 0, show_placed: 1, ask_full_reg: 0, outside: 0 }, stamps: true },
   puppies: { table: 'puppies', fields: PUPPY_FIELDS, scope: 'litter_id', slug: 'name', label: 'name', defaults: { status: 'coming_soon' }, stamps: true },
@@ -157,6 +157,8 @@ export async function saveRecord(env, siteId, kind, id, input, scopeId = null) {
     const clash = await env.DB.prepare(`SELECT id FROM ${k.table} WHERE site_id = ? AND slug = ?${k.scope ? ` AND ${k.scope} = ?` : ''}`).bind(siteId, input.slug, ...(k.scope ? [scopeId] : [])).first();
     if (clash && clash.id !== id) throw new ContentError('slug', `"${input.slug}" is already used`);
   }
+  // No form asks for Not home yet (KennelOS sets it): a save leaves it as it was.
+  if (kind === 'dogs' && !('not_home' in input)) input = { ...input, not_home: existing?.not_home ?? 0 };
   const clean = cleanFields(k.fields, input, kind);
   if (kind === 'extras' && clean.price_to !== null && clean.price_from !== null && clean.price_to < clean.price_from) throw new ContentError('price_to', 'lower than the starting price');
   if (kind === 'questions') checkQuestion(clean, 'question');
@@ -253,7 +255,7 @@ export function stageRules(d) {
 // An outside dog is another kennel's: not up and coming, for sale or co-owned
 // with her. Only an outside dog names an owner.
 export function outsideRules(d) {
-  if (d.outside) { d.upcoming = 0; d.for_sale = 0; d.co_owned = 0; } else { d.owner_name = null; d.owner_url = null; }
+  if (d.outside) { d.upcoming = 0; d.for_sale = 0; d.co_owned = 0; d.not_home = 0; } else { d.owner_name = null; d.owner_url = null; }
   return d;
 }
 

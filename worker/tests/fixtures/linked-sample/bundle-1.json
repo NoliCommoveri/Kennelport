@@ -205,6 +205,20 @@
    ]
   },
   {
+   "id": "dog-sage",
+   "call_name": "Sage*",
+   "registered_name": "Harbor Light Sage Advice*",
+   "registry": "AKC",
+   "sex": "female",
+   "date_of_birth": "2025-03-02",
+   "color": "Brindle & White",
+   "status": "puppy",
+   "disposition": "keeping",
+   "titles": [],
+   "health": [],
+   "not_home_yet": true
+  },
+  {
    "id": "dog-pippa",
    "call_name": "Pippa*",
    "registered_name": "Tuxedo Lane Pip Pip Hooray*",

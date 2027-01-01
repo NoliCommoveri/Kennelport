@@ -16,11 +16,11 @@ const WORDS = {
   ready_on: 'going home', deposits_on: 'deposits open', expected_label: 'expected',
   price_female: 'price for a girl', price_male: 'price for a boy', full_reg_female: 'full registration, girl', full_reg_male: 'full registration, boy',
   deposit_female: 'deposit for a girl', deposit_male: 'deposit for a boy',
-  breed: 'breed', owner_name: 'owned by', owner_url: 'owner\'s website',
+  breed: 'breed', not_home: 'not home yet', owner_name: 'owned by', owner_url: 'owner\'s website',
 };
 const VALUE_WORDS = {
   sex: { female: 'female', male: 'male' }, status: { active: 'at home', retired: 'retired', remembered: 'in memory' },
-  stage: { planned: 'planned', current: 'born', past: 'past' }, upcoming: { 0: 'no', 1: 'yes' }, for_sale: { 0: 'no', 1: 'yes' },
+  stage: { planned: 'planned', current: 'born', past: 'past' }, upcoming: { 0: 'no', 1: 'yes' }, for_sale: { 0: 'no', 1: 'yes' }, not_home: { 0: 'no', 1: 'yes' },
 };
 
 export async function pendingMatches(env, siteId) {

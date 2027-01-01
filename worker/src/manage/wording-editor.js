@@ -107,6 +107,7 @@ export const EDITOR_LINES = {
   'ed.place_not_sent': ['dogs', 'Line', 'Not on your website: KennelOS isn’t sending it now.'],
   'ed.place_other': ['dogs', 'Line', 'On its own page and its litters, never with your dogs.'],
   'ed.place_away': ['dogs', 'Line', 'Under Co-owned on your Dogs page.'],
+  'ed.place_not_home': ['dogs', 'Line', 'Not home yet, so not with your other dogs on the Dogs page.'],
   'ed.place_girls': ['dogs', 'Line', 'With your girls on the Dogs page.'],
   'ed.place_boys': ['dogs', 'Line', 'With your boys on the Dogs page.'],
   'ed.place_dogs': ['dogs', 'Line', 'With your dogs on the Dogs page.'],

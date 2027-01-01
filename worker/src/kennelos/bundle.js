@@ -112,7 +112,9 @@ export const MAX = { ancestors: 30, dogs: 200, litters: 100, puppies: 30, pairin
 // pay_methods.method_key / pays and pay_notes. No amounts and no due dates.
 // 'outside_dogs': dogs that aren't hers, sent while they're the sire or dam of a litter
 // or pairing she shows: `outside`, and the owner's kennel and website where she names it.
-export const SECTIONS = ['products', 'registry', 'heat_id', 'partner_kennels', 'transport', 'disposition', 'pup_disposition', 'litter_status', 'health_detail', 'account_type', 'titles_detail', 'origin', 'lineage', 'origin_country', 'bag_items', 'pay_methods', 'pay_charges', 'outside_dogs'];
+// 'not_home': on a dog of hers, not_home_yet: bought and still with its breeder or a
+// trainer. It leaves the Dogs page's own groups (dogs.not_home, migration 0053).
+export const SECTIONS = ['products', 'registry', 'heat_id', 'partner_kennels', 'transport', 'disposition', 'pup_disposition', 'litter_status', 'health_detail', 'account_type', 'titles_detail', 'origin', 'lineage', 'origin_country', 'bag_items', 'pay_methods', 'pay_charges', 'outside_dogs', 'not_home'];
 
 // ---------- checking ----------
 
@@ -141,7 +143,9 @@ const SHAPES = {
     // lineage
     breed: S(60), sire_id: REF, dam_id: REF, ancestors: { ancestors: true, max: MAX.ancestors },
     // outside_dogs
-    outside: { type: 'bool' }, owner_name: S(80), owner_url: { type: 'url' } },
+    outside: { type: 'bool' }, owner_name: S(80), owner_url: { type: 'url' },
+    // not_home
+    not_home_yet: { type: 'bool' } },
   // An ancestor in a dog's pedigree (lineage): by name only, whether or not it is a dog
   // KennelOS sends. Its path is its place: "sire", "dam", "sire.dam"…, four deep at most.
   ancestor: { id: REF, path: S(40, true), call_name: S(40), registered_name: S(120), titles: { titles: true, max: MAX.titles },
@@ -336,7 +340,7 @@ export function cleanBundle(body) {
 // fields are KennelOS's blanks included; derived ones (titles, health results,
 // upcoming items) only overwrite when they have something.
 export const OWNED = {
-  dogs: ['call_name', 'registered_name', 'registry', 'sex', 'date_of_birth', 'color', 'status', 'upcoming', 'for_sale', 'died_on', 'titles', 'co_owned', 'lives_away', 'lives_with_kennel_id', 'co_owned_with_ids'],
+  dogs: ['call_name', 'registered_name', 'registry', 'sex', 'date_of_birth', 'color', 'status', 'upcoming', 'for_sale', 'died_on', 'titles', 'co_owned', 'lives_away', 'lives_with_kennel_id', 'co_owned_with_ids', 'not_home'],
   partners: ['name', 'url'],
   litters: ['stage', 'dam_id', 'sire_id', 'dam_name', 'sire_name', 'born_on', 'ready_on', 'deposits_on', 'expected_label', 'kennelos_status'],
   puppies: ['name', 'collar', 'sex', 'color', 'status', 'registration', 'registry', 'disposition'],
@@ -489,6 +493,7 @@ export class Writer {
       });
       Object.assign(v, c, { co_owned_with_ids: c.co_owned_with_ids.length ? JSON.stringify(c.co_owned_with_ids) : null });
     }
+    if (bd.sent?.has('not_home_yet')) v.not_home = bd.not_home_yet ? 1 : 0;
     // An outside dog (outside_dogs): always at the breeding stage, so it is in none of
     // her groups, In memory included. Its owner is KennelOS's only when it names one;
     // else one she typed stays. KennelOS sends `outside` on outside dogs only, so one it
@@ -499,7 +504,7 @@ export class Writer {
     if (bd.sent?.has('breed') ? bd.breed : was & BREED_BIT) bits |= BREED_BIT;
     if (bd.outside) {
       bits |= OUTSIDE_BIT;
-      Object.assign(v, { outside: 1, status: 'active', upcoming: 0, for_sale: 0, died_on: null, co_owned: 0, lives_away: 0, lives_with_kennel_id: null, co_owned_with_ids: null });
+      Object.assign(v, { outside: 1, status: 'active', upcoming: 0, for_sale: 0, died_on: null, co_owned: 0, lives_away: 0, lives_with_kennel_id: null, co_owned_with_ids: null, not_home: 0 });
       if (bd.owner_name) { bits |= OWNER_BIT; Object.assign(v, { owner_name: bd.owner_name, owner_url: bd.owner_url }); }
       else if (was & OWNER_BIT) Object.assign(v, { owner_name: null, owner_url: null });
     } else if (was & OUTSIDE_BIT) Object.assign(v, { outside: 0, owner_name: null, owner_url: null });

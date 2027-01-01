@@ -3809,3 +3809,18 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   Details lists do the same. A list with no pair at all stays one per line.
 - Checked in a browser on sample cards at 390px. No migration. Template files changed
   (`site.js`, `site.css`): `ASSET_VERSION` 36 → 37 (the owner's yes).
+
+## 2027-01-01: Dogs not home yet, by Lives
+
+- A dog she has bought that is still with its breeder, a trainer or a handler (KennelOS's Lives
+  with, Not home yet) comes as `not_home_yet` in a new bundle section, `not_home`. It's in none
+  of the Dogs page's own groups: not her girls and boys, Up and coming, Looking for a home or
+  Co-owned. Its own page and its litters are as before.
+- **Lives** has a new value, **Not home yet**, in the conditions, order and groups of Dog cards
+  (the owner: a filter for a block of their own, no built-in section). New blocks and Home's
+  default ask for With me, so they leave these dogs out. An old block whose filters kept every
+  place keeps them too.
+- KennelOS's to set: no form asks for it, and a save on the website leaves it as it was. The dog
+  editor's line on where a dog shows says it isn't home yet (`ed.place_not_home`).
+- Migration 0053 adds `dogs.not_home` (additive). The linked sample has one, Sage*.
+- `public/_kp/m/editor.js` changed (that one line): `APP_VERSION` waits for the owner's yes.

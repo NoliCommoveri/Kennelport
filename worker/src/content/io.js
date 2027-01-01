@@ -350,7 +350,7 @@ export async function importContent(env, siteId, doc) {
       });
       s.push(upsert(db, 'dogs', ['site_id', 'slug'], {
         id: uuid(), site_id: siteId, ...dog, breed: dog.breed ?? kennelBreed ?? null, status: dog.status ?? 'active', health_display: dog.health_display ?? 'normal_only',
-        show_on_site: dog.show_on_site ?? 1, upcoming: dog.upcoming ?? 0, for_sale: dog.for_sale ?? 0, sort: i, created_at: t, updated_at: t,
+        show_on_site: dog.show_on_site ?? 1, upcoming: dog.upcoming ?? 0, for_sale: dog.for_sale ?? 0, not_home: dog.not_home ?? 0, sort: i, created_at: t, updated_at: t,
         ...kennels, co_owned_with_ids: kennels.co_owned_with_ids.length ? JSON.stringify(kennels.co_owned_with_ids) : null,
       }));
     });
@@ -517,7 +517,7 @@ export async function exportContent(env, siteId) {
     return out;
   };
   doc.dogs = dogs.map((d) => ({
-    ...bools(pick(strip(d, SYSTEM), Object.keys(DOG_FIELDS)), ['show_on_site', 'upcoming', 'for_sale', 'co_owned', 'lives_away', 'outside', 'imported', 'import_descended_off', 'champion_descended_off']),
+    ...bools(pick(strip(d, SYSTEM), Object.keys(DOG_FIELDS)), ['show_on_site', 'upcoming', 'for_sale', 'co_owned', 'lives_away', 'not_home', 'outside', 'imported', 'import_descended_off', 'champion_descended_off']),
     ...kennelNames(d),
     ...(d.sire_id && slugOf[d.sire_id] ? { sire: slugOf[d.sire_id] } : {}),
     ...(d.dam_id && slugOf[d.dam_id] ? { dam: slugOf[d.dam_id] } : {}),

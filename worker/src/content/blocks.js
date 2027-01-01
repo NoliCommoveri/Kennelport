@@ -194,6 +194,7 @@ const linkDefault = () => ({ to: 'page', page: 'waitlist' });
 // A dog's old filters were its status and four yes/no flags. They read as its life stage
 // and where it lives: each stage (rules.js DOG_PLACES: its status and flags) and each
 // place it can live is kept when the old filter would have kept a dog like that.
+// A dog not home yet came after those filters: kept only where every place was.
 const RESIDES = { home: [0, 0], co_owner: [1, 0], not_mine: [0, 1] };
 const LEGACY_STAGE = { current: ['available_now', 'available_soon', 'older'], planned: ['planned'], past: ['past'] };
 // None kept: two conditions no dog meets together (one condition with nothing ticked
@@ -210,7 +211,8 @@ function legacyWhere(b) {
     const status = list(f.status, DOG_STATUS) ?? ['active'];
     const flag = (k, has) => { const v = pick(f[k], ANY3, 'no'); return v === 'any' || (v === 'only' ? Boolean(has) : !has); };
     const stages = Object.keys(LIFE_STAGE).filter((k) => { const [st, up, sale] = DOG_PLACES[k]; return status.includes(st) && flag('upcoming', up) && flag('sale', sale); });
-    const places = Object.keys(RESIDENCE).filter((k) => flag('away', RESIDES[k][0]) && flag('outside', RESIDES[k][1]));
+    const old = Object.keys(RESIDES).filter((k) => flag('away', RESIDES[k][0]) && flag('outside', RESIDES[k][1]));
+    const places = old.length === Object.keys(RESIDES).length ? Object.keys(RESIDENCE) : old;
     const where = [...oneOf('life_stage', stages, Object.keys(LIFE_STAGE)), ...oneOf('residence', places, Object.keys(RESIDENCE))];
     const sex = pick(f.sex, SEXES, 'any');
     if (sex !== 'any') where.push({ field: 'sex', op: 'is', value: sex });

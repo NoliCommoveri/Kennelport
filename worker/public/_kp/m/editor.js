@@ -215,6 +215,7 @@ function placeOf(d) {
   if (C().off === 'not_sent') return t('place_not_sent');
   if (!d.show) return t('place_off');
   if (d.whose === 'other') return t('place_other');
+  if (d.notHome) return t('place_not_home');
   if (d.whose === 'coaway') return t('place_away');
   if (d.stage === 'breeding') return t(d.sex ? (girl(d.sex) ? 'place_girls' : 'place_boys') : 'place_dogs');
   return t({ upcoming: 'place_upcoming', for_sale: 'place_sale' }[d.stage] ?? 'place_page');

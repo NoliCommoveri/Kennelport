@@ -52,7 +52,7 @@ test('Make a demo site from the sample: linked to the sample, step 1 in, as of t
   const link = row('SELECT * FROM links WHERE site_id = ?', id);
   assert.deepEqual([link.kennelos_kennel_id, link.token_hash, link.device_label], ['kennel-sample', `demo:${id}`, 'The linked sample']);
   // expect-1.md
-  assert.equal(n("dogs WHERE site_id = ? AND source = 'kennelos'"), 11);
+  assert.equal(n("dogs WHERE site_id = ? AND source = 'kennelos'"), 12);
   assert.equal(n("puppies WHERE site_id = ? AND source = 'kennelos'"), 11);
   assert.equal(n("portal_placements WHERE site_id = ? AND status = 'open'"), 4);
   // As of today: the Spice litter*'s deposits are still three weeks ahead.
@@ -97,7 +97,7 @@ test('the buttons step through the series and back to step 1; her rules for it s
   assert.equal((await opsPost('demo/reset')).headers.get('location'), `/ops/sites/${id}?note=demo_reset`);
   assert.equal(step(), 1);
   assert.equal(n("dogs WHERE site_id = ? AND id = 'mine'"), 0);
-  assert.equal(n("dogs WHERE site_id = ? AND source = 'kennelos'"), 11);
+  assert.equal(n("dogs WHERE site_id = ? AND source = 'kennelos'"), 12);
   assert.equal(pup('dog-pearl').status, 'available');
   assert.equal(n('links WHERE site_id = ? AND revoked_at IS NULL'), 1);
   assert.match(row('SELECT build FROM site_builds WHERE site_id = ?', id).build, /"litter_days":10/);

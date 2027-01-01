@@ -62,6 +62,7 @@ export function toEditor(kind, row, home = '') {
   if (kind === 'dogs') {
     out.stage = lifeStage(row);
     out.whose = row.outside ? 'other' : row.co_owned ? (row.lives_away ? 'coaway' : 'co') : row.id || 'outside' in row ? 'mine' : '';
+    out.notHome = Boolean(row.not_home);
     out.from = row.imported ? 'import' : home && row.country_of_origin && !sameCountry(row.country_of_origin, home) ? 'abroad' : 'here';
     out.healthShow ||= 'normal_only';
   }

@@ -59,10 +59,10 @@ export function lifeStage(d) {
   if (d.status === 'retired' || d.status === 'remembered') return d.status;
   return d.for_sale ? 'for_sale' : d.upcoming ? 'upcoming' : 'breeding';
 }
-// Where a dog lives: with her (her own, or co-owned and living with her), with a
-// co-owner, or not hers at all (an outside dog: a stud, a featured offspring she sold).
-export const RESIDENCE = { home: 'With me', co_owner: 'With a co-owner', not_mine: 'Not my dog' };
-export const residence = (d) => (d.outside ? 'not_mine' : d.lives_away ? 'co_owner' : 'home');
+// Where a dog lives: with her (her own, or co-owned and living with her), not home yet
+// (hers, still with its breeder or a trainer), with a co-owner, or not hers at all (an outside dog: a stud, a featured offspring she sold).
+export const RESIDENCE = { home: 'With me', not_home: 'Not home yet', co_owner: 'With a co-owner', not_mine: 'Not my dog' };
+export const residence = (d) => (d.outside ? 'not_mine' : d.not_home ? 'not_home' : d.lives_away ? 'co_owner' : 'home');
 // How far back a dog's line is followed on the site (descends_from, offspring on a page).
 export const GENERATIONS = 4;
 // A pup's status as the site reads it: its status row (content/rules.js STATUS_ROWS).
@@ -355,7 +355,7 @@ export const FIELDS = Object.freeze({ dog: Object.freeze(DOG), puppy: Object.fre
 export const NOT_FOR_BLOCKS = Object.freeze({
   // status, upcoming and for_sale are read as life_stage; lives_away and outside as
   // residence; a dog's sire and dam through sire.call_name, dam.call_name and parent.
-  dog: ['slug', 'bio', 'photo_id', 'died_on', 'health_display', 'show_on_site', 'owner_url', 'status', 'upcoming', 'for_sale', 'lives_away', 'outside',
+  dog: ['slug', 'bio', 'photo_id', 'died_on', 'health_display', 'show_on_site', 'owner_url', 'status', 'upcoming', 'for_sale', 'lives_away', 'not_home', 'outside',
     'sire', 'dam', 'sire_name', 'dam_name',
     // imported is read as import; her Leave out of Import-descended through import_descended.
     'imported', 'import_descended_off', 'champion_descended_off'],

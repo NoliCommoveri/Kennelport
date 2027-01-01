@@ -465,12 +465,13 @@ export function litterPriceRows(snap, l) {
 export function dogGroups(snap) {
   // An outside dog (another kennel's) is in none of her groups, only `outside`.
   const active = snap.dogs.filter((d) => d.status === 'active' && !d.outside);
-  const home = active.filter((d) => !d.lives_away);
+  // A dog not home yet is in none of them either: a Dog cards block of its own asks for it.
+  const home = active.filter((d) => !d.lives_away && !d.not_home);
   return {
     breeding: home.filter((d) => !d.upcoming && !d.for_sale),
     upcoming: home.filter((d) => d.upcoming && !d.for_sale),
     for_sale: home.filter((d) => d.for_sale),
-    away: active.filter((d) => d.lives_away),
+    away: active.filter((d) => d.lives_away && !d.not_home),
     outside: snap.dogs.filter((d) => d.status === 'active' && d.outside),
   };
 }

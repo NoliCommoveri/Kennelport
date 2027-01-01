@@ -142,6 +142,7 @@ anyone outside the family.
 ## Finished feature plans
 
 - Co-owned dogs: KennelPort's half built 2026-11-04 ([`plans/done/co-owned-dogs.md`](plans/done/co-owned-dogs.md)).
+- Dogs not home yet: built 2027-01-01 (bundle section `not_home`, migration 0053; in `plans/kennelos-contract.md` Part C).
 - Linked sample and the demo site: built ([`plans/done/linked-sample.md`](plans/done/linked-sample.md)).
 - Seeing a family's portal as they see it: built 2026-11-13 ([`plans/done/family-view.md`](plans/done/family-view.md)).
 - **Preview your portal** (2026-11-25): her portal with a made-up family and puppy before she adds

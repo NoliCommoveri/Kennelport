@@ -123,7 +123,7 @@ export async function buildSnapshot(env, siteId) {
     imported: Boolean(d.imported), import_descended_off: Boolean(d.import_descended_off), champion_descended_off: Boolean(d.champion_descended_off),
     ...(d.imported && d.import_country ? { import_country: d.import_country } : {}),
     ...(d.ancestors ? { ancestors: ancestorsOf(d) } : {}),
-    upcoming: Boolean(d.upcoming), for_sale: Boolean(d.for_sale), outside: Boolean(d.outside),
+    upcoming: Boolean(d.upcoming), for_sale: Boolean(d.for_sale), outside: Boolean(d.outside), not_home: Boolean(d.not_home),
     // A co-owned dog living with a co-owner, and the kennels it may name.
     co_owned: Boolean(d.co_owned), lives_away: Boolean(d.co_owned && d.lives_away),
     lives_with_kennel_id: d.co_owned && d.lives_away && partnerIds.has(d.lives_with_kennel_id) ? d.lives_with_kennel_id : null,
