@@ -127,6 +127,7 @@ export const EDITOR_LINES = {
   'ed.made': ['dogs', 'Message', '{name} now has a record. Save to keep it here.'],
   'ed.see_pedigree': ['dogs', 'Button', 'See its pedigree'],
   'ed.pedigree_of': ['dogs', 'Heading', '{name}’s pedigree'],
+  'ed.pedigree_needs': ['dogs', 'Line', 'Add a sire or dam to show its pedigree on your website.'],
   'ed.pedigree_names': ['dogs', 'Line', 'Known by name only:'],
   'ed.health': ['dogs', 'Tile', 'Health'],
   'ed.health_normal': ['dogs', 'Choice', 'Normal only'],

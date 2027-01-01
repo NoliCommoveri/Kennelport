@@ -3823,4 +3823,17 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
 - KennelOS's to set: no form asks for it, and a save on the website leaves it as it was. The dog
   editor's line on where a dog shows says it isn't home yet (`ed.place_not_home`).
 - Migration 0053 adds `dogs.not_home` (additive). The linked sample has one, Sage*.
-- `public/_kp/m/editor.js` changed (that one line): `APP_VERSION` waits for the owner's yes.
+- `public/_kp/m/editor.js` changed (that one line).
+
+## 2027-01-01: A dog's pedigree page
+
+- `/dogs/<dog>/pedigree` (`render/pages/pedigree.js`): the dog and up to four generations as KennelOS draws them, in the
+  page's width with no sideways scrolling; on a phone three generations, the fourth on a tap. Each ancestor opens a card:
+  sex, titles, country of origin, registry, registration number, and See profile for a dog on the site.
+- **Show its pedigree**, on the dog's Parents tile, off to start. The link is beside View profile on its card and beside
+  Share on its page. A Registration number field too, KennelOS's where linked.
+- The dog profile's old Pedigree part (lists) is gone, with its four words; a layout that had it drops it.
+- Bundle section `registration_numbers`. Migration 0053 (not yet merged) also adds `dogs.show_pedigree` and
+  `dogs.registration_number`. The linked sample sends numbers.
+- New breeder wording: `ed.pedigree_needs`, and two labels in `manage/forms.js`. Checked in a browser (Harbor) at 320, 390,
+  900 and 1280 px, and in every scheme, light and dark. `APP_VERSION` 23 → 24, `ASSET_VERSION` 37 → 38 (the owner).

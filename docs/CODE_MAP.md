@@ -53,6 +53,7 @@ read that before the rest. Update this map when you add, move or split a file.
 - `src/content/forms.js`: the contact and review forms' fields, set per site by the owner
   (build.forms): the list of fields, today's forms as the default, `formOf` (a form as a
   snapshot shows it). `render/pages/formParts.js` draws them; `siteforms.js` checks them.
+- `src/render/pages/pedigree.js`: a dog's pedigree page and its links (Show its pedigree, dog by dog).
 - `src/content/rules.js`: display and timing rules, set per site by the owner.
 - `src/content/fields.js`: every field a data block can choose by, order by or group by
   (dog, pup, litter), with the conditions, order and groups themselves

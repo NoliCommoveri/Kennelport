@@ -1,6 +1,6 @@
 # A dog's pedigree on the website
 
-Status: **planned 2027-01-01, nothing built.** Look: [`../reference/pedigree-mockup.html`](../reference/pedigree-mockup.html)
+Status: **built 2027-01-01** on both sides, for the next merge. Look: [`../../reference/pedigree-mockup.html`](../../reference/pedigree-mockup.html)
 (the site's own stylesheet with the proposed `.ped` rules; change its scheme link to see another scheme).
 
 ## What was asked
@@ -25,7 +25,7 @@ Status: **planned 2027-01-01, nothing built.** Look: [`../reference/pedigree-moc
 - Its own page, so it can be shared, and Back works. The dog, then its sire and dam, and on, left to right with elbow
   lines and dashed Unknown boxes, as in KennelOS: sire above dam, a coloured left edge for each.
 - **Computer:** the dog and four generations in the page's width, 1,068 × 532 px in the mockup (KennelOS's chart at four
-  generations is 1,134 × 1,184). The call name, with titles and registered name under it; the fourth generation, one line.
+  generations is 1,134 × 1,184). The call name, with the registered name and titles under it (championships in front, the rest after); the fourth generation, one line.
 - **Phone:** the dog is the heading and three generations fill the width, about 400 px tall, no sideways scrolling.
   **Show one more generation** adds the fourth, which then scrolls sideways.
 - A dog with no call name goes by its registered name. Long names are cut short; the popup has them whole.
@@ -43,7 +43,7 @@ Status: **planned 2027-01-01, nothing built.** Look: [`../reference/pedigree-moc
 
 ### 3. Dog by dog
 - **Show its pedigree** on the dog's screen in the Site Manager, off to start with, whether or not the site is linked to
-  KennelOS. With no parent known, it's greyed, with a line saying to add a sire or dam.
+  KennelOS. With no parent known, a line there says to add a sire or dam.
 - On and with a parent known: the page exists and the links show. Otherwise no link, and the address is a 404.
 
 ### 4. The links
@@ -74,7 +74,7 @@ Status: **planned 2027-01-01, nothing built.** Look: [`../reference/pedigree-moc
 KennelPort goes live first. Without step 2 everything works but the registry and number rows. `site.css` and `site.js`
 change (`ASSET_VERSION`), and the dog editor (`APP_VERSION`): ask the owner before either bump.
 
-## For the owner to settle
+## Settled by the owner, 2027-01-01 (yes to all three)
 
 1. Ancestors' registration numbers on a public page, other people's dogs included (proposed: yes, as asked).
 2. Retire the old Pedigree lists (proposed: yes).

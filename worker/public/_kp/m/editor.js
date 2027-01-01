@@ -186,13 +186,15 @@ function parentPart(tone, r) {
   const pd = parentOf(r, 'dam'), ps = parentOf(r, 'sire'), names = [pd?.name, ps?.name].filter(Boolean);
   const after = r.kind === 'litter'
     ? `<hr class="sep"><div class="fld ${errOf('breed') ? 'bad' : ''}"><label for="f-breed">${esc(label('breed'))}</label><input id="f-breed" data-f="breed" value="${esc(litterBreed(r).breed)}" maxlength="60" list="breeds" autocomplete="off">${errLine('breed')}</div>${live('litterBreed')}`
-    : `<button type="button" class="btn line" data-act="pedigree">${icon('tree')}${esc(t('see_pedigree'))}</button>`;
+    : `<button type="button" class="btn line" data-act="pedigree">${icon('tree')}${esc(t('see_pedigree'))}</button>${live('ped')}`;
   return part('parents', tone, 'tree', t('parents'), `${lk.length ? kos(`<div class="parents">${lk.map(one).join('')}</div>`) : ''}${mine.length ? `<div class="parents">${mine.map(one).join('')}</div>` : ''}${after}`,
     { lock: lk.length === 2, sum: names.length ? names.join(' × ') : t('not_set'), vis: names.length ? `<span class="duo">${pic(parentPic(pd), '', 'round')}${pic(parentPic(ps), '', 'round')}</span>` : '' });
 }
 
 // Lines that follow the typing.
 const LIVE = {
+  // Show its pedigree, once it has a parent.
+  ped: (r) => (parentOf(r, 'sire')?.name || parentOf(r, 'dam')?.name ? `<div class="swlist">${sw('pedShow')}</div>` : says(esc(t('pedigree_needs')))),
   origin: (d) => {
     const c = d.country.trim(), x = originTag(d), word = C().origin.foreign;
     if (d.from === 'here') return x ? says(tb('origin_reads', { what: x })) : '';
@@ -250,8 +252,8 @@ function pupPrice(p) {
 function dogPage(r) {
   const L = (f) => locked(r, f);
   const about = L('call')
-    ? kos(facts([fact(r, 'call'), [label('sex'), sexWord(r.sex)], fact(r, 'reg', 1), fact(r, 'born'), fact(r, 'color'), fact(r, 'registry'), fact(r, 'titles'), ...(L('breed') ? [fact(r, 'breed', 1)] : [])])) + `<hr class="sep"><div class="fgrid">${L('breed') ? '' : input('breed', { list: 'breeds' })}${input('weight', { ph: '17 lb' })}</div>${L('breed') ? '' : live('breed')}`
-    : `<div class="fgrid">${input('call')}${sexSeg()}${input('reg')}${input('breed', { list: 'breeds' })}${input('born', { half: 1, type: 'date' })}${input('weight', { half: 1, ph: '17 lb' })}${input('color', { half: 1 })}${input('registry', { half: 1, ph: 'AKC' })}${input('titles', { ph: 'CH, CGC' })}</div>${live('breed')}`;
+    ? kos(facts([fact(r, 'call'), [label('sex'), sexWord(r.sex)], fact(r, 'reg', 1), fact(r, 'born'), fact(r, 'color'), fact(r, 'registry'), ...(r.regNo ? [fact(r, 'regNo')] : []), fact(r, 'titles'), ...(L('breed') ? [fact(r, 'breed', 1)] : [])])) + `<hr class="sep"><div class="fgrid">${L('breed') ? '' : input('breed', { list: 'breeds' })}${input('weight', { ph: '17 lb' })}</div>${L('breed') ? '' : live('breed')}`
+    : `<div class="fgrid">${input('call')}${sexSeg()}${input('reg')}${input('breed', { list: 'breeds' })}${input('born', { half: 1, type: 'date' })}${input('weight', { half: 1, ph: '17 lb' })}${input('color', { half: 1 })}${input('registry', { half: 1, ph: 'AKC' })}${input('regNo', { half: 1 })}${input('titles', { ph: 'CH, CGC' })}</div>${live('breed')}`;
 
   const co = () => `<div class="fld"><span class="lab">${esc(label('coWith'))}</span>${C().partners.length ? pills('coWith', C().partners.map((p) => [p.id, p.name])) : `<p class="hint">${esc(t('kennels_none'))} <a href="${esc(C().base)}/lists/partners">${esc(t('kennels_link'))}</a></p>`}</div>`;
   const livesIn = () => (C().partners.length ? `<div class="fld"><label for="f-livesWith">${esc(label('livesWith'))}</label><select id="f-livesWith" data-f="livesWith"><option value="">${esc(t('kennel_choose'))}</option>${C().partners.map((p) => `<option value="${esc(p.id)}"${r.livesWith === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>` : '');
@@ -393,7 +395,7 @@ LIVE.site = siteCard;
 // Which part holds which fields, to mark what's changed and open the one that needs her.
 const PRICES = ['priceF', 'priceM', 'fullF', 'fullM', 'depF', 'depM'];
 const IN = {
-  dog: { about: ['call', 'sex', 'reg', 'born', 'color', 'weight', 'registry', 'titles', 'breed'], photo: ['photo', 'bio', 'videos'], co: ['coWith', 'livesWith'], owner: ['owner', 'ownerUrl'], stage: ['stage', 'price'], parents: ['sire', 'sireName', 'dam', 'damName'], health: ['health', 'healthShow'], from: ['from', 'importFrom', 'country', 'offImport', 'offChamp'], tags: ['tags'], address: ['slug'] },
+  dog: { about: ['call', 'sex', 'reg', 'born', 'color', 'weight', 'registry', 'regNo', 'titles', 'breed'], photo: ['photo', 'bio', 'videos'], co: ['coWith', 'livesWith'], owner: ['owner', 'ownerUrl'], stage: ['stage', 'price'], parents: ['sire', 'sireName', 'dam', 'damName', 'pedShow'], health: ['health', 'healthShow'], from: ['from', 'importFrom', 'country', 'offImport', 'offChamp'], tags: ['tags'], address: ['slug'] },
   litter: { stage: ['stage', 'born', 'ready', 'deposits', 'planLabel', 'expected', 'goingHome'], puppies: ['puppies'], parents: ['sire', 'sireName', 'dam', 'damName', 'breed'], prices: ['showPrices', ...PRICES, 'priceNote'], name: ['name', 'line'], see: ['showPlaced', 'askFull', 'tagged'], photo: ['videos'], breeder: ['breeder', 'breederUrl', 'waitlist'], address: ['slug'] },
   pup: { status: ['status'], photo: ['photo', 'bio', 'moreUrl'], about: ['name', 'sex', 'collar', 'color'], price: ['priceKind', 'price'], registration: ['registration', 'registry'], address: ['slug'] },
 };

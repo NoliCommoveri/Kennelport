@@ -115,6 +115,9 @@ export const DOG_FIELDS = {
   import_descended_off: BOOL,
   // Hers: leave this dog out of Champion-descended, likewise.
   champion_descended_off: BOOL,
+  // Its pedigree page on, and its registration number, shown only there (migration 0053).
+  show_pedigree: BOOL,
+  registration_number: S(40),
 };
 
 // A partner kennel (docs/plans/done/co-owned-dogs.md): one her co-owned dogs are shared

@@ -138,11 +138,11 @@ anyone outside the family.
   its link), and a warning on a template task that names one puppy: built 2026-11-21. No
   migration, no version bump. Build log, 2026-11-21. Insurance now starts at 1 day after
   pickup (2026-11-24).
-- A dog's pedigree chart on the website: planned 2027-01-01, for the owner's answers ([`plans/pedigree-page.md`](plans/pedigree-page.md)).
 
 ## Finished feature plans
 
 - Co-owned dogs: KennelPort's half built 2026-11-04 ([`plans/done/co-owned-dogs.md`](plans/done/co-owned-dogs.md)).
+- A dog's pedigree page, turned on dog by dog: built 2027-01-01 ([`plans/done/pedigree-page.md`](plans/done/pedigree-page.md)).
 - Dogs not home yet: built 2027-01-01 (bundle section `not_home`, migration 0053; in `plans/kennelos-contract.md` Part C).
 - Linked sample and the demo site: built ([`plans/done/linked-sample.md`](plans/done/linked-sample.md)).
 - Seeing a family's portal as they see it: built 2026-11-13 ([`plans/done/family-view.md`](plans/done/family-view.md)).

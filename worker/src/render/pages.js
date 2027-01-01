@@ -13,7 +13,7 @@ import {
   fullRegSurchargeRow, galleryHtml, faqBlock, addedOn, addedWords, addedRow, customPage, rulesOf, pillClass, snapCtx, healthGroups,
   pagePath, zoomed, tagPills, originText, ownLitters, outsideHome,
 } from './parts.js';
-import { pedigreeOf, originOf } from '../content/fields.js';
+import { originOf } from '../content/fields.js';
 import { shownBreed } from '../content/breeds.js';
 import { HEALTH_KINDS } from '../content/rules.js';
 import { embedView } from '../embeds.js';
@@ -22,6 +22,7 @@ import { v, honeypot, turnstileBox, formResult } from './pages/formParts.js';
 import { kennelosForm } from './pages/applicationForm.js';
 import { dataBlock, saleOf } from './pages/blocks.js';
 import { descriptionOf } from './pages/extras.js';
+import { pedigreeLink } from './pages/pedigree.js';
 import { docUrl } from '../documents.js';
 import { cardsBlock } from './pages/cards.js';
 import { homeBlocks, pageBlocks, BREEDER_SWITCH, PAGE_PARTS, PAGE_HEADS, headFor, BLOCK_TYPES, cleanProfile, DOGS_ALL, SHOW_DEFAULT } from '../content/blocks.js';
@@ -535,9 +536,15 @@ export function dog(snap, ctx, slug) {
   // Offspring, grand offspring and on: light cards a generation at a time.
   const offspring = descendantsOf(snap, d).map((gen, i) => `<div class="mt-26">${head(word(snap, `offspring_${i + 1}`), null)}${slider(gen.map((x) => coCard(snap, x)), { cls: 'light' })}</div>`).join('');
   const sale = saleOf(snap, ctx, d);
+  // Its pedigree's link, beside Share; where the owner has no Share, last beside the photo.
+  const ped = pedigreeLink(snap, d, 'btn line');
+  const withPed = (pieces) => {
+    const at = Object.values(pr.parts).some((p) => p.includes('share')) ? 'share' : pr.parts.side.at(-1) ?? 'name';
+    return ped ? { ...pieces, [at]: at === 'share' ? `<div class="ped-acts">${ped}${pieces.share}</div>` : `${pieces[at] ?? ''}<div class="ped-acts">${ped}</div>` } : pieces;
+  };
   return {
     title: d.call_name, section: pagePath(snap, 'dogs'), description: d.bio || [d.call_name, breed].filter(Boolean).join(', '), image: d.photo_id,
-    body: profileBody(pr, {
+    body: profileBody(pr, withPed({
       faq: faqBlock(snap, 'dog'),
       role: breed ? `<span class="eyebrow">${esc(breed)}</span>` : '',
       name: `<h1>${esc(d.call_name)}</h1>`,
@@ -553,9 +560,8 @@ export function dog(snap, ctx, slug) {
       embeds: embedsBlock(snap, `dog:${d.id}`, { inWrap: true }),
       litters: litters.length ? `<div class="mt-26">${head('Litters', null)}<div class="litters">${litters.map((l) => litterCard(snap, l, ctx)).join('')}</div></div>` : '',
       offspring,
-      pedigree: pedigreePart(snap, d),
       albums: dogAlbums(snap, ctx, d),
-    }, { crumb: `<p class="breadcrumb"><a href="${attr(pagePath(snap, 'dogs'))}">${esc(label(snap, 'dogs'))}</a></p>`, photo, spaced: new Set(['badges', 'embeds', 'litters', 'offspring', 'albums']) }),
+    }), { crumb: `<p class="breadcrumb"><a href="${attr(pagePath(snap, 'dogs'))}">${esc(label(snap, 'dogs'))}</a></p>`, photo, spaced: new Set(['badges', 'embeds', 'litters', 'offspring', 'albums']) }),
   };
 }
 
@@ -962,27 +968,6 @@ export function unavailable(snap, ctx, { gone = false } = {}) {
 // Group health results by kind (sites.group_health), a list per kind by KennelOS's test
 // type (contract C5), in this order, each under the owner's words for it (Dogs, Health
 // results); a result with no type under the first line.
-// A dog's pedigree (docs/plans/kennelos-contract.md C7; content/fields.js pedigreeOf):
-// a generation at a time, each ancestor by its place ("Sire's dam") with its titles,
-// linked when it is a dog on the site. Off by default (the dog profile's Pedigree).
-// No prototype screen: built from the page's own pieces, its eyebrows and tests rows
-// in the site's grid, so a generation sits beside the next on a computer and under it
-// on a phone.
-function pedigreePart(snap, d) {
-  const rows = pedigreeOf(d, snapCtx(snap));
-  if (!rows.length) return '';
-  const role = (r, i) => { const w = word(snap, `${r}_fact`); return i ? w.toLowerCase() : w; };
-  const place = (path) => path.map(role).join("'s ");
-  const name = (r) => {
-    const t = r.titles.length ? `${esc(r.titles.join(' '))} ` : '';
-    return `${t}${r.dog ? `<a href="/dogs/${attr(r.dog.slug)}">${esc(r.call_name)}</a>` : esc(r.call_name)}`;
-  };
-  const gens = [1, 2, 3, 4].map((g) => rows.filter((r) => r.path.length === g)).map((list, i) => (list.length
-    ? `<div><span class="eyebrow">${esc(word(snap, `pedigree_${i + 1}`))}</span><ul class="tests">${list.map((r) => `<li><span>${esc(place(r.path))}</span><span>${name(r)}</span></li>`).join('')}</ul></div>`
-    : '')).join('');
-  return `${head(word(snap, 'pedigree_heading'), null)}<div class="grid">${gens}</div>`;
-}
-
 function healthLists(snap, health) {
   if (!health.length) return '';
   const list = (key, rows) => `<span class="eyebrow">${esc(word(snap, key))}</span><ul class="tests">${rows.map((h) => `<li><span>${esc(h.test)}</span><span>${h.verify_url ? `<a href="${attr(h.verify_url)}" rel="noopener">${esc(h.result)}</a>` : esc(h.result)}</span></li>`).join('')}</ul>`;

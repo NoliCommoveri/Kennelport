@@ -64,7 +64,8 @@
    "sire_id": null,
    "dam_id": null,
    "ancestors": [],
-   "country_of_origin": "United States"
+   "country_of_origin": "United States",
+   "registration_number": "NP00000000*"
   },
   {
    "id": "dog-maple",
@@ -84,7 +85,8 @@
      "normal": true,
      "type": "breed_specific_test"
     }
-   ]
+   ],
+   "registration_number": "NP00000000*"
   },
   {
    "id": "dog-juniper",
@@ -108,7 +110,8 @@
    "co_owner_kennel_ids": [
     "pk-ridge",
     "pk-harbor"
-   ]
+   ],
+   "registration_number": "NP00000000*"
   },
   {
    "id": "dog-wren",
@@ -171,7 +174,9 @@
      ],
      "imported": true,
      "import_country": "Hungary",
-     "country_of_origin": "Hungary"
+     "country_of_origin": "Hungary",
+     "registry": "AKC",
+     "registration_number": "NS00000001*"
     },
     {
      "id": "dog-lili",
@@ -181,10 +186,13 @@
      "titles": [],
      "imported": false,
      "import_country": null,
-     "country_of_origin": null
+     "country_of_origin": null,
+     "registry": "AKC",
+     "registration_number": "NS00000002*"
     }
    ],
-   "country_of_origin": "Hungary"
+   "country_of_origin": "Hungary",
+   "registration_number": "NP00000000*"
   },
   {
    "id": "dog-bishop",
@@ -255,7 +263,9 @@
      "titles": [],
      "imported": false,
      "import_country": null,
-     "country_of_origin": "United States"
+     "country_of_origin": "United States",
+     "registry": "AKC",
+     "registration_number": "NS00000004*"
     },
     {
      "id": "dog-duna",
@@ -267,7 +277,9 @@
      ],
      "imported": true,
      "import_country": "Hungary",
-     "country_of_origin": "Hungary"
+     "country_of_origin": "Hungary",
+     "registry": "AKC",
+     "registration_number": "NS00000005*"
     },
     {
      "id": "dog-lili",

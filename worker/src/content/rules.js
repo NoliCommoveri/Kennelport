@@ -83,16 +83,14 @@ export const WORDS = [
     ['health_ofa', 'OFA / PennHIP', 'Grouped by kind: over its OFA and PennHIP results'],
     ['health_breed', 'Breed-specific testing', 'Grouped by kind: over its other tests (eyes, hearing, heart…)'],
   ]],
-  // A dog's origin and pedigree (contract C4, C7): its Origin item on cards, and the
-  // Pedigree part of its page, a generation at a time.
+  // A dog's origin and pedigree (contract C4, C7): its Origin item on cards, and
+  // its pedigree page.
   ['dogs', 'Origin and pedigree', [
     ['origin_label', 'Origin', 'On a card with the Origin item: its label'],
     ['origin_import', 'Import', 'Its words for an imported dog (then • and the country)'],
     ['origin_foreign', 'Foreign', 'For a dog that lives in another country (then • and the country)'],
     ['origin_ancestry', 'Import Ancestry', 'For a dog with an imported ancestor (then • and their countries)'],
-    ['pedigree_heading', 'Pedigree', 'On a dog\'s page, over its pedigree'],
-    ['pedigree_1', 'Parents', 'Its first generation'], ['pedigree_2', 'Grandparents', 'The second'],
-    ['pedigree_3', 'Great-grandparents', 'The third'], ['pedigree_4', 'Great-great-grandparents', 'The fourth'],
+    ['pedigree_heading', 'Pedigree', 'The link to a dog\'s pedigree, and over it'],
   ]],
   ['dogs', 'Featured', [
     ['featured_meet', 'Meet {name}', 'A Featured block\'s button to the dog\'s or pup\'s own page ({name} is its name)'],

@@ -242,6 +242,23 @@
     zoom.addEventListener('click', () => zoom.close());
   }
 
+  // A pedigree: a tap on a dog opens its card, from the template beside its box; Escape, ×
+  // or a tap outside closes it. On a phone, a button adds the fourth generation.
+  const pedCard = $('#ped-card');
+  if (pedCard && pedCard.showModal) {
+    for (const b of $$('[data-ped]')) b.addEventListener('click', () => {
+      $('[data-ped-in]', pedCard).replaceChildren(b.nextElementSibling.content.cloneNode(true));
+      pedCard.showModal();
+    });
+    $('.x', pedCard).addEventListener('click', () => pedCard.close());
+    // Its padding is the dialog too: outside is outside its edges.
+    pedCard.addEventListener('click', (e) => {
+      const r = pedCard.getBoundingClientRect();
+      if (e.target === pedCard && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) pedCard.close();
+    });
+    $('[data-ped-more]')?.addEventListener('click', (e) => { $('.ped').classList.add('all'); e.target.closest('.ped-more').hidden = true; $('.ped-wrap').scrollLeft = 9999; });
+  }
+
   // An album's viewer: a tap on a photo opens it full size; previous and next by
   // buttons, arrow keys or a swipe; Escape, × or a tap outside the photo closes it.
   // Previous and next stay among the photos of the same set (data-gallery's value:

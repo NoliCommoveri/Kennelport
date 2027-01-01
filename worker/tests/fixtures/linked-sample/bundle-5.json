@@ -57,7 +57,8 @@
      "date": "2021-07-19",
      "type": "genetic_test"
     }
-   ]
+   ],
+   "registration_number": "NP00000000*"
   },
   {
    "id": "dog-maple",
@@ -85,7 +86,8 @@
      "date": "2026-11-12",
      "type": "ofa_pennhip"
     }
-   ]
+   ],
+   "registration_number": "NP00000000*"
   },
   {
    "id": "dog-juniper",
@@ -109,7 +111,8 @@
    "co_owner_kennel_ids": [
     "pk-ridge",
     "pk-harbor"
-   ]
+   ],
+   "registration_number": "NP00000000*"
   },
   {
    "id": "dog-wren",
@@ -155,7 +158,8 @@
      "date": "2022-03-08",
      "type": "ofa_pennhip"
     }
-   ]
+   ],
+   "registration_number": "NP00000000*"
   },
   {
    "id": "dog-bishop",

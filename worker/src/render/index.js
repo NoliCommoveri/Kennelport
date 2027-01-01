@@ -1,6 +1,7 @@
 // From a snapshot and a path to a response body (plan 3.1): which page, or a 404
 // for a page that's switched off or empty. Pure: no D1, R2 or network, so the
 // same function renders the live site, a preview and the tests.
+import { pedigreePage, hasPedigree, pedigreePath } from './pages/pedigree.js';
 import { layout } from './layout.js';
 import { pageOn, useFormats, viewerHtml, pagePath, pageAt } from './parts.js';
 import * as P from './pages.js';
@@ -34,6 +35,8 @@ function pick(snap, ctx) {
   // Profiles and albums stay where they are whatever their list page is called.
   let m = path.match(/^\/dogs\/([a-z0-9-]+)$/);
   if (m) return pageOn(snap, 'dogs', ctx) || snap.dogs.length ? P.dog(snap, ctx, m[1]) : null;
+  m = path.match(/^\/dogs\/([a-z0-9-]+)\/pedigree$/);
+  if (m) return pedigreePage(snap, ctx, m[1]);
   m = path.match(/^\/albums\/([a-z0-9-]+)$/);
   if (m) return pageOn(snap, 'albums', ctx) ? album(snap, ctx, m[1]) : null;
   m = path.match(/^\/litters\/([a-z0-9-]+)$/);
@@ -59,7 +62,7 @@ export function sitePaths(snap, ctx) {
   const paths = [];
   for (const key of Object.keys(RENDER)) if (key === 'home' || pageOn(snap, key, ctx)) paths.push(pagePath(snap, key));
   for (const c of snap.layout?.custom ?? []) if (pageOn(snap, c.id, ctx)) paths.push(pagePath(snap, c.id));
-  for (const d of snap.dogs) paths.push(`/dogs/${d.slug}`);
+  for (const d of snap.dogs) { paths.push(`/dogs/${d.slug}`); if (hasPedigree(snap, d)) paths.push(pedigreePath(d)); }
   if (pageOn(snap, 'albums', ctx)) for (const a of snap.albums) paths.push(`/albums/${a.slug}`);
   if (snap.pages.litters.enabled) {
     for (const l of snap.litters) {
