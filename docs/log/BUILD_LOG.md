@@ -3760,13 +3760,29 @@ champion ancestors are all pedigree-only dogs, should get both tags (`content/fi
 
 - **A championship with its country or kind counts** as the title it is: "RO CH", "CH PL", "INT CH"
   arrive from KennelOS as one title and were matched only against the whole of it, so a dog whose
-  champions were foreign wasn't champion-descended. A repeat number is ignored (GCHP2 is a GCHP). A
-  junior or veteran championship doesn't count unless the owner lists it, as one word (JRCH).
+  champions were foreign wasn't champion-descended. A repeat number is ignored (GCHP2 is a GCHP).
   An ancestor's title, the field, holds both "RO CH" and "CH".
 - **An imported dog or ancestor with no import country** uses its country of origin, when that's not
   the breeder's, for Origin and the flag.
 - "Bosnia-Herzegovina", as KennelOS writes it, has its flag.
 - KennelOS's side: it left pedigree-only dogs out of Update website altogether, so none of their
   facts came. Fixed on its own branch; until that's live and she presses Update website, Link has no ancestors here.
-- C.I.B. isn't in the default champion titles; the owner can add CIB on the Dogs screen.
 - No migration; nothing under `public/` changed, so no version bump. Tests: `lineage.test.js`.
+
+## 2027-01-01: Five tag conditions, the rest descoped
+
+The owner found the Tags screen's conditions overlapping and pared them to five. Same branch.
+
+- **Offered** (`content/tags.js` `TAG_CONDITIONS`), each with a line saying what it asks: Imported,
+  Descended from an import, Championship, Descended from a champion, Ancestry (includes a dog
+  chosen from a list). New tags are on dogs only, as none of the five is a pup's (`PUP_TAGS`).
+- **The rest** are in `content/descoped/` (30 for dogs, 14 for pups), with how to bring one back in its
+  README. Their reading code stays in `content/fields.js`: page blocks still offer them. A tag made
+  with one before, or on pups, keeps it and works as before.
+- **Championship** is new, and both champion conditions count any championship, whatever the
+  registry or level, juniors and C.I.B. included (`content/champions.js`), so the owner's list of champion titles is
+  off the Dogs screen (`descoped/championList.js`; a saved one is ignored).
+- **Ancestry** (was Descends from) finds every dog in the pedigree, pedigree-only ones included, by call
+  or registered name; it saw only dogs with a record on the site.
+- Headings on pages grouped by Import and the like read as before. No migration, nothing under
+  `public/`, no version bump. Checked at 390px and 1200px; no prototype has this screen.

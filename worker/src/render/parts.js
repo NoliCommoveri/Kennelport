@@ -237,9 +237,8 @@ export function recordCtx(snap, today = null) {
     tags: snap.tags ?? null,
     // How far back an imported ancestor counts (content/fields.js importedAncestors).
     importGens: rulesOf(snap).dogs?.import_generations ?? DEFAULT_RULES.dogs.import_generations,
-    // And a champion ancestor: how far back, and which titles (content/fields.js championAncestors).
+    // And a champion ancestor (content/fields.js championAncestors).
     championGens: rulesOf(snap).dogs?.champion_generations ?? DEFAULT_RULES.dogs.champion_generations,
-    championTitles: rulesOf(snap).dogs?.champion_titles ?? DEFAULT_RULES.dogs.champion_titles,
     // The breeder's country, and how far back a foreign ancestor counts.
     homeCountry: snap.site.own_breeds ? snap.site.country ?? '' : rulesOf(snap).dogs?.home_country ?? '',
     foreignGens: rulesOf(snap).dogs?.foreign_generations ?? DEFAULT_RULES.dogs.foreign_generations,

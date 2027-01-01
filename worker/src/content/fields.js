@@ -13,6 +13,7 @@
 // render/parts.js recordCtx. This file stays free of the renderer.
 import { DOG_FIELDS, PUPPY_FIELDS, LITTER_FIELDS, EXTRA_FIELDS } from './model.js';
 import { DOG_PLACE_WORDS, PUP_DISPOSITION_WORDS } from './rules.js';
+import { isChampionship } from './champions.js';
 
 // What a condition can ask of each kind of field, in the owner's words.
 export const OPS = Object.freeze({
@@ -187,32 +188,20 @@ export function foreignAncestors(d, rc) {
 }
 export const foreignBloodlines = (d, rc) => foreignAncestors(d, rc).length > 0;
 
-// Champion-descended: an ancestor within the owner's generations holding any of the
-// owner's champion titles (rules.dogs.champion_titles, CH and the GCH levels by
-// default). Its titles are KennelOS's on each ancestor (lineage), else a dog record's.
+// Descended from a champion: an ancestor within the owner's generations with any
+// championship (content/champions.js). Its titles are KennelOS's on each ancestor
+// (lineage), else a dog record's.
 export const CHAMPION_GENERATIONS = 3;
 const titleKey = (t) => String(t).toUpperCase().replace(/\./g, '').trim();
-export const championTitleSet = (text) => new Set(String(text ?? '').split(/[\s,;/]+/).map(titleKey).filter(Boolean));
-// What a title counts as, its own key first. KennelOS sends a championship with its
-// country or kind as one title ("RO CH", "CH PL", "INT CH"): it's a CH too, as it is on a
-// dog record, whose titles are read word by word. A repeat number doesn't change a title
-// (GCHP2 is a GCHP). A junior or veteran championship is only itself: the owner can list
-// it, written as one word (JRCH).
-const PART_CHAMPION = new Set(['J', 'JR', 'JUN', 'JUNIOR', 'VET', 'VETERAN']);
-const CHAMPION_WORD = /^(CH|GCH[A-Z]*|GRCH|UCH)$/;
-function titleCounts(t) {
-  const key = titleKey(t);
-  const words = key.split(/\s+/).map((w) => w.replace(/(?<=[A-Z])\d{1,2}$/, ''));
-  const part = words.length > 1 && words.some((w) => PART_CHAMPION.has(w));
-  return [...new Set([key, words.join(''), ...(part ? [] : words.filter((w) => CHAMPION_WORD.test(w)))])];
-}
+// A title and, for one of several words ("RO CH"), its CH too, as a dog record's titles are
+// read word by word; a repeat number doesn't change a title (GCHP2 is a GCHP).
+const titleKeys = (t) => [titleKey(t), ...titleKey(t).split(/\s+/).filter(isChampionship).map((w) => w.replace(/(?<=[A-Z])\d{1,2}$/, ''))];
 const championGens = (rc) => Math.min(GENERATIONS, Math.max(1, Number(rc.championGens) || CHAMPION_GENERATIONS));
-// Every title its ancestors hold, as far back as the Champion-descended setting.
-export const ancestorTitles = (d, rc) => [...new Set(pedigreeOf(d, rc, championGens(rc)).flatMap((a) => a.titles.flatMap(titleCounts)))];
+// Every title its ancestors hold, as far back as the Descended from a champion setting.
+export const ancestorTitles = (d, rc) => [...new Set(pedigreeOf(d, rc, championGens(rc)).flatMap((a) => a.titles.flatMap(titleKeys)))];
 export function championAncestors(d, rc) {
   if (d.champion_descended_off) return [];
-  const set = championTitleSet(rc.championTitles ?? 'CH GCH GCHB GCHS GCHG GCHP');
-  return pedigreeOf(d, rc, championGens(rc)).filter((a) => a.titles.some((t) => titleCounts(t).some((k) => set.has(k))));
+  return pedigreeOf(d, rc, championGens(rc)).filter((a) => a.titles.some(isChampionship));
 }
 export const championDescended = (d, rc) => championAncestors(d, rc).length > 0;
 // The countries behind its Origin line: its own, imported or foreign; else every different
@@ -230,6 +219,13 @@ export function originOf(d, rc) {
   if (!anc.length) return null;
   return { kind: 'ancestry', countries: [...new Set(anc.map((a) => importedFrom(a, rc)).filter(Boolean))] };
 }
+
+// Ancestry: every dog in a dog's pedigree, four generations back, whether or not it has a
+// record on the site (most of an imported pedigree doesn't). Matched by call name or by
+// registered name; offered (siteValues) by registered name, the surer of the two.
+const nameKey = (n) => norm(String(n ?? '').slice(0, VALUE_MAX));
+const lineOf = (d, rc) => [...pedigreeOf(d, rc), ...ancestorsOf(d, rc)];
+const lineNames = (d, rc) => [...new Set(lineOf(d, rc).flatMap((a) => [a.call_name, a.registered_name]).map(nameKey).filter(Boolean))];
 
 const DOG = {
   call_name: f('Call name', 'text', own('call_name')),
@@ -252,9 +248,11 @@ const DOG = {
   'sire.call_name': f("Sire's name", 'text', (d, rc) => parentName(d, 'sire', rc)),
   'dam.call_name': f("Dam's name", 'text', (d, rc) => parentName(d, 'dam', rc)),
   parent: f('A parent (sire or dam)', 'list', (d, rc) => ['sire', 'dam'].map((r) => parentName(d, r, rc)).filter(Boolean)),
-  descends_from: f(`Descends from (up to ${GENERATIONS} generations back)`, 'list', (d, rc) => ancestorsOf(d, rc).map((a) => a.call_name)),
+  // `match`: what a condition is tested on; `read` (order, groups) stays the dogs on the site.
+  descends_from: f('Ancestry', 'list', (d, rc) => ancestorsOf(d, rc).map((a) => a.call_name), { match: lineNames }),
   // Worked out.
   has_titles: f('Has titles', 'bool', (d) => titlesOf(d).length > 0, { no: 'No titles' }),
+  champion: f('Championship', 'bool', (d) => titlesOf(d).some(isChampionship), { no: 'No championship' }),
   title: f('A title', 'list', titlesOf),
   // Its titles' organizations, from KennelOS's titles as rows (titles_detail).
   title_organization: f("A title's organization", 'list', (d) => [...new Set((d.title_rows ?? []).map((t) => t.organization).filter(Boolean))]),
@@ -263,15 +261,15 @@ const DOG = {
   test_kind: f('Kinds of health test shown (from KennelOS)', 'list', testKinds),
   tags: f('Tags', 'list', tagWords('dog')),
   // Origin and lineage (C4, C7).
-  import: f('Import', 'bool', (d) => Boolean(d.imported), { no: 'Not an import' }),
+  import: f('Imported', 'bool', (d) => Boolean(d.imported), { no: 'Not imported', groups: { yes: 'Import', no: 'Not an import' } }),
   import_country: f('Country of origin (an import)', 'text', (d) => (d.imported ? d.import_country ?? null : null)),
-  import_descended: f('Import-descended', 'bool', importDescended, { no: 'Not import-descended' }),
+  import_descended: f('Descended from an import', 'bool', importDescended, { no: 'Not descended from an import', groups: { yes: 'Import-descended', no: 'Not import-descended' } }),
   country_of_origin: f('Country of origin', 'text', own('country_of_origin')),
   foreign_bloodlines: f('Foreign bloodlines', 'bool', foreignBloodlines, { no: 'No foreign bloodlines' }),
   ancestor_country: f("An ancestor's country of origin", 'list', (d, rc) => [...new Set(pedigreeOf(d, rc, Math.min(GENERATIONS, Number(rc.foreignGens) || FOREIGN_GENERATIONS)).map((a) => a.country_of_origin).filter(Boolean))]),
   breed: f('Breed', 'text', own('breed')),
-  ancestor_title: f("An ancestor's title (as far back as Champion-descended counts)", 'list', ancestorTitles),
-  champion_descended: f('Champion-descended', 'bool', championDescended, { no: 'Not champion-descended' }),
+  ancestor_title: f("An ancestor's title (as far back as Descended from a champion counts)", 'list', ancestorTitles),
+  champion_descended: f('Descended from a champion', 'bool', championDescended, { no: 'Not descended from a champion', groups: { yes: 'Champion-descended', no: 'Not champion-descended' } }),
 };
 
 const PUPPY = {
@@ -323,10 +321,12 @@ const LITTER = {
 // Each parent's dog fields (B1): dam.x, sire.x, and a_parent.x for either one.
 const lower = (t) => `${t.charAt(0).toLowerCase()}${t.slice(1)}`;
 for (const [k, d] of Object.entries(DOG).filter(([k]) => !['sire.call_name', 'dam.call_name'].includes(k))) {
-  const of = (role) => (l, rc) => { const p = parent(l, role, rc); return p === UNKNOWN ? UNKNOWN : d.read(p, rc); };
+  const by = (read) => (role) => (l, rc) => { const p = parent(l, role, rc); return p === UNKNOWN ? UNKNOWN : read(p, rc); };
+  const of = by(d.read);
+  const match = (role) => (d.match ? { match: by(d.match)(role) } : {});
   const named = (who) => ({ label: `${who}: ${lower(d.label)}`, ...(d.no ? { no: `${who}: ${lower(d.no)}` } : {}) });
-  LITTER[`dam.${k}`] = { ...d, ...named('Dam'), read: of('dam') };
-  LITTER[`sire.${k}`] = { ...d, ...named('Sire'), read: of('sire') };
+  LITTER[`dam.${k}`] = { ...d, ...named('Dam'), read: of('dam'), ...match('dam') };
+  LITTER[`sire.${k}`] = { ...d, ...named('Sire'), read: of('sire'), ...match('sire') };
   LITTER[`a_parent.${k}`] = { ...d, ...named('Either parent'), read: null, either: k };
 }
 // The dam's or sire's call name, or the name typed for an outside one.
@@ -444,7 +444,7 @@ export function holds(kind, rec, c, rc) {
   if (!spec) return false;
   if (!condSet(c)) return true;
   if (spec.either) return ['dam', 'sire'].some((role) => holds(kind, rec, { ...c, field: `${role}.${spec.either}` }, rc));
-  return test(spec, c.op, c.value, spec.read(rec, rc));
+  return test(spec, c.op, c.value, (spec.match ?? spec.read)(rec, rc));
 }
 
 export const matches = (kind, rec, where, rc) => where.every((c) => holds(kind, rec, c, rc));
@@ -545,11 +545,26 @@ export function siteValues(kind, field, rows, rc) {
   if (!spec) return {};
   if (spec.kind === 'enum') return { ...spec.values };
   if (spec.kind === 'bool') return { yes: valueName(spec, 'yes'), no: valueName(spec, 'no') };
+  if (spec.match) return lineDogs(kind, field, rows, rc);
   const out = new Map();
   const add = (v) => { const k = norm(v); if (k && !out.has(k)) out.set(k, String(v).trim()); };
   for (const r of rows) {
     const v = spec.either ? ['dam', 'sire'].map((role) => FIELDS[kind][`${role}.${spec.either}`].read(r, rc)) : [spec.read(r, rc)];
     for (const x of v) if (x !== UNKNOWN) (Array.isArray(x) ? x : [x]).forEach((y) => y != null && add(y));
+  }
+  return Object.fromEntries([...out.entries()].sort((a, b) => a[1].localeCompare(b[1])));
+}
+
+// The dogs Ancestry can be asked about: every one in the pedigree of these dogs (or of
+// these litters' parents), "Duke (Hill Duke)", A to Z.
+function lineDogs(kind, field, rows, rc) {
+  const roles = field.startsWith('dam.') ? ['dam'] : field.startsWith('sire.') ? ['sire'] : ['dam', 'sire'];
+  const dogs = kind === 'dog' ? rows : rows.flatMap((l) => roles.map((r) => parent(l, r, rc))).filter((p) => p !== UNKNOWN);
+  const out = new Map();
+  for (const a of dogs.flatMap((d) => lineOf(d, rc))) {
+    const k = nameKey(a.registered_name || a.call_name);
+    const call = a.call_name && a.registered_name && norm(a.call_name) !== norm(a.registered_name) ? `${a.call_name} (${a.registered_name})` : null;
+    if (k && (call || !out.has(k))) out.set(k, call ?? String(a.registered_name || a.call_name).trim());
   }
   return Object.fromEntries([...out.entries()].sort((a, b) => a[1].localeCompare(b[1])));
 }

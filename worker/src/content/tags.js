@@ -16,6 +16,22 @@ import { pillKey } from './model.js';
 export const TAGS_MAX = 20;
 export const TAG_WORDS_MAX = 30;
 export const TAG_KINDS = Object.freeze({ dog: 'Dogs', puppy: 'Pups' });
+// The conditions the Tags screen offers, in its order (the owner, 2027-01-01): each its
+// field (content/fields.js), what it asks, and `ops`, where it can ask only some things.
+// Every other one is in descoped/tagConditions.js, ready to move back here; a tag made with
+// one before keeps it, and keeps working.
+export const TAG_CONDITIONS = Object.freeze({
+  dog: [
+    { field: 'import', help: 'The dog itself was imported.' },
+    { field: 'import_descended', help: 'An ancestor was imported, and the dog itself wasn\'t.' },
+    { field: 'champion', help: 'The dog has a championship, from any registry and at any level.' },
+    { field: 'champion_descended', help: 'An ancestor has a championship, from any registry and at any level.' },
+    { field: 'descends_from', ops: ['includes'], help: 'The dog you choose is in its pedigree, up to four generations back.' },
+  ],
+  puppy: [],
+});
+// Whether a new tag can be on pups: no, while no condition of theirs is offered.
+export const PUP_TAGS = false;
 // A tag's pill colour is one of its scheme's (content/model.js PILL_KEYS), drawn in the
 // site's pill style like every other pill.
 export const TAG_ID = /^t[a-z0-9]{6,20}$/;

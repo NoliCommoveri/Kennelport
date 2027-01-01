@@ -60,6 +60,9 @@ read that before the rest. Update this map when you add, move or split a file.
   Origin (`pedigreeOf`, `originOf`; C4, C7), which the site's Pedigree part and the
   Origin card item draw. `render/parts.js` `recordCtx` gives it the day,
   a litter's stage and a pup's status row.
+- `src/content/champions.js`: whether a title is a championship, of any registry or level.
+- `src/content/descoped/`: what the owner took off a screen but may want back (tag conditions, the
+  champion titles list); its README says how.
 - `src/content/tags.js`: tags (`plans/kennelos-contract.md` Part D): the owner's tags by
   rule and those the breeder may tick on a dog, kept in the site's build, and the Tags
   screen's form. A record's tags are worked out in `fields.js` `tagsOf`.

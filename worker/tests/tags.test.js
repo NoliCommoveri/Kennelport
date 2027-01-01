@@ -232,3 +232,43 @@ test('the Import tag sits over the flag, level with the call name; other tags, a
   assert.match(card({ import_country: null }), /From afar<\/span><span class="status c-brass">Second/);
   assert.doesNotMatch(card({}, ['photo', 'call']), /From afar|captop/, 'tags not shown on this front');
 });
+
+test('the Tags screen offers five conditions; the rest are descoped, all of them still there to bring back', async () => {
+  const { FIELDS } = await import('../src/content/fields.js');
+  const { TAG_CONDITIONS } = await import('../src/content/tags.js');
+  const { DESCOPED_TAG_CONDITIONS } = await import('../src/content/descoped/tagConditions.js');
+  assert.deepEqual(TAG_CONDITIONS.dog.map((c) => FIELDS.dog[c.field].label), ['Imported', 'Descended from an import', 'Championship', 'Descended from a champion', 'Ancestry']);
+  // Every field is offered, descoped, or never a tag's (Tags itself; Role, no longer asked for).
+  for (const kind of ['dog', 'puppy']) {
+    const all = [...TAG_CONDITIONS[kind], ...DESCOPED_TAG_CONDITIONS[kind]].map((c) => c.field);
+    assert.deepEqual([...all].sort(), Object.keys(FIELDS[kind]).filter((k) => !['tags', 'role'].includes(k)).sort());
+  }
+
+  const { env, site, owner, tags } = await setUp();
+  const { saveBuild } = await import('../src/content/rules.js');
+  env.DB.raw.prepare("UPDATE dogs SET sire_id = (SELECT id FROM dogs WHERE slug = 'boone') WHERE slug = 'ziva'").run();
+  // Made before: a condition that is no longer offered, and a tag on pups.
+  await saveBuild(env, site.id, { ...await loadBuild(env, site.id), tags: { rules: [
+    { id: 'told12345', kind: 'dog', words: 'Grand', pill: 'ok', where: [{ field: 'title', op: 'includes', value: 'gch' }] },
+    { id: 'tpup12345', kind: 'puppy', words: 'Girl', pill: 'ok', where: [{ field: 'sex', op: 'is', value: 'female' }] }], own: [] } });
+  await owner('/tags', await formOf(owner, { act: 'rule+' }));
+  const fresh = (await tags()).rules[2];
+  assert.equal(fresh.kind, 'dog');
+  await owner('/tags', await formOf(owner, { act: `cond+:${fresh.id}`, [`b.${fresh.id}.addcond`]: 'descends_from', [`t.${fresh.id}.words`]: 'Boone line' }));
+  await owner('/tags', await formOf(owner, { [`b.${fresh.id}.where.0.value`]: "ak's southern gentleman*" }));
+  const T = await tags();
+  assert.deepEqual(T.rules.map((t) => t.where), [[{ field: 'title', op: 'includes', value: 'gch' }], [{ field: 'sex', op: 'is', value: 'female' }], [{ field: 'descends_from', op: 'includes', value: "ak's southern gentleman*" }]], 'the old ones saved as they were');
+  const html = await (await owner('/tags')).text();
+  const opts = (name) => [...html.match(new RegExp(`<select name="${name.replace(/\./g, '\\.')}">([\\s\\S]*?)</select>`))[1].matchAll(/value="([^"]*)"/g)].map((m) => m[1]);
+  const five = TAG_CONDITIONS.dog.map((c) => c.field);
+  assert.deepEqual(opts(`b.${fresh.id}.addcond`).filter(Boolean), five);
+  assert.deepEqual(opts('b.told12345.where.0.field'), ['title', ...five]);
+  assert.deepEqual(opts(`b.${fresh.id}.where.0.op`), ['includes']);
+  assert.doesNotMatch(html, /name="addkind"|name="b\.tpup12345\.addcond"/);
+
+  const snap = await buildSnapshot(env, site.id);
+  const names = (where) => blockRows(snap, cleanBlock({ id: 'd', type: 'dogs', f: {}, where }), TODAY).map((d) => d.slug).sort();
+  assert.deepEqual(names([{ field: 'tags', op: 'includes', value: 'boone line' }]), ['ziva']);
+  assert.deepEqual(names([{ field: 'tags', op: 'includes', value: 'grand' }]), ['willow']);
+  assert.deepEqual(names([{ field: 'champion', op: 'yes' }]), ['boone', 'willow']);
+});
