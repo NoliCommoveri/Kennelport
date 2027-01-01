@@ -183,3 +183,29 @@ test('the migration: dogs, litters and family puppies already live keep the bree
   assert.equal(get('portal_pups', 'p1', 'breed', 'placement_id'), 'Boston Terrier');
   assert.deepEqual(['s1', 's2'].map((s) => get('sites', s, 'country')), ['United States', 'Canada']);
 });
+
+test("a health result's type: shown on each, hers to change, KennelOS's not", async () => {
+  const b = await breeder();
+  const dog = b.id('dogs', 'willow'), at = `/dogs/${dog}`;
+  const html = await b.get(at);
+  const { rec, saved } = editorOf(html);
+  assert.equal(rec.health[0].type, '', 'none set');
+  assert.match(html, /"type_ofa_pennhip":"OFA \/ PennHIP"/);
+  const id = rec.health[0].id;
+  const type = (x = id) => b.row('SELECT test_type FROM health_results WHERE id = ?', x).test_type;
+  await b.save(at, (r) => { r.health[0].type = 'ofa_pennhip'; });
+  assert.equal(type(), 'ofa_pennhip');
+  // A page open from before the type was on it: what's stored stays.
+  delete rec.health[0].type; rec.health[0].result = 'Good';
+  assert.ok((await (await b.post(at, { _ed: JSON.stringify({ rec, was: saved }) })).json()).data);
+  assert.equal(type(), 'ofa_pennhip');
+  await b.save(at, (r) => { r.health[0].type = ''; });
+  assert.equal(type(), null, 'back to none');
+  // From KennelOS: shown, and a changed one isn't taken. One KennelOS adds later still saves.
+  for (const t of ['genetic_test', 'something_new']) {
+    b.env.DB.raw.prepare("UPDATE health_results SET source = 'kennelos', test_type = ? WHERE id = ?").run(t, id);
+    const out = await b.save(at, (r) => { assert.equal(r.health[0].type, t); r.health[0].type = 'ofa_pennhip'; });
+    assert.ok(out.data, out.error);
+    assert.equal(type(), t);
+  }
+});

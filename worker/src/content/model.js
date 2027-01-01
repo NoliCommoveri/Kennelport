@@ -124,6 +124,9 @@ export const HEALTH_FIELDS = {
   normal: BOOL,
   date: DATE,
   verify_url: URL_,
+  // KennelOS's test type, or the breeder's choice on a result of its own; what Group
+  // health results by kind sorts by. `open`: one KennelOS adds later is kept.
+  test_type: { ...ENUM('genetic_test', 'ofa_pennhip', 'breed_specific_test'), open: 30 },
   show: BOOL,
 };
 
@@ -644,6 +647,7 @@ export function cleanValue(f, v, path) {
     case 'layout':
       // An old value, from a stored record or an older file, saved as its new one.
       if (f.was && Object.hasOwn(f.was, v)) return f.was[v];
+      if (f.open && typeof v === 'string' && v.length <= f.open) return v;
       if (!f.values.includes(v)) throw new ContentError(path, `one of ${f.values.join(', ')}`);
       return v;
     case 'photo':

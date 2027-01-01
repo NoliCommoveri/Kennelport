@@ -112,7 +112,8 @@ export function editorScreens({ base, env, say, site, lockedFor, library, photos
     out.h_slug = say('ed.address_hint');
     if (kind === 'puppies') out.l_priceKind = say('ed.price_tile');
     out.l_owner_dog = labelFor('dogs', 'owner_name', say)[0];
-    for (const [f, c] of [['h_test', 'test'], ['h_result', 'result'], ['h_normal', 'normal'], ['h_date', 'date'], ['h_url', 'verify_url']]) [out[`l_${f}`]] = labelFor('health', c, say);
+    for (const [f, c] of [['h_test', 'test'], ['h_result', 'result'], ['h_normal', 'normal'], ['h_date', 'date'], ['h_url', 'verify_url'], ['h_type', 'test_type']]) [out[`l_${f}`]] = labelFor('health', c, say);
+    for (const v of HEALTH_FIELDS.test_type.values) out[`type_${v}`] = say(`c.test_type.${v}`);
     if (kind === 'dogs') for (const s of Object.keys(DOG_PLACES)) out[`stage_${s}`] = say(`c.life_stage.${s}`);
     return out;
   }
@@ -150,7 +151,7 @@ export function editorScreens({ base, env, say, site, lockedFor, library, photos
       if (e.photo && !live.has(e.photo)) e.photo = '';
       if (kind === 'dogs') {
         e.anc = rec ? ancestors(rec, siteDogs) : {};
-        e.health = rec ? (await listRecords(env, site.id, 'health', rec.id)).map((h) => ({ id: h.id, test: h.test, result: h.result, normal: Boolean(h.normal), show: Boolean(h.show), date: h.date ?? '', url: h.verify_url ?? '', kos: h.source === 'kennelos' })) : [];
+        e.health = rec ? (await listRecords(env, site.id, 'health', rec.id)).map((h) => ({ id: h.id, test: h.test, result: h.result, normal: Boolean(h.normal), show: Boolean(h.show), date: h.date ?? '', url: h.verify_url ?? '', type: h.test_type ?? '', kos: h.source === 'kennelos' })) : [];
       }
       if (kind === 'litters') e.puppies = rec ? (await listRecords(env, site.id, 'puppies', rec.id)).map((p) => ({ id: p.id, name: p.name, sex: p.sex, status: pupStatus(p.status), photo: live.has(p.photo_id) ? p.photo_id : '' })) : [];
       if (kind !== 'puppies') e.videos = rec ? (await listEmbeds(env, site.id, place(kind, rec.id))).map((x) => ({ id: x.id, from: PROVIDERS[x.provider]?.name ?? x.provider, title: x.title ?? '' })) : [];
@@ -206,7 +207,8 @@ export function editorScreens({ base, env, say, site, lockedFor, library, photos
   }
 
   // Her own health results and links, checked before anything is written.
-  const healthRow = (x) => cleanRecord(HEALTH_FIELDS, { test: x.test || null, result: x.result || null, normal: Boolean(x.normal), show: Boolean(x.show), date: x.date || null, verify_url: x.url || null }, 'health');
+  // A page open from before the type was on it sends none: what's stored stays.
+  const healthRow = (x, cur) => cleanRecord(HEALTH_FIELDS, { test: x.test || null, result: x.result || null, normal: Boolean(x.normal), show: Boolean(x.show), date: x.date || null, verify_url: x.url || null, test_type: (x.type === undefined ? cur?.test_type : x.type) || null }, 'health');
   const at = (field, fn) => { try { return fn(); } catch (err) { if (err instanceof ContentError || err instanceof EmbedError) err.edField = field; throw err; } };
 
   async function save(kind, rec, form, { litter = null } = {}) {
@@ -228,7 +230,7 @@ export function editorScreens({ base, env, say, site, lockedFor, library, photos
       const listOf = (k) => (Array.isArray(e[k]) ? e[k] : []);
 
       const stored = kind === 'dogs' && rec ? new Map((await listRecords(env, site.id, 'health', rec.id)).map((h) => [h.id, h])) : new Map();
-      const health = kind === 'dogs' ? listOf('health').map((x) => ({ id: x.id, row: at('health', () => healthRow(x)) })).filter((x) => stored.has(x.id) || !was('health').has(x.id)) : [];
+      const health = kind === 'dogs' ? listOf('health').map((x) => ({ id: x.id, row: at('health', () => healthRow(x, stored.get(x.id))) })).filter((x) => stored.has(x.id) || !was('health').has(x.id)) : [];
       const pups = kind === 'litters' && rec?.source !== 'kennelos' ? listOf('puppies').filter((p) => p.isNew).map((p) => ({ name: String(p.name ?? '').trim(), sex: p.sex, status: 'coming_soon' })) : [];
       for (const p of pups) at('puppies', () => cleanRecord(PUPPY_FIELDS, { ...p, slug: 'x' }, 'puppies'));
       const embeds = kind !== 'puppies' && rec ? await listEmbeds(env, site.id, place(kind, rec.id)) : [];

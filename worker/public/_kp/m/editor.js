@@ -612,9 +612,10 @@ function boot() {
   const field = (name, lab, attrs = '') => `<label>${esc(lab)}<input name="${name}" autocomplete="off" ${attrs}></label>`;
   const formEnd = (go, more = '') => `<div class="row"><button class="btn solid">${esc(go)}</button><button type="button" class="btn line" data-act="close">${esc(t('cancel'))}</button>${more}</div></form>`;
   function healthDialog(id) {
-    const x = R().health.find((y) => y.id === id) ?? { test: '', result: '', normal: true, show: true, date: '', url: '' };
-    if (x.kos) { open(`<h2>${esc(x.test)}</h2>${kos(facts([[label('h_result'), x.result, 1], [label('h_date'), dLong(x.date)], [label('h_normal'), t(x.normal ? 'yes' : 'no')], [label('h_url'), x.url, 1]]))}<div class="row">${close()}</div>`); return; }
-    open(`<form id="hform" class="stack" data-id="${esc(id || '')}"><h2>${esc(t(id ? 'health_edit' : 'health_new'))}</h2>${field('test', label('h_test'), `required maxlength="60" value="${esc(x.test)}" placeholder="Patellas (OFA)"`)}${field('result', label('h_result'), `required maxlength="60" value="${esc(x.result)}" placeholder="Normal"`)}<label class="swrow"><span>${esc(label('h_normal'))}</span><input class="sw" type="checkbox" role="switch" name="normal"${x.normal ? ' checked' : ''}></label>${field('date', label('h_date'), `type="date" value="${esc(x.date)}"`)}${field('url', label('h_url'), `type="url" value="${esc(x.url)}" placeholder="https://"`)}${formEnd(t(id ? 'done' : 'add'), id ? `<button type="button" class="btn text warnbtn" data-act="hdel" data-id="${esc(id)}">${esc(t('remove_yes'))}</button>` : '')}`);
+    const x = R().health.find((y) => y.id === id) ?? { test: '', result: '', normal: true, show: true, date: '', url: '', type: '' };
+    const types = ['genetic_test', 'ofa_pennhip', 'breed_specific_test'], typed = types.includes(x.type) ? t(`type_${x.type}`) : '';
+    if (x.kos) { open(`<h2>${esc(x.test)}</h2>${kos(facts([[label('h_type'), typed, 1], [label('h_result'), x.result, 1], [label('h_date'), dLong(x.date)], [label('h_normal'), t(x.normal ? 'yes' : 'no')], [label('h_url'), x.url, 1]]))}<div class="row">${close()}</div>`); return; }
+    open(`<form id="hform" class="stack" data-id="${esc(id || '')}"><h2>${esc(t(id ? 'health_edit' : 'health_new'))}</h2>${field('test', label('h_test'), `required maxlength="60" value="${esc(x.test)}" placeholder="Patellas (OFA)"`)}<label>${esc(label('h_type'))}<select name="type"><option value="">${esc(t('not_set'))}</option>${types.map((v) => `<option value="${v}"${x.type === v ? ' selected' : ''}>${esc(t(`type_${v}`))}</option>`).join('')}</select></label>${field('result', label('h_result'), `required maxlength="60" value="${esc(x.result)}" placeholder="Normal"`)}<label class="swrow"><span>${esc(label('h_normal'))}</span><input class="sw" type="checkbox" role="switch" name="normal"${x.normal ? ' checked' : ''}></label>${field('date', label('h_date'), `type="date" value="${esc(x.date)}"`)}${field('url', label('h_url'), `type="url" value="${esc(x.url)}" placeholder="https://"`)}${formEnd(t(id ? 'done' : 'add'), id ? `<button type="button" class="btn text warnbtn" data-act="hdel" data-id="${esc(id)}">${esc(t('remove_yes'))}</button>` : '')}`);
   }
   function pedigreeDialog() {
     const r = R(), all = pedigree(r);
@@ -664,7 +665,7 @@ function boot() {
     e.preventDefault();
     const fm = e.target, d = Object.fromEntries(new FormData(fm)), r = R();
     if (fm.id === 'hform') {
-      const x = { test: d.test, result: d.result, normal: Boolean(d.normal), date: d.date, url: d.url }, old = r.health.find((y) => y.id === fm.dataset.id);
+      const x = { test: d.test, result: d.result, normal: Boolean(d.normal), date: d.date, url: d.url, type: d.type }, old = r.health.find((y) => y.id === fm.dataset.id);
       if (old) Object.assign(old, x); else r.health.push({ id: `new${Date.now()}`, show: true, ...x });
       dlg.close(); render(true);
     }

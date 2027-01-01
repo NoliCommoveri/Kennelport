@@ -3786,3 +3786,17 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   or registered name; it saw only dogs with a record on the site.
 - Headings on pages grouped by Import and the like read as before. No migration, nothing under
   `public/`, no version bump. Checked at 390px and 1200px; no prototype has this screen.
+
+## 2027-01-01: A health result's type in the dog editor
+
+- Checked end to end with KennelOS's own exporter: its three test types (genetic, OFA / PennHIP,
+  breed-specific) arrive, fill in on results already here, and group on the dog's page. With Group
+  health results by kind off (the default), everything is one list under Health testing.
+- **Type** now shows on every result in the editor. A result added by hand can have it set or
+  changed (none by default, which reads under Health testing); one from KennelOS is read-only, as
+  its other facts. It's in `HEALTH_FIELDS` (`test_type`), so the plain result form and a site's
+  export and import carry it too. A type KennelOS adds later is kept.
+- Wording: `f.health.test_type`, `c.test_type.*`; the switch's hint no longer says "sorted by KennelOS".
+- The prototype's result window has no Type; it's built from the window's own pieces. Checked at
+  390px light and 1200px dark. No migration. `public/_kp/m/editor.js` changed: the `APP_VERSION`
+  bump is waiting for the owner, so `versions.test.js` fails until then.
