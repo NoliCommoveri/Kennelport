@@ -3848,3 +3848,8 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   when one is drawn: new site word `pedigree_key` (Origin and pedigree), emptied to hide it.
 - Checked in a browser at 390, 800 and 1280 px, and in seven schemes. `ASSET_VERSION` not bumped yet: `site.css` and `site.js`
   changed (`tests/versions.test.js` fails until then). No migration.
+
+## 2027-01-01: Registries up to 80 letters
+
+- KennelOS's pedigree import now keeps a registry by name (Kinoloski Savez Republike Srbije, not KSS), longer than the 30
+  letters taken here. `registry` is up to 80 on a dog, puppy and ancestor; new section `registry_names` says so. No migration.

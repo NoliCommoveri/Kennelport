@@ -119,7 +119,9 @@ export const MAX = { ancestors: 62, dogs: 200, litters: 100, puppies: 30, pairin
 // registration_number on each ancestor. Only a pedigree page shows them.
 // 'lineage_five': this Worker takes a fifth generation of ancestors (lineage), which only
 // a pedigree page shows.
-export const SECTIONS = ['products', 'registry', 'heat_id', 'partner_kennels', 'transport', 'disposition', 'pup_disposition', 'litter_status', 'health_detail', 'account_type', 'titles_detail', 'origin', 'lineage', 'origin_country', 'bag_items', 'pay_methods', 'pay_charges', 'outside_dogs', 'not_home', 'registration_numbers', 'lineage_five'];
+// 'registry_names': this Worker takes a registry up to 80 letters, a club's full name (30
+// before).
+export const SECTIONS = ['products', 'registry', 'heat_id', 'partner_kennels', 'transport', 'disposition', 'pup_disposition', 'litter_status', 'health_detail', 'account_type', 'titles_detail', 'origin', 'lineage', 'origin_country', 'bag_items', 'pay_methods', 'pay_charges', 'outside_dogs', 'not_home', 'registration_numbers', 'lineage_five', 'registry_names'];
 
 // ---------- checking ----------
 
@@ -133,7 +135,7 @@ const ENUM = (values, req = false) => ({ type: 'enum', values, required: req });
 const SEX = ENUM(['female', 'male'], true);
 
 const SHAPES = {
-  dog: { id: ID, call_name: S(40, true), registered_name: S(120), registry: S(30), sex: SEX, date_of_birth: DATE, color: S(40),
+  dog: { id: ID, call_name: S(40, true), registered_name: S(120), registry: S(80), sex: SEX, date_of_birth: DATE, color: S(40),
     status: ENUM(['puppy', 'active_breeding', 'for_sale', 'retired_breeding', 'deceased'], true), died_on: DATE,
     // A puppy's disposition, for the owner's rule on which go in Up and coming
     // (rules.landing pup_*). Text, not a fixed list: a disposition KennelOS adds
@@ -156,7 +158,7 @@ const SHAPES = {
   // An ancestor in a dog's pedigree (lineage): by name only, whether or not it is a dog
   // KennelOS sends. Its path is its place: "sire", "dam", "sire.dam"…, four deep at most.
   ancestor: { id: REF, path: S(40, true), call_name: S(40), registered_name: S(120), titles: { titles: true, max: MAX.titles },
-    registry: S(30), registration_number: S(40),
+    registry: S(80), registration_number: S(40),
     imported: { type: 'bool' }, import_country: S(60), country_of_origin: S(60) },
   // A title with its organization and date (titles_detail).
   title: { abbr: S(30, true), organization: S(60), date: DATE },
@@ -169,7 +171,7 @@ const SHAPES = {
     expected_on: DATE, born_on: DATE, ready_on: DATE, deposits_on: DATE, status: ENUM(LITTER_KOS_STATUSES),
     prices: { object: 'prices' }, puppies: { list: 'puppy', max: MAX.puppies } },
   prices: Object.fromEntries(LITTER_PRICE_FIELDS.map((k) => [k, INT])),
-  puppy: { id: ID, name: S(40, true), collar: S(30), sex: SEX, color: S(40), registration: ENUM(['limited', 'full']), registry: S(30),
+  puppy: { id: ID, name: S(40, true), collar: S(30), sex: SEX, color: S(40), registration: ENUM(['limited', 'full']), registry: S(80),
     status: ENUM(['available', 'placed', 'staying', 'undecided', 'hidden'], true),
     // Her disposition as she set it, null when none (pup_disposition section).
     disposition: S(30) },

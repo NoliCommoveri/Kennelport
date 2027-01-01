@@ -253,6 +253,7 @@ rule that gives today's result by default.
 | — | `not_home` | A dog of hers that isn't home yet (KennelOS's Lives with, Not home yet): `not_home_yet`, yes or no; never who has it or when it's expected | `dogs.not_home`; **Lives** = Not home yet |
 | — | `registration_numbers` | `registration_number` on a dog; `registry` and `registration_number` on each C7 ancestor, other people's dogs included (the owner, 2027-01-01) | `dogs.registration_number`, `dogs.ancestors`; shown only on a pedigree page (`done/pedigree-page.md`) |
 | — | `lineage_five` | C7's `ancestors` go to five generations (62 at most), not four | The fifth is drawn only on a pedigree page (`PEDIGREE_GENERATIONS`); conditions, tags and offspring stay at four |
+| — | `registry_names` | `registry` on a dog, puppy and ancestor up to 80 letters (30 before): KennelOS now keeps a club's full name | The same fields |
 
 Left as they are: a heat's month only; which records are sent (her Show on website
 marks, and the outside dogs that go with them); prices only with Use my KennelOS prices.
