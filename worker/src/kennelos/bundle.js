@@ -70,8 +70,9 @@ import { suggestedButtonKey } from '../portal/bag.js';
 export const LITTER_KOS_STATUSES = ['expected', 'whelped', 'weaning', 'ready'];
 
 export const BUNDLE_FORMAT = 1;
-export const MAX_BUNDLE_BYTES = 1024 * 1024;
-export const MAX = { ancestors: 30, dogs: 200, litters: 100, puppies: 30, pairings: 50, heats: 50, health: 60, extras: 100, products: 50, bag_items: 50, steps: 20, titles: 20, partner_kennels: 50, co_owner_kennels: 10 };
+// Room for every dog she may show with five full generations of ancestors.
+export const MAX_BUNDLE_BYTES = 6 * 1024 * 1024;
+export const MAX = { ancestors: 62, dogs: 200, litters: 100, puppies: 30, pairings: 50, heats: 50, health: 60, extras: 100, products: 50, bag_items: 50, steps: 20, titles: 20, partner_kennels: 50, co_owner_kennels: 10 };
 
 // The optional sections this Worker takes. Each answer lists them (siteFacts), so
 // KennelOS sends a new section only to a Worker that knows it, instead of having
@@ -116,7 +117,9 @@ export const MAX = { ancestors: 30, dogs: 200, litters: 100, puppies: 30, pairin
 // trainer. It leaves the Dogs page's own groups (dogs.not_home, migration 0053).
 // 'registration_numbers': registration_number on a dog, and registry and
 // registration_number on each ancestor. Only a pedigree page shows them.
-export const SECTIONS = ['products', 'registry', 'heat_id', 'partner_kennels', 'transport', 'disposition', 'pup_disposition', 'litter_status', 'health_detail', 'account_type', 'titles_detail', 'origin', 'lineage', 'origin_country', 'bag_items', 'pay_methods', 'pay_charges', 'outside_dogs', 'not_home', 'registration_numbers'];
+// 'lineage_five': this Worker takes a fifth generation of ancestors (lineage), which only
+// a pedigree page shows.
+export const SECTIONS = ['products', 'registry', 'heat_id', 'partner_kennels', 'transport', 'disposition', 'pup_disposition', 'litter_status', 'health_detail', 'account_type', 'titles_detail', 'origin', 'lineage', 'origin_country', 'bag_items', 'pay_methods', 'pay_charges', 'outside_dogs', 'not_home', 'registration_numbers', 'lineage_five'];
 
 // ---------- checking ----------
 
@@ -233,17 +236,17 @@ function cleanTitles(v, path, max) {
   return { titles: rows.map((r) => r.abbr), title_rows: rows };
 }
 
-// A dog's ancestors (lineage): each once at its place, at most four generations back,
-// named. → [{ path, id, call_name, registered_name, titles: [abbr…], imported,
+// A dog's ancestors (lineage): each once at its place, at most five generations back
+// (the fifth from a KennelOS with lineage_five), named. → [{ path, id, call_name, registered_name, titles: [abbr…], imported,
 // import_country }], nearest first; null when the key isn't sent (an older KennelOS).
-export const ANCESTOR_PATH = /^(sire|dam)(\.(sire|dam)){0,3}$/;
+export const ANCESTOR_PATH = /^(sire|dam)(\.(sire|dam)){0,4}$/;
 function cleanAncestors(v, path, max) {
   if (!Array.isArray(v)) throw bad(path, 'must be a list');
   if (v.length > max) throw bad(path, `at most ${max}`);
   const seen = new Set();
   const rows = v.map((x, i) => {
     const a = cleanShape('ancestor', x, `${path}[${i}]`);
-    if (!ANCESTOR_PATH.test(a.path)) throw bad(`${path}[${i}].path`, 'a place like sire, dam or sire.dam, four generations at most');
+    if (!ANCESTOR_PATH.test(a.path)) throw bad(`${path}[${i}].path`, 'a place like sire, dam or sire.dam, five generations at most');
     if (seen.has(a.path)) throw bad(`${path}[${i}].path`, `"${a.path}" is sent twice`);
     if (!a.call_name && !a.registered_name) throw bad(`${path}[${i}]`, 'needs a call name or a registered name');
     seen.add(a.path);

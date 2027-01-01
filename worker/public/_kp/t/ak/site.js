@@ -243,7 +243,7 @@
   }
 
   // A pedigree: a tap on a dog opens its card, from the template beside its box; Escape, ×
-  // or a tap outside closes it. On a phone, a button adds the fourth generation.
+  // or a tap outside closes it. On a phone, a button adds the fourth and fifth generations, a column on at first.
   const pedCard = $('#ped-card');
   if (pedCard && pedCard.showModal) {
     for (const b of $$('[data-ped]')) b.addEventListener('click', () => {
@@ -256,7 +256,7 @@
       const r = pedCard.getBoundingClientRect();
       if (e.target === pedCard && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) pedCard.close();
     });
-    $('[data-ped-more]')?.addEventListener('click', (e) => { $('.ped').classList.add('all'); e.target.closest('.ped-more').hidden = true; $('.ped-wrap').scrollLeft = 9999; });
+    $('[data-ped-more]')?.addEventListener('click', (e) => { $('.ped').classList.add('all'); e.target.closest('.ped-more').hidden = true; $('.ped-wrap').scrollLeft = $('.ped .g1 > .ped-box').offsetWidth + 12; });
   }
 
   // An album's viewer: a tap on a photo opens it full size; previous and next by

@@ -15,6 +15,7 @@
 import { HOME_BLOCK_ORDER, PAGES, PAYMENT_KINDS, ALBUM_PHOTOS_MAX } from './content/model.js';
 import { kennelosOrigin } from './feed.js';
 import { chunks, placeholders } from './lib/sql.js';
+import { GENERATIONS } from './content/fields.js';
 import { rulesFor, loadBuild, ruleKey } from './content/rules.js';
 import { NOT_FOR_DEMO } from './lib/demo.js';
 import { layoutFor, customPages } from './content/blocks.js';
@@ -111,7 +112,9 @@ export async function buildSnapshot(env, siteId) {
   const ancestorsOf = (d) => {
     const list = json(d.ancestors, null);
     if (!Array.isArray(list)) return null;
-    return list.map(({ id, ...a }) => {
+    // The fifth generation only where a pedigree page draws it.
+    const kept = d.show_pedigree ? list : list.filter((a) => a.path.split('.').length <= GENERATIONS);
+    return kept.map(({ id, ...a }) => {
       const dogId = byKos.get(id);
       return { ...a, ...(dogId && dogId !== d.id ? { dog_id: dogId } : {}) };
     });

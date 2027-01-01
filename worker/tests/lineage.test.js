@@ -179,6 +179,34 @@ test('its pedigree page: on dog by dog; each ancestor opens a card, See profile 
   if (!pedigreeOf(by(c, 'Clover'), recordCtx(c, TODAY)).length) assert.equal((await at('/dogs/clover/pedigree')).status, 404);
 });
 
+test('five generations on its pedigree page, four elsewhere; a titled dog is highlighted, with a key', async () => {
+  const { send, env, site, dog } = await linkedSite();
+  const line = ['sire', 'sire.sire', 'sire.sire.sire', 'sire.sire.sire.dam', 'sire.sire.sire.dam.sire'];
+  const sent = (titled) => ({ ...PIPPA, dam_id: null, sire_id: 'k-0', ancestors: line.map((path, i) => ({ id: `k-${i}`, path, call_name: `Gen${i + 1}`, titles: titled === i + 1 ? ['CH'] : [] })) });
+  const pippa = async () => by(await buildSnapshot(env, site.id), 'Pippa');
+  const draw = async () => renderPage(await buildSnapshot(env, site.id), { path: '/dogs/pippa/pedigree', origin: 'https://x', today: TODAY, preview: true }).html;
+  await send([sent(5)]);
+  assert.equal((await pippa()).ancestors.length, 4, 'the fifth only where a pedigree page draws it');
+  env.DB.raw.prepare('UPDATE dogs SET show_pedigree = 1 WHERE id = ?').run(dog('k-pippa').id);
+  const snap = await buildSnapshot(env, site.id);
+  assert.equal(pedigreeOf(by(snap, 'Pippa'), recordCtx(snap, TODAY)).length, 4, 'conditions still go four back');
+  let html = await draw();
+  assert.match(html, /class="ped gens-5"/);
+  assert.match(html, /<li class="g5"><button[^>]*class="ped-box sire titled"[^>]*><b>Gen5</);
+  assert.equal(html.match(/ titled"/g).length, 1);
+  assert.match(html, /Show two more generations/);
+  // A phone hides the fifth until the tap, so its key waits too.
+  assert.match(html, /<p class="ped-key late"><i aria-hidden="true"><\/i>Highlighted dogs have titled or championed in their country</);
+  await send([sent(2)]);
+  assert.match(await draw(), /<p class="ped-key"><i/);
+  await send([{ ...sent(0), titles: ['CGC'] }]);
+  assert.match(await draw(), /class="ped-box dam titled"[\s\S]*<p class="ped-key self">/);
+  await send([{ ...sent(0), titles: [], title_rows: [] }].map(({ title_rows: _t, ...d }) => d));
+  env.DB.raw.prepare('UPDATE dogs SET titles = NULL').run();
+  html = await draw();
+  assert.doesNotMatch(html, /ped-key| titled"/, 'no title, no highlight, no key');
+});
+
 test('her records\' pedigree, with no KennelOS: the same part, from her dogs\' sire and dam', async () => {
   forgetSnapshots();
   const env = await makeEnv();
@@ -239,7 +267,7 @@ test('a bundle\'s lineage is checked: places, depth, names', async () => {
   const says = (re) => (err) => re.test(err.extra?.message ?? '');
   const b = (ancestors) => ({ format: 1, bundle_id: 'check-lineage-1', kennel_id: KENNEL, dogs: [{ ...WREN, ancestors }], litters: [], pairings: [], heats: [] });
   assert.throws(() => cleanBundle(b([{ path: 'sire', call_name: 'A' }, { path: 'sire', call_name: 'B' }])), says(/sent twice/));
-  assert.throws(() => cleanBundle(b([{ path: 'sire.sire.sire.sire.sire', call_name: 'A' }])), says(/four generations/));
+  assert.throws(() => cleanBundle(b([{ path: 'sire.sire.sire.sire.sire.sire', call_name: 'A' }])), says(/five generations/));
   assert.throws(() => cleanBundle(b([{ path: 'sire' }])), says(/a call name or a registered name/));
   assert.throws(() => cleanBundle(b([{ path: 'sire', call_name: 'A', owner: 'x' }])), says(/not a field/));
   const ok = cleanBundle(b([{ path: 'dam.sire', call_name: 'B', imported: false, import_country: 'Peru' }, { path: 'sire', call_name: 'A' }]));

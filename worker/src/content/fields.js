@@ -65,6 +65,8 @@ export const RESIDENCE = { home: 'With me', not_home: 'Not home yet', co_owner: 
 export const residence = (d) => (d.outside ? 'not_mine' : d.not_home ? 'not_home' : d.lives_away ? 'co_owner' : 'home');
 // How far back a dog's line is followed on the site (descends_from, offspring on a page).
 export const GENERATIONS = 4;
+// A pedigree page goes one further back; conditions, tags and offspring don't.
+export const PEDIGREE_GENERATIONS = 5;
 // A pup's status as the site reads it: its status row (content/rules.js STATUS_ROWS).
 export const PUP_STATUS = { available: 'Available', not_open: 'Available, deposits not open yet', placed: 'Placed (shows as Reserved)', staying: 'Joining the program', undecided: 'Still deciding', hidden: 'Health hold' };
 // A litter's stage as the site shows it, on the day.
