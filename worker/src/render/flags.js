@@ -12,7 +12,7 @@ import { escapeHtml as esc } from '../lib/html.js';
 
 export const FLAGS = Object.freeze({
   al: ['Albania'], ar: ['Argentina'], au: ['Australia'], at: ['Austria'], by: ['Belarus'], be: ['Belgium'],
-  ba: ['Bosnia and Herzegovina', 'Bosnia'], br: ['Brazil'], bg: ['Bulgaria'], ca: ['Canada'], cl: ['Chile'], cn: ['China'],
+  ba: ['Bosnia and Herzegovina', 'Bosnia-Herzegovina', 'Bosnia'], br: ['Brazil'], bg: ['Bulgaria'], ca: ['Canada'], cl: ['Chile'], cn: ['China'],
   co: ['Colombia'], hr: ['Croatia'], cy: ['Cyprus'], cz: ['Czech Republic', 'Czechia'], dk: ['Denmark'], ee: ['Estonia'],
   fi: ['Finland'], fr: ['France'], ge: ['Georgia'], de: ['Germany'], gr: ['Greece'], hu: ['Hungary'], is: ['Iceland'],
   in: ['India'], ie: ['Ireland', 'Republic of Ireland'], il: ['Israel'], it: ['Italy'], jp: ['Japan'], kz: ['Kazakhstan'],

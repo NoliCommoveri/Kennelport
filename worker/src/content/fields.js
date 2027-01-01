@@ -193,13 +193,26 @@ export const foreignBloodlines = (d, rc) => foreignAncestors(d, rc).length > 0;
 export const CHAMPION_GENERATIONS = 3;
 const titleKey = (t) => String(t).toUpperCase().replace(/\./g, '').trim();
 export const championTitleSet = (text) => new Set(String(text ?? '').split(/[\s,;/]+/).map(titleKey).filter(Boolean));
+// What a title counts as, its own key first. KennelOS sends a championship with its
+// country or kind as one title ("RO CH", "CH PL", "INT CH"): it's a CH too, as it is on a
+// dog record, whose titles are read word by word. A repeat number doesn't change a title
+// (GCHP2 is a GCHP). A junior or veteran championship is only itself: the owner can list
+// it, written as one word (JRCH).
+const PART_CHAMPION = new Set(['J', 'JR', 'JUN', 'JUNIOR', 'VET', 'VETERAN']);
+const CHAMPION_WORD = /^(CH|GCH[A-Z]*|GRCH|UCH)$/;
+function titleCounts(t) {
+  const key = titleKey(t);
+  const words = key.split(/\s+/).map((w) => w.replace(/(?<=[A-Z])\d{1,2}$/, ''));
+  const part = words.length > 1 && words.some((w) => PART_CHAMPION.has(w));
+  return [...new Set([key, words.join(''), ...(part ? [] : words.filter((w) => CHAMPION_WORD.test(w)))])];
+}
 const championGens = (rc) => Math.min(GENERATIONS, Math.max(1, Number(rc.championGens) || CHAMPION_GENERATIONS));
 // Every title its ancestors hold, as far back as the Champion-descended setting.
-export const ancestorTitles = (d, rc) => [...new Set(pedigreeOf(d, rc, championGens(rc)).flatMap((a) => a.titles.map(titleKey)))];
+export const ancestorTitles = (d, rc) => [...new Set(pedigreeOf(d, rc, championGens(rc)).flatMap((a) => a.titles.flatMap(titleCounts)))];
 export function championAncestors(d, rc) {
   if (d.champion_descended_off) return [];
   const set = championTitleSet(rc.championTitles ?? 'CH GCH GCHB GCHS GCHG GCHP');
-  return pedigreeOf(d, rc, championGens(rc)).filter((a) => a.titles.some((t) => set.has(titleKey(t))));
+  return pedigreeOf(d, rc, championGens(rc)).filter((a) => a.titles.some((t) => titleCounts(t).some((k) => set.has(k))));
 }
 export const championDescended = (d, rc) => championAncestors(d, rc).length > 0;
 // The countries behind its Origin line: its own, imported or foreign; else every different
@@ -207,12 +220,15 @@ export const championDescended = (d, rc) => championAncestors(d, rc).length > 0;
 // A dog that lives abroad: not imported, from a country other than hers (the owner,
 // 2026-12-30: an outside stud she never imported).
 const foreign = (d, rc) => Boolean(!d.imported && rc.homeCountry && d.country_of_origin && !sameCountry(d.country_of_origin, rc.homeCountry));
+// Where an import came from: its import country, else its country of origin when that's
+// abroad (KennelOS can send the one without the other).
+const importedFrom = (a, rc) => a.import_country || (a.country_of_origin && !sameCountry(a.country_of_origin, rc.homeCountry) ? a.country_of_origin : null);
 export function originOf(d, rc) {
-  if (d.imported) return { kind: 'import', countries: d.import_country ? [d.import_country] : [] };
+  if (d.imported) return { kind: 'import', countries: [importedFrom(d, rc)].filter(Boolean) };
   if (foreign(d, rc)) return { kind: 'foreign', countries: [d.country_of_origin] };
   const anc = importedAncestors(d, rc);
   if (!anc.length) return null;
-  return { kind: 'ancestry', countries: [...new Set(anc.map((a) => a.import_country).filter(Boolean))] };
+  return { kind: 'ancestry', countries: [...new Set(anc.map((a) => importedFrom(a, rc)).filter(Boolean))] };
 }
 
 const DOG = {

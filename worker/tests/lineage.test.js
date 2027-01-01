@@ -283,3 +283,36 @@ test('country of origin (origin_country) and the owner\'s two conditions: Import
   await send([PIPPA, ATLAS, CLOVER]);
   assert.deepEqual([dog('k-clover').country_of_origin, dog('k-clover').kennelos_origin], ['United States', 1]);
 });
+
+test('Link, whose line is pedigree-only dogs: champion- and import-descended from what KennelOS reads off a chart', async () => {
+  const { send, env, site } = await linkedSite();
+  env.DB.raw.prepare("UPDATE sites SET country = 'United States' WHERE id = ?").run(site.id);
+  const named = (abbr) => ({ abbr, organization: null, date: null });
+  // None of the ancestors is a dog on the site; the sire has no call name and no import country.
+  const link = (titles) => ({
+    id: 'k-link', call_name: 'Link', sex: 'male', status: 'active_breeding', imported: false, country_of_origin: null, sire_id: 'k-king', dam_id: 'k-ivy',
+    ancestors: [
+      { id: 'k-king', path: 'sire', call_name: null, registered_name: 'Hill & Dale King', titles: [], imported: true, import_country: null, country_of_origin: 'Romania' },
+      { id: 'k-ivy', path: 'dam', call_name: null, registered_name: 'Oak Run Ivy', titles: [], imported: false, import_country: null, country_of_origin: null },
+      { id: 'k-duke', path: 'sire.sire', call_name: null, registered_name: 'Hill Duke', titles: titles.map(named), imported: false, import_country: null, country_of_origin: 'Romania' },
+    ],
+  });
+  const read = async (titles, rules = null) => {
+    await send([link(titles)]);
+    if (rules) await saveBuild(env, site.id, { ...await loadBuild(env, site.id), rules: { dogs: rules } });
+    const snap = await buildSnapshot(env, site.id);
+    const d = snap.dogs.find((x) => x.call_name === 'Link');
+    const holds = (field, op = 'yes', value) => matches('dog', d, [{ field, op, ...(value ? { value } : {}) }], recordCtx(snap, TODAY));
+    return { snap, d, holds };
+  };
+  const first = await read(['RO CH']);
+  assert.ok(first.holds('import_descended'));
+  assert.ok(first.holds('champion_descended'));
+  assert.ok(first.holds('ancestor_title', 'includes', 'ch') && first.holds('ancestor_title', 'includes', 'ro ch'));
+  assert.equal(originText(first.snap, first.d), 'Import Ancestry • Romania');
+  assert.match(dogCard(first.snap, first.d), /class="flag split"><img src="\/_kp\/t\/ak\/flags\/us\.webp[^>]*><img class="from" src="\/_kp\/t\/ak\/flags\/ro\.webp/);
+  for (const t of ['CH', 'CH PL', 'INT CH', 'CAN GCHB', 'GCHP2']) assert.ok((await read([t])).holds('champion_descended'), t);
+  for (const t of ['CGC', 'JR CH', 'JCH', 'BISS']) assert.ok(!(await read([t])).holds('champion_descended'), t);
+  // The owner can list one of those, written as one word.
+  assert.ok((await read(['JR CH'], { champion_titles: 'CH JRCH' })).holds('champion_descended'));
+});
