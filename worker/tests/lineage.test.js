@@ -210,30 +210,26 @@ test('a bundle\'s lineage is checked: places, depth, names', async () => {
   assert.deepEqual(ok.dogs[0].ancestors.map((a) => [a.path, a.imported, a.import_country]), [['sire', null, null], ['dam.sire', false, null]]);
 });
 
-test('champion-descended: an ancestor with a champion title, the owner\'s titles and generations, her switch', async () => {
+test('champion-descended: an ancestor with a championship, the owner\'s generations, her switch', async () => {
   const { send, env, site, dog } = await linkedSite();
-  // Pippa: sire Atlas (CH), grandsire Duna (HCH, not in the default list).
+  // Pippa: sire Atlas (CH), grandsire Duna (HCH). Atlas: his sire, Duna.
   await send([PIPPA, ATLAS, CLOVER]);
   const rows = async () => {
     const snap = await buildSnapshot(env, site.id);
     return (where) => blockRows(snap, cleanBlock({ id: 'd', type: 'dogs', where }), TODAY).map((d) => d.call_name).filter((x) => ['Atlas', 'Clover', 'Pippa'].includes(x)).sort();
   };
   let names = await rows();
-  assert.deepEqual(names([{ field: 'champion_descended', op: 'yes' }]), ['Pippa']);
+  assert.deepEqual(names([{ field: 'champion_descended', op: 'yes' }]), ['Atlas', 'Pippa']);
   assert.deepEqual(names([{ field: 'ancestor_title', op: 'includes', value: 'hch' }]), ['Atlas', 'Pippa']);
-  // The owner adds HCH: Atlas's sire holds it.
+  // Parents only: still both, each from its own sire. A list of titles saved before is ignored.
   const build = await loadBuild(env, site.id);
-  await saveBuild(env, site.id, { ...build, rules: { dogs: { champion_titles: 'CH H.CH HCH' } } });
+  await saveBuild(env, site.id, { ...build, rules: { dogs: { champion_titles: 'GCH', champion_generations: 1 } } });
   names = await rows();
   assert.deepEqual(names([{ field: 'champion_descended', op: 'yes' }]), ['Atlas', 'Pippa']);
-  // Parents only, and only CH: Pippa still (Atlas is her sire); Atlas no longer.
-  await saveBuild(env, site.id, { ...build, rules: { dogs: { champion_titles: 'CH', champion_generations: 1 } } });
-  names = await rows();
-  assert.deepEqual(names([{ field: 'champion_descended', op: 'yes' }]), ['Pippa']);
   // Her switch.
   env.DB.raw.prepare('UPDATE dogs SET champion_descended_off = 1 WHERE id = ?').run(dog('k-pippa').id);
   names = await rows();
-  assert.deepEqual(names([{ field: 'champion_descended', op: 'yes' }]), []);
+  assert.deepEqual(names([{ field: 'champion_descended', op: 'yes' }]), ['Atlas']);
 });
 
 test('champion-descended from her own records, with no KennelOS', async () => {
@@ -282,4 +278,39 @@ test('country of origin (origin_country) and the owner\'s two conditions: Import
   // A KennelOS without origin_country: what's stored stays.
   await send([PIPPA, ATLAS, CLOVER]);
   assert.deepEqual([dog('k-clover').country_of_origin, dog('k-clover').kennelos_origin], ['United States', 1]);
+});
+
+test('Link, whose line is pedigree-only dogs: champion- and import-descended from what KennelOS reads off a chart', async () => {
+  const { send, env, site } = await linkedSite();
+  env.DB.raw.prepare("UPDATE sites SET country = 'United States' WHERE id = ?").run(site.id);
+  const named = (abbr) => ({ abbr, organization: null, date: null });
+  // None of the ancestors is a dog on the site; the sire has no call name and no import country.
+  const link = (titles) => ({
+    id: 'k-link', call_name: 'Link', sex: 'male', status: 'active_breeding', imported: false, country_of_origin: null, sire_id: 'k-king', dam_id: 'k-ivy',
+    ancestors: [
+      { id: 'k-king', path: 'sire', call_name: null, registered_name: 'Hill & Dale King', titles: [], imported: true, import_country: null, country_of_origin: 'Romania' },
+      { id: 'k-ivy', path: 'dam', call_name: null, registered_name: 'Oak Run Ivy', titles: [], imported: false, import_country: null, country_of_origin: null },
+      { id: 'k-duke', path: 'sire.sire', call_name: null, registered_name: 'Hill Duke', titles: titles.map(named), imported: false, import_country: null, country_of_origin: 'Romania' },
+    ],
+  });
+  const read = async (titles) => {
+    await send([link(titles)]);
+    const snap = await buildSnapshot(env, site.id);
+    const d = snap.dogs.find((x) => x.call_name === 'Link');
+    const holds = (field, op = 'yes', value) => matches('dog', d, [{ field, op, ...(value ? { value } : {}) }], recordCtx(snap, TODAY));
+    return { snap, d, holds };
+  };
+  const first = await read(['RO CH']);
+  assert.ok(first.holds('import_descended'));
+  assert.ok(first.holds('champion_descended'));
+  assert.ok(first.holds('ancestor_title', 'includes', 'ch') && first.holds('ancestor_title', 'includes', 'ro ch'));
+  assert.equal(originText(first.snap, first.d), 'Import Ancestry • Romania');
+  assert.match(dogCard(first.snap, first.d), /class="flag split"><img src="\/_kp\/t\/ak\/flags\/us\.webp[^>]*><img class="from" src="\/_kp\/t\/ak\/flags\/ro\.webp/);
+  for (const t of ['CH', 'CH PL', 'INT CH', 'CAN GCHB', 'GCHP2', 'JR CH', 'JCH', 'C.I.B.']) assert.ok((await read([t])).holds('champion_descended'), t);
+  for (const t of ['CGC', 'TKN', 'BISS', 'RATCHX']) assert.ok(!(await read([t])).holds('champion_descended'), t);
+  // Ancestry: a dog known only from the pedigree, by either name.
+  const { siteValues } = await import('../src/content/fields.js');
+  const last = await read(['CH']);
+  assert.ok(last.holds('descends_from', 'includes', 'hill duke') && !last.holds('descends_from', 'includes', 'link'));
+  assert.equal(siteValues('dog', 'descends_from', last.snap.dogs, recordCtx(last.snap, TODAY))['hill duke'], 'Hill Duke');
 });

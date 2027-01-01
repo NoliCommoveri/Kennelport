@@ -30,8 +30,10 @@ const option = (v, l, cur) => `<option value="${esc(v)}"${String(v) === String(c
 // A dog's Role isn't asked for any more (the owner, 2026-12-30): a block already using it
 // keeps it, and it isn't offered for a new one.
 const offered = (f, cur) => !/(^|\.)role$/.test(f) || f === cur;
-const fieldSelect = (name, kind, cur, { label, filter = () => true, first = null } = {}) => `<label class="half">${esc(label)}<select name="${name}">${first ? option(first[0], first[1], cur) : ''}${sections(kind)
-  .map(([title, fs]) => [title, fs.filter(([k, s]) => offered(k, cur) && filter(k, s))]).filter(([, fs]) => fs.length)
+// In the order of `only` (the Tags screen's own list), any other first.
+const inOrder = (fs, only) => (only ? [...fs].sort(([a], [b]) => only.findIndex((o) => o.field === a) - only.findIndex((o) => o.field === b)) : fs);
+const fieldSelect = (name, kind, cur, { label, filter = () => true, first = null, only = null } = {}) => `<label class="half">${esc(label)}<select name="${name}">${first ? option(first[0], first[1], cur) : ''}${sections(kind)
+  .map(([title, fs]) => [title, inOrder(fs.filter(([k, s]) => offered(k, cur) && filter(k, s)), only)]).filter(([, fs]) => fs.length)
   .map(([title, fs]) => `<optgroup label="${esc(title)}">${fs.map(([k, s]) => option(k, s.label, cur)).join('')}</optgroup>`).join('')}</select></label>`;
 
 const ORDER_WORDS = { text: ['A to Z', 'Z to A'], list: ['A to Z', 'Z to A'], date: ['earliest first', 'latest first'], number: ['lowest first', 'highest first'], enum: ['in its list order', 'in reverse'], bool: ['no first', 'yes first'] };
@@ -60,18 +62,27 @@ function valueInput(snap, kind, c, i, k, rc) {
   }
   const v = Array.isArray(c.value) ? '' : c.value ?? '';
   if (spec.kind === 'enum') return `<label class="half">Value<select name="${n}">${option('', 'Choose…', v)}${Object.entries(spec.values).map(([x, l]) => option(x, l, v)).join('')}</select></label>`;
+  // Ancestry: the dogs in the site's pedigrees, and the stored one if it has left them.
+  if (spec.match) {
+    const dogs = siteValues(kind, c.field, allOf(snap, kind), rc);
+    if (v && !Object.hasOwn(dogs, v)) dogs[v] = v;
+    return `<label class="half">Dog<select name="${n}">${option('', Object.keys(dogs).length ? 'Choose…' : 'No pedigrees on the site yet', v)}${Object.entries(dogs).map(([x, l]) => option(x, l, v)).join('')}</select></label>`;
+  }
   const type = spec.kind === 'date' ? 'date' : spec.kind === 'number' ? 'number' : 'text';
   return `<label class="half">Value<input type="${type}" name="${n}" value="${esc(v)}"${type === 'text' ? ' maxlength="60"' : ''}></label>`;
 }
 
-function condRow(snap, kind, b, c, i, k, rc, filter = () => true) {
+function condRow(snap, kind, b, c, i, k, rc, filter = () => true, only = null) {
   const spec = FIELDS[kind][c.field];
   const ticks = TICK_OPS.includes(c.op);
   const value = valueInput(snap, kind, c, i, k, rc);
+  const offer = only?.find((o) => o.field === c.field);
+  const asks = Object.entries(OPS[spec.kind]).filter(([o]) => !offer?.ops || offer.ops.includes(o) || o === c.op);
   return `<li class="mvr item cond${condSet(c) ? '' : ' off'}"><span class="ttl"><div class="fgrid">
-      ${fieldSelect(k(`where.${i}.field`), kind, c.field, { label: 'Field', filter })}
-      <label class="half">Asks<select name="${k(`where.${i}.op`)}">${Object.entries(OPS[spec.kind]).map(([o, l]) => option(o, l, c.op)).join('')}</select></label>
+      ${fieldSelect(k(`where.${i}.field`), kind, c.field, { label: 'Field', filter, only })}
+      <label class="half">Asks<select name="${k(`where.${i}.op`)}">${asks.map(([o, l]) => option(o, l, c.op)).join('')}</select></label>
       ${ticks ? '' : value}</div>${ticks ? value : ''}
+      ${offer ? `<span class="hint">${esc(offer.help)}</span>` : ''}
       ${condSet(c) ? '' : `<span class="hint">${ticks ? 'Tick at least one' : 'Fill in a value'}, then save: until then this condition leaves nothing out.</span>`}
       ${spec.either ? '<span class="hint">Holds when either parent matches. A parent that isn\'t a dog on the site (an outside sire by name only) never does.</span>' : ''}
       ${spec.colour ? '<span class="hint">The colours on her dogs and pups now, as KennelOS sends them (case and spacing evened out).</span>' : ''}
@@ -79,13 +90,14 @@ function condRow(snap, kind, b, c, i, k, rc, filter = () => true) {
 }
 
 // A block's conditions and its Add a condition (also a tag rule's, manage/builder/tags.js,
-// as a pretend block). `without`: fields not offered.
-export function conditionRows(snap, b, k, rc, { without = [], intro = null } = {}) {
+// as a pretend block). `only`: the conditions offered there, [{ field, help, ops? }]; a
+// stored one not among them stays on its own row.
+export function conditionRows(snap, b, k, rc, { only = null, intro = null } = {}) {
   const kind = BLOCK_KIND[b.type];
-  const filter = (f) => !without.includes(f);
-  const conds = b.where.map((c, i) => condRow(snap, kind, b, c, i, k, rc, filter)).join('');
-  const add = b.where.length < WHERE_MAX
-    ? `<div class="fgrid">${fieldSelect(k('addcond'), kind, '', { label: 'Add a condition on', first: ['', 'Choose a field…'], filter })}<div class="half"><button class="button small" name="act" value="cond+:${esc(b.id)}">${svg('plus')} Add a condition</button></div></div>` : '';
+  const filter = (f) => !only || only.some((o) => o.field === f);
+  const conds = b.where.map((c, i) => condRow(snap, kind, b, c, i, k, rc, (f) => filter(f) || f === c.field, only)).join('');
+  const add = b.where.length < WHERE_MAX && (!only || only.length)
+    ? `<div class="fgrid">${fieldSelect(k('addcond'), kind, '', { label: 'Add a condition on', first: ['', 'Choose a field…'], filter, only })}<div class="half"><button class="button small" name="act" value="cond+:${esc(b.id)}">${svg('plus')} Add a condition</button></div></div>` : '';
   return `<div class="fld"><span class="fldt">Conditions</span><span class="hint">${intro ?? `Every one must hold. For one thing or another, add a second block. With none, it shows every one of its ${WHAT[kind]}.`}</span>
       ${conds ? `<ul class="mvl">${conds}</ul>` : ''}${add}</div>`;
 }
