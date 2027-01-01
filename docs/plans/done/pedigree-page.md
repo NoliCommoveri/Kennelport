@@ -6,6 +6,9 @@ Status: **built 2027-01-01** on both sides, for the next merge. Look: [`../../re
 **Modified 2027-01-01** (the owner): up to five generations, not four (a phone still shows three, the rest on a tap); a dog
 with any title is highlighted in the scheme's second colour, with a key under the chart. The mockup shows neither.
 
+**Modified 2027-01-01** (the owner): only whole generations are shown. With all sixteen of the fourth known and two of the
+fifth, the chart stops at the fourth. So nothing is ever drawn as Unknown, and the page needs both parents, not one.
+
 ## What was asked
 
 - A link to a dog's pedigree, drawn almost exactly as KennelOS draws it, but smaller and with less scrolling.
