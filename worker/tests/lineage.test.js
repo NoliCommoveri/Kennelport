@@ -148,6 +148,8 @@ test('its pedigree page: on dog by dog; each ancestor opens a card, See profile 
   const withReg = structuredClone(PIPPA);
   const duna = withReg.ancestors.find((a) => a.id === 'k-duna');
   Object.assign(duna, { registry: 'MEOE', registration_number: 'MET 12/345' });
+  // Clover's parents, so all four grandparents are known.
+  withReg.ancestors.push({ id: 'k-bo', path: 'dam.sire', call_name: 'Bo', titles: [] }, { id: 'k-fern', path: 'dam.dam', call_name: 'Fern', titles: [] });
   await send([withReg, { ...ATLAS, registration_number: 'NP111' }, CLOVER]);
   const at = async (path) => renderPage(await buildSnapshot(env, site.id), { path, origin: 'https://x', today: TODAY, preview: true });
   const link = /href="\/dogs\/pippa\/pedigree"/;
@@ -169,7 +171,6 @@ test('its pedigree page: on dog by dog; each ancestor opens a card, See profile 
   assert.match(card('Atlas'), /<dt>Sex<\/dt><dd>Male<\/dd>[\s\S]*<dt>Registration #<\/dt><dd>NP111<\/dd>[\s\S]*href="\/dogs\/atlas">See profile/);
   assert.match(card('Duna'), /<dt>Registry<\/dt><dd>MEOE<\/dd><dt>Registration #<\/dt><dd>MET 12\/345<\/dd>/);
   assert.doesNotMatch(card('Duna'), /See profile/);
-  assert.match(html, /<span class="ped-box none">Unknown<\/span>/);
   assert.doesNotMatch(html, /k-duna/, 'KennelOS ids stay off the site');
   // A number is on no other page.
   for (const p of ['/dogs', '/dogs/atlas', '/dogs/pippa']) assert.doesNotMatch((await at(p)).html, /NP111|MET 12/);
@@ -179,20 +180,60 @@ test('its pedigree page: on dog by dog; each ancestor opens a card, See profile 
   if (!pedigreeOf(by(c, 'Clover'), recordCtx(c, TODAY)).length) assert.equal((await at('/dogs/clover/pedigree')).status, 404);
 });
 
+// Every place in `gens` whole generations, nearest first: 'sire', 'dam', 'sire.sire'…
+const places = (gens) => {
+  const out = [];
+  let row = [''];
+  for (let g = 0; g < gens; g++) out.push(...(row = row.flatMap((p) => ['sire', 'dam'].map((x) => (p ? `${p}.${x}` : x)))));
+  return out;
+};
+const ancestorAt = (path) => ({ id: `k-${path}`, path, call_name: `At ${path}`, titles: [] });
+
+test('only whole generations are shown: a few dogs of the next one back stay off, and one parent alone shows nothing', async () => {
+  const draw = async (paths) => {
+    // A site each: a parent known once stays on the dog's own record.
+    const { send, env, site, dog } = await linkedSite();
+    await send([{ ...PIPPA, sire_id: paths.includes('sire') ? 'k-sire' : null, dam_id: paths.includes('dam') ? 'k-dam' : null, ancestors: paths.map(ancestorAt) }]);
+    env.DB.raw.prepare('UPDATE dogs SET show_pedigree = 1 WHERE id = ?').run(dog('k-pippa').id);
+    const snap = await buildSnapshot(env, site.id);
+    return { snap, card: dogCard(snap, by(snap, 'Pippa')), ...renderPage(snap, { path: '/dogs/pippa/pedigree', origin: 'https://x', today: TODAY, preview: true }) };
+  };
+  const boxes = (html) => html.match(/<button[^>]*class="ped-box/g).length;
+  // All four generations and two of the fifth: four are drawn.
+  let r = await draw([...places(4), 'sire.sire.sire.sire.sire', 'sire.sire.sire.sire.dam']);
+  assert.match(r.html, /class="ped gens-4"/);
+  assert.match(r.html, /Show one more generation/);
+  assert.equal(boxes(r.html), 31, 'the dog and its 30 ancestors');
+  assert.doesNotMatch(r.html, /At (?:sire\.){4}|Unknown/);
+  // All five.
+  r = await draw(places(5));
+  assert.match(r.html, /class="ped gens-5"/);
+  assert.equal(boxes(r.html), 63);
+  // One grandparent missing: the parents, whatever is known further back.
+  r = await draw(places(4).filter((p) => p !== 'dam.dam'));
+  assert.match(r.html, /class="ped gens-1"/);
+  assert.equal(boxes(r.html), 3);
+  // One parent alone: no page and no link, though tags and conditions still know the line.
+  r = await draw(places(3).filter((p) => p.startsWith('sire')));
+  assert.equal(r.status, 404);
+  assert.doesNotMatch(r.card, /\/pedigree"/);
+  assert.equal(pedigreeOf(by(r.snap, 'Pippa'), recordCtx(r.snap, TODAY)).length, 7);
+});
+
 test('five generations on its pedigree page, four elsewhere; a titled dog is highlighted, with a key', async () => {
   const { send, env, site, dog } = await linkedSite();
-  const line = ['sire', 'sire.sire', 'sire.sire.sire', 'sire.sire.sire.dam', 'sire.sire.sire.dam.sire'];
-  const sent = (titled) => ({ ...PIPPA, dam_id: null, sire_id: 'k-0', ancestors: line.map((path, i) => ({ id: `k-${i}`, path, call_name: `Gen${i + 1}`, titles: titled === i + 1 ? ['CH'] : [] })) });
+  // Every dog of five generations; the sire line's dog of generation `titled` has a title.
+  const sent = (titled) => ({ ...PIPPA, dam_id: 'k-dam', sire_id: 'k-sire', ancestors: places(5).map((path) => ({ ...ancestorAt(path), titles: path === Array(titled).fill('sire').join('.') ? ['CH'] : [] })) });
   const pippa = async () => by(await buildSnapshot(env, site.id), 'Pippa');
   const draw = async () => renderPage(await buildSnapshot(env, site.id), { path: '/dogs/pippa/pedigree', origin: 'https://x', today: TODAY, preview: true }).html;
   await send([sent(5)]);
-  assert.equal((await pippa()).ancestors.length, 4, 'the fifth only where a pedigree page draws it');
+  assert.equal((await pippa()).ancestors.length, 30, 'the fifth only where a pedigree page draws it');
   env.DB.raw.prepare('UPDATE dogs SET show_pedigree = 1 WHERE id = ?').run(dog('k-pippa').id);
   const snap = await buildSnapshot(env, site.id);
-  assert.equal(pedigreeOf(by(snap, 'Pippa'), recordCtx(snap, TODAY)).length, 4, 'conditions still go four back');
+  assert.equal(pedigreeOf(by(snap, 'Pippa'), recordCtx(snap, TODAY)).length, 30, 'conditions still go four back');
   let html = await draw();
   assert.match(html, /class="ped gens-5"/);
-  assert.match(html, /<li class="g5"><button[^>]*class="ped-box sire titled"[^>]*><b>Gen5</);
+  assert.match(html, /<li class="g5"><button[^>]*class="ped-box sire titled"[^>]*><b>At sire\.sire\.sire\.sire\.sire</);
   assert.equal(html.match(/ titled"/g).length, 1);
   assert.match(html, /Show two more generations/);
   // A phone hides the fifth until the tap, so its key waits too.

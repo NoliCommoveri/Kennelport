@@ -3853,3 +3853,12 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
 
 - KennelOS's pedigree import now keeps a registry by name (Kinoloski Savez Republike Srbije, not KSS), longer than the 30
   letters taken here. `registry` is up to 80 on a dog, puppy and ancestor; new section `registry_names` says so. No migration.
+
+## 2027-01-01: Pedigree pages show whole generations only
+
+- Asked for by the owner: two dogs of a fifth generation, beside a full fourth, looked like missing information. The chart stops at
+  the last generation with every dog known (`fullGenerations`, `render/pages/pedigree.js`). KennelOS still sends all it has, and
+  conditions, tags and Origin still use it all; a generation shows by itself once it's filled in.
+- A dog with one parent known has no pedigree page or link. In the dog editor, **Show its pedigree** appears once both are there.
+- Wording changed: `ed.pedigree_needs` ("a sire and dam"), and the switch's hint in `manage/forms.js`.
+- No migration. `public/_kp/m/editor.js` changed: `APP_VERSION` 24 → 25 (the owner). `.ped-box.none` in `site.css` is now unused.

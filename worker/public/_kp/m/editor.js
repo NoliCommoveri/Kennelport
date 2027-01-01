@@ -193,8 +193,8 @@ function parentPart(tone, r) {
 
 // Lines that follow the typing.
 const LIVE = {
-  // Show its pedigree, once it has a parent.
-  ped: (r) => (parentOf(r, 'sire')?.name || parentOf(r, 'dam')?.name ? `<div class="swlist">${sw('pedShow')}</div>` : says(esc(t('pedigree_needs')))),
+  // Show its pedigree, once it has both parents (the site draws whole generations only).
+  ped: (r) => (parentOf(r, 'sire')?.name && parentOf(r, 'dam')?.name ? `<div class="swlist">${sw('pedShow')}</div>` : says(esc(t('pedigree_needs')))),
   origin: (d) => {
     const c = d.country.trim(), x = originTag(d), word = C().origin.foreign;
     if (d.from === 'here') return x ? says(tb('origin_reads', { what: x })) : '';

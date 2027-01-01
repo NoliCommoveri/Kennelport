@@ -1,6 +1,7 @@
 // A dog's pedigree page, /dogs/<dog>/pedigree (docs/plans/done/pedigree-page.md; its look:
 // docs/reference/pedigree-mockup.html). Only for a dog with Show its pedigree on
-// (dogs.show_pedigree) and a parent known. The dog, then a column a generation, sire over
+// (dogs.show_pedigree) and both parents known. Only whole generations are drawn: a few
+// dogs of the next one back read as missing information (the owner, 2027-01-01). The dog, then a column a generation, sire over
 // dam, drawn as nested lists and lines in CSS (site.css "Pedigree"). Each box opens the
 // pop-up with what its <template> holds (site.js "A pedigree"); a phone shows three
 // generations, and the fourth and fifth on a tap. A dog with a title is highlighted, with
@@ -10,7 +11,14 @@ import { attr, label, pagePath, sexWord, snapCtx, word } from '../parts.js';
 import { PEDIGREE_GENERATIONS, pedigreeOf } from '../../content/fields.js';
 import { isChampionship } from '../../content/champions.js';
 
-export const hasPedigree = (snap, d) => Boolean(d.show_pedigree) && pedigreeOf(d, snapCtx(snap), 1).length > 0;
+// How many generations back every dog is known: both parents, then all four grandparents…
+// Stops at the first with one missing.
+export function fullGenerations(rows) {
+  let g = 0;
+  while (rows.filter((r) => r.path.length === g + 1).length === 2 ** (g + 1)) g++;
+  return g;
+}
+export const hasPedigree = (snap, d) => Boolean(d.show_pedigree) && fullGenerations(pedigreeOf(d, snapCtx(snap), 1)) > 0;
 export const pedigreePath = (d) => `/dogs/${d.slug}/pedigree`;
 // The link on a card and a dog's page; '' for a dog with none to show.
 export const pedigreeLink = (snap, d, cls = 'more') => (hasPedigree(snap, d)
@@ -41,15 +49,14 @@ function box(a, cls) {
 export function pedigreePage(snap, ctx, slug) {
   const d = snap.dogs.find((x) => x.slug === slug);
   if (!d || !hasPedigree(snap, d)) return null;
-  const rows = pedigreeOf(d, snapCtx(snap), PEDIGREE_GENERATIONS);
+  const known = pedigreeOf(d, snapCtx(snap), PEDIGREE_GENERATIONS);
+  const deep = fullGenerations(known);
+  const rows = known.filter((r) => r.path.length <= deep);
   const at = new Map(rows.map((r) => [r.path.join('.'), r]));
-  const deep = Math.max(...rows.map((r) => r.path.length));
-  // A dog known has both its parents drawn, Unknown where one is; nothing past Unknown.
   const self = { ...d, dog: d, titles: d.title_rows?.length ? d.title_rows.map((t) => t.abbr) : String(d.titles ?? '').split(/[\s,;/]+/).filter(Boolean) };
   const node = (path) => {
     const role = path.at(-1);
     const a = path.length ? at.get(path.join('.')) : self;
-    if (!a) return `<li class="g${path.length}"><span class="ped-box none">Unknown</span></li>`;
     const sex = role ? (role === 'sire' ? 'male' : 'female') : d.sex;
     return `<li class="g${path.length}">${box({ ...a, sex }, sex === 'female' ? 'dam' : 'sire')}${path.length < deep ? `<ul>${node([...path, 'sire'])}${node([...path, 'dam'])}</ul>` : ''}</li>`;
   };
