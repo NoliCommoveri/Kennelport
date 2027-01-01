@@ -87,6 +87,9 @@ export const DOG_FIELDS = {
   // forms name them by id (records.js).
   co_owned: BOOL,
   lives_away: BOOL,
+  // Hers, but not home yet (migration 0053): still with its breeder or a trainer. In none
+  // of the Dogs page's groups; a Dog cards block asks for it by Lives.
+  not_home: BOOL,
   lives_with: S(80),
   co_owned_with: { type: 'list', max: PARTNERS_PER_DOG, itemMax: 80 },
   // An outside dog (migration 0029): another kennel's, like a stud she bred to.
@@ -112,6 +115,9 @@ export const DOG_FIELDS = {
   import_descended_off: BOOL,
   // Hers: leave this dog out of Champion-descended, likewise.
   champion_descended_off: BOOL,
+  // Its pedigree page on, and its registration number, shown only there (migration 0053).
+  show_pedigree: BOOL,
+  registration_number: S(40),
 };
 
 // A partner kennel (docs/plans/done/co-owned-dogs.md): one her co-owned dogs are shared

@@ -1,10 +1,10 @@
 // Origin and lineage (docs/plans/kennelos-contract.md C4, C7, step 6): KennelOS's
 // origin and lineage sections land on a dog; import and import-descended as fields and
-// as the Origin item; the Pedigree part of a dog's page; her Pedigree card's Make a dog
+// as the Origin item; a dog's pedigree page; her Pedigree card's Make a dog
 // record for a KennelOS ancestor known by name.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { editorOf, pedigreeWith } from './helpers/editor.js';
+import { editorOf, pedigreeWith, saveEditor } from './helpers/editor.js';
 import { makeEnv, call, addSite } from './helpers/env.js';
 
 const { importContent } = await import('../src/content/io.js');
@@ -14,7 +14,7 @@ const { buildSnapshot, forgetSnapshots } = await import('../src/publish.js');
 const { loadBuild, saveBuild } = await import('../src/content/rules.js');
 const { withProfile, cleanProfile, cleanBlock, SHOW_DEFAULT } = await import('../src/content/blocks.js');
 const { blockRows, dogCard, recordCtx, originText } = await import('../src/render/parts.js');
-const { renderPage } = await import('../src/render/index.js');
+const { renderPage, sitePaths } = await import('../src/render/index.js');
 const { pedigreeOf, matches } = await import('../src/content/fields.js');
 
 const M = 'manage.kennelport.com';
@@ -142,19 +142,41 @@ test('import and import-descended: fields, the owner\'s generations, her switch,
   assert.ok(matches('litter', { dam_id: by(snap, 'Pippa').id, sire_id: by(snap, 'Atlas').id, puppies: [] }, [{ field: 'a_parent.import', op: 'yes' }], rc));
 });
 
-test('the Pedigree part of a dog\'s page: off by default; a generation at a time, linked where on the site', async () => {
-  const { send, env, site } = await linkedSite();
-  await send([PIPPA, ATLAS, CLOVER]);
-  const page = async () => renderPage(await buildSnapshot(env, site.id), { path: '/dogs/pippa', origin: 'https://x', today: TODAY, preview: true }).html;
-  assert.doesNotMatch(await page(), /Grandparents/);
-  const pr = cleanProfile('dog', null);
-  pr.parts.below.push('pedigree');
-  await saveBuild(env, site.id, withProfile(await loadBuild(env, site.id), 'dog', pr));
-  const html = await page();
-  assert.match(html, /<span class="eyebrow">Pedigree<\/span>/);
-  assert.match(html, /<span class="eyebrow">Parents<\/span><ul class="tests"><li><span>Sire<\/span><span>CH <a href="\/dogs\/atlas">Atlas<\/a><\/span><\/li><li><span>Dam<\/span><span><a href="\/dogs\/clover">Clover<\/a><\/span><\/li><\/ul>/);
-  assert.match(html, /<span class="eyebrow">Grandparents<\/span><ul class="tests"><li><span>Sire&#39;s sire<\/span><span>HCH Duna<\/span><\/li>/);
+const by = (snap, name) => snap.dogs.find((d) => d.call_name === name);
+test('its pedigree page: on dog by dog; each ancestor opens a card, See profile only for a dog on the site', async () => {
+  const { send, env, site, dog } = await linkedSite();
+  const withReg = structuredClone(PIPPA);
+  const duna = withReg.ancestors.find((a) => a.id === 'k-duna');
+  Object.assign(duna, { registry: 'MEOE', registration_number: 'MET 12/345' });
+  await send([withReg, { ...ATLAS, registration_number: 'NP111' }, CLOVER]);
+  const at = async (path) => renderPage(await buildSnapshot(env, site.id), { path, origin: 'https://x', today: TODAY, preview: true });
+  const link = /href="\/dogs\/pippa\/pedigree"/;
+  // Off to start: no page, no link, even with a layout that asked for the old part.
+  const pr = cleanProfile('dog', { ...cleanProfile('dog', null), parts: { ...cleanProfile('dog', null).parts, below: ['pedigree', 'litters'] } });
+  assert.equal(pr.parts.below.includes('pedigree'), false);
+  assert.equal((await at('/dogs/pippa/pedigree')).status, 404);
+  assert.doesNotMatch((await at('/dogs/pippa')).html, link);
+  env.DB.raw.prepare('UPDATE dogs SET show_pedigree = 1 WHERE id = ?').run(dog('k-pippa').id);
+  const snap = await buildSnapshot(env, site.id);
+  assert.match((await at('/dogs/pippa')).html, link);
+  assert.match(dogCard(snap, by(snap, 'Pippa')), link);
+  assert.doesNotMatch(dogCard(snap, by(snap, 'Atlas')), /pedigree/);
+  assert.ok(sitePaths(snap, { today: TODAY }).includes('/dogs/pippa/pedigree'));
+  const { status, html } = await at('/dogs/pippa/pedigree');
+  assert.equal(status, 200);
+  const card = (name) => html.match(new RegExp(`<b>${name}</b>.*?<template>([\\s\\S]*?)</template>`))[1];
+  // Atlas is on the site; Duna is known from the pedigree only, with his registration.
+  assert.match(card('Atlas'), /<dt>Sex<\/dt><dd>Male<\/dd>[\s\S]*<dt>Registration #<\/dt><dd>NP111<\/dd>[\s\S]*href="\/dogs\/atlas">See profile/);
+  assert.match(card('Duna'), /<dt>Registry<\/dt><dd>MEOE<\/dd><dt>Registration #<\/dt><dd>MET 12\/345<\/dd>/);
+  assert.doesNotMatch(card('Duna'), /See profile/);
+  assert.match(html, /<span class="ped-box none">Unknown<\/span>/);
   assert.doesNotMatch(html, /k-duna/, 'KennelOS ids stay off the site');
+  // A number is on no other page.
+  for (const p of ['/dogs', '/dogs/atlas', '/dogs/pippa']) assert.doesNotMatch((await at(p)).html, /NP111|MET 12/);
+  // No parent known: nothing to show.
+  env.DB.raw.prepare('UPDATE dogs SET show_pedigree = 1 WHERE id = ?').run(dog('k-clover').id);
+  const c = await buildSnapshot(env, site.id);
+  if (!pedigreeOf(by(c, 'Clover'), recordCtx(c, TODAY)).length) assert.equal((await at('/dogs/clover/pedigree')).status, 404);
 });
 
 test('her records\' pedigree, with no KennelOS: the same part, from her dogs\' sire and dam', async () => {
@@ -170,6 +192,20 @@ test('her records\' pedigree, with no KennelOS: the same part, from her dogs\' s
   const rows = pedigreeOf(ziva, recordCtx(snap, TODAY));
   assert.deepEqual(rows.map((r) => [r.path.join('.'), r.call_name.replace(/\*$/, ''), Boolean(r.dog)]), [['sire', 'Boone', true], ['dam', 'Willow', true]]);
   assert.equal(originText(snap, ziva), 'Import Ancestry • Romania');
+});
+
+test('Show its pedigree and the registration number, on the dog\'s screen', async () => {
+  const { send, get, post, dog } = await linkedSite();
+  await send([{ ...PIPPA, registration_number: 'NP222' }, ATLAS, CLOVER]);
+  const d = dog('k-pippa');
+  assert.equal(d.registration_number, 'NP222');
+  assert.match(await get(`/dogs/${d.id}`), /Show its pedigree/);
+  const res = await saveEditor(get, post, `/dogs/${d.id}`, { pedShow: true });
+  assert.equal(res.error, undefined, JSON.stringify(res).slice(0, 200));
+  assert.equal(dog('k-pippa').show_pedigree, 1);
+  // KennelOS's next update leaves the switch alone, and an older one the number.
+  await send([{ ...PIPPA, color: 'Red' }, ATLAS, CLOVER]);
+  assert.deepEqual([dog('k-pippa').show_pedigree, dog('k-pippa').registration_number], [1, 'NP222']);
 });
 
 test('her pedigree card: KennelOS\'s ancestors, and Make a dog record for one known by name', async () => {

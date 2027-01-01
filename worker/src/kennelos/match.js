@@ -10,17 +10,17 @@ import { litterClockStatements } from './clock.js';
 export class MatchError extends Error {}
 
 const WORDS = {
-  call_name: 'call name', registered_name: 'registered name', registry: 'registry', sex: 'sex', date_of_birth: 'born', color: 'colour',
+  call_name: 'call name', registered_name: 'registered name', registry: 'registry', registration_number: 'registration number', sex: 'sex', date_of_birth: 'born', color: 'colour',
   status: 'where they show', upcoming: 'up and coming', for_sale: 'looking for a home', died_on: 'date of death', titles: 'titles',
   stage: 'stage', dam_id: 'dam', sire_id: 'sire', dam_name: 'dam\'s name', sire_name: 'sire\'s name', born_on: 'born',
   ready_on: 'going home', deposits_on: 'deposits open', expected_label: 'expected',
   price_female: 'price for a girl', price_male: 'price for a boy', full_reg_female: 'full registration, girl', full_reg_male: 'full registration, boy',
   deposit_female: 'deposit for a girl', deposit_male: 'deposit for a boy',
-  breed: 'breed', owner_name: 'owned by', owner_url: 'owner\'s website',
+  breed: 'breed', not_home: 'not home yet', owner_name: 'owned by', owner_url: 'owner\'s website',
 };
 const VALUE_WORDS = {
   sex: { female: 'female', male: 'male' }, status: { active: 'at home', retired: 'retired', remembered: 'in memory' },
-  stage: { planned: 'planned', current: 'born', past: 'past' }, upcoming: { 0: 'no', 1: 'yes' }, for_sale: { 0: 'no', 1: 'yes' },
+  stage: { planned: 'planned', current: 'born', past: 'past' }, upcoming: { 0: 'no', 1: 'yes' }, for_sale: { 0: 'no', 1: 'yes' }, not_home: { 0: 'no', 1: 'yes' },
 };
 
 export async function pendingMatches(env, siteId) {

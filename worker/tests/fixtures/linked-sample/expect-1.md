@@ -2,7 +2,7 @@
 
 Checked by `tests/linked-sample.test.js`:
 
-- 11 dogs (Moose*, an outside dog, among them) and 11 pups from KennelOS; 3 partner kennels.
+- 12 dogs (Moose*, an outside dog, among them) and 11 pups from KennelOS; 3 partner kennels.
 - Topaz* (`undecided`) is stored as Still deciding (`coming_soon`).
 - Pippa* (`puppy`) is up and coming; Ginger* (`deceased`) is in memory; Bishop* lives away.
 - The family feed is taken.

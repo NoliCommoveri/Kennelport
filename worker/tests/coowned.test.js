@@ -13,6 +13,7 @@ const { inviteToSite } = await import('../src/auth.js');
 const { forgetSnapshots } = await import('../src/publish.js');
 const { saveRecord, getRecord, coOwnedRules, KINDS } = await import('../src/content/records.js');
 const { savePhoto } = await import('../src/photos.js');
+const { newBlock } = await import('../src/content/blocks.js');
 
 const M = 'manage.kennelport.com';
 const API = 'api.kennelport.com';
@@ -264,4 +265,44 @@ test('the import document: partner kennels and dogs name each other by name, and
   await importContent(b.env, b.site.id, { partners: [] });
   assert.equal(b.row('SELECT COUNT(*) AS n FROM partner_kennels WHERE site_id = ?', b.site.id).n, 0);
   assert.equal(b.row('SELECT lives_with_kennel_id FROM dogs WHERE id = ?', willow).lives_with_kennel_id, null);
+});
+
+test('KennelOS: a dog not home yet is in none of the Dogs page\'s groups, and a Dog cards block finds it by Lives', async () => {
+  const { residence, siteValues } = await import('../src/content/fields.js');
+  const { dogGroups, dogsFor } = await import('../src/render/parts.js');
+  const { buildSnapshot } = await import('../src/publish.js');
+  const b = await breeder();
+  const token = await linked(b);
+  const send = async (dogs) => api(b.env, '/v1/bundle', { body: bundle({ partner_kennels: [], dogs }), token });
+  assert.equal((await send([
+    DOG('p1', 'Pepper', { status: 'puppy', not_home_yet: true }), DOG('p2', 'Poppy', { status: 'puppy', not_home_yet: false }),
+    DOG('a1', 'Astra', { not_home_yet: true }), DOG('c1', 'Cora', { co_owned: true, lives_away: true, not_home_yet: true }),
+  ])).status, 200);
+  await b.post('/publish');
+  const page = await b.page('/dogs');
+  for (const n of ['Pepper', 'Astra', 'Cora']) assert.doesNotMatch(page, new RegExp(n), n);
+  assert.match(section(page, 'up-and-coming'), /Poppy/);
+  assert.match(await b.page('/dogs/pepper'), /Pepper/, 'its own page stays');
+
+  const snap = await buildSnapshot(b.env, b.site.id);
+  const names = (list) => list.map((d) => d.call_name).sort();
+  const away = ['Astra', 'Cora', 'Pepper'];
+  assert.deepEqual(names(snap.dogs.filter((d) => residence(d) === 'not_home')), away);
+  assert.equal(siteValues('dog', 'residence', snap.dogs).not_home, 'Not home yet', 'a tick under Lives in the block\'s filters');
+  assert.deepEqual(names(dogsFor(snap, { ...newBlock('dogs', 'soon'), where: [{ field: 'residence', op: 'one_of', value: ['not_home'] }] })), away);
+  assert.deepEqual(names(dogsFor(snap, { ...newBlock('dogs', 'x') })).filter((n) => away.includes(n)), [], 'a new block leaves them out');
+  assert.deepEqual(names(Object.values(dogGroups(snap)).flat()).filter((n) => away.includes(n)), []);
+
+  // Her own save of its page on the website leaves it as it was; the editor says where it is.
+  const row = b.row("SELECT * FROM dogs WHERE kennelos_id = 'p1'");
+  await saveDog(b, row.id, { bio: 'Showing in the spring.' });
+  assert.equal(b.row("SELECT not_home FROM dogs WHERE kennelos_id = 'p1'").not_home, 1);
+  assert.equal(editorOf(await (await b.get(`/dogs/${row.id}`)).text()).rec.notHome, true);
+
+  // An older KennelOS leaves it be; home, it joins Up and coming.
+  await send([DOG('p1', 'Pepper', { status: 'puppy' })]);
+  assert.equal(b.row("SELECT not_home FROM dogs WHERE kennelos_id = 'p1'").not_home, 1);
+  await send([DOG('p1', 'Pepper', { status: 'puppy', not_home_yet: false })]);
+  await b.post('/publish');
+  assert.match(section(await b.page('/dogs'), 'up-and-coming'), /Pepper/);
 });

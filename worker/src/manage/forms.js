@@ -53,6 +53,8 @@ export const LABELS = {
     breed: ['Breed', null],
     import_descended_off: ['Never call it import-descended', null],
     champion_descended_off: ['Never call it champion-descended', null],
+    show_pedigree: ['Show its pedigree', 'A Pedigree link on its card and its page. Visitors click any ancestor for its titles and registration.'],
+    registration_number: ['Registration number', 'Shows in pedigrees.'],
     co_owned_heading: ['Co-owned section heading', 'Leave empty for "Shared with friends". The section lists co-owned dogs living with a co-owner.'],
     co_owned_lede: ['Line under the Co-owned heading', 'Leave empty for "Dogs we co-own, living with partner kennels."'],
   },

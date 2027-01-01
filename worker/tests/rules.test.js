@@ -232,7 +232,7 @@ test('how KennelOS data lands follows the site\'s settings, for new records', as
   again.dogs.find((d) => d.id === 'dog-pippa').disposition = 'available';
   assert.equal((await call(env, API, '/v1/bundle', { method: 'POST', body: JSON.stringify(again), headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` } })).status, 200);
   assert.equal(row("SELECT hidden_by_kennelos FROM dogs WHERE site_id = ? AND kennelos_id = 'dog-pippa'").hidden_by_kennelos, 1);
-  assert.equal(row("SELECT COUNT(*) AS n FROM dogs WHERE site_id = ? AND health_display = 'all'").n, 11);
+  assert.equal(row("SELECT COUNT(*) AS n FROM dogs WHERE site_id = ? AND health_display = 'all'").n, 12);
   assert.equal(row("SELECT COUNT(*) AS n FROM health_results WHERE site_id = ? AND show = 0").n, 0, 'all results shown, not-normal ones too');
   const gem = row("SELECT * FROM litters WHERE site_id = ? AND kennelos_id = 'lit-a'");
   assert.deepEqual([gem.show_placed, gem.show_prices], [0, 0]);

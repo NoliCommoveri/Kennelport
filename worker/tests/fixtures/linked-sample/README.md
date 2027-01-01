@@ -25,6 +25,7 @@ a field or value the sample doesn't use. Add it to the step-1 files.
 - Atlas*: the main sire, two titles.
 - Bishop*: co-owned, living with Ridgeview*.
 - Pippa*: a kept puppy (`puppy`, disposition `keeping`: up and coming).
+- Sage*: bought and not home yet (`not_home_yet`): in none of the Dogs page's groups.
 - Rocco*: an adult `for_sale`, a not-normal result.
 - Hazel*: `retired_breeding`.
 - Ginger*: `deceased`, with `died_on`.

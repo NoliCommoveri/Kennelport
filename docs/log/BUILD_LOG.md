@@ -3809,3 +3809,31 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   Details lists do the same. A list with no pair at all stays one per line.
 - Checked in a browser on sample cards at 390px. No migration. Template files changed
   (`site.js`, `site.css`): `ASSET_VERSION` 36 → 37 (the owner's yes).
+
+## 2027-01-01: Dogs not home yet, by Lives
+
+- A dog she has bought that is still with its breeder, a trainer or a handler (KennelOS's Lives
+  with, Not home yet) comes as `not_home_yet` in a new bundle section, `not_home`. It's in none
+  of the Dogs page's own groups: not her girls and boys, Up and coming, Looking for a home or
+  Co-owned. Its own page and its litters are as before.
+- **Lives** has a new value, **Not home yet**, in the conditions, order and groups of Dog cards
+  (the owner: a filter for a block of their own, no built-in section). New blocks and Home's
+  default ask for With me, so they leave these dogs out. An old block whose filters kept every
+  place keeps them too.
+- KennelOS's to set: no form asks for it, and a save on the website leaves it as it was. The dog
+  editor's line on where a dog shows says it isn't home yet (`ed.place_not_home`).
+- Migration 0053 adds `dogs.not_home` (additive). The linked sample has one, Sage*.
+- `public/_kp/m/editor.js` changed (that one line).
+
+## 2027-01-01: A dog's pedigree page
+
+- `/dogs/<dog>/pedigree` (`render/pages/pedigree.js`): the dog and up to four generations as KennelOS draws them, in the
+  page's width with no sideways scrolling; on a phone three generations, the fourth on a tap. Each ancestor opens a card:
+  sex, titles, country of origin, registry, registration number, and See profile for a dog on the site.
+- **Show its pedigree**, on the dog's Parents tile, off to start. The link is beside View profile on its card and beside
+  Share on its page. A Registration number field too, KennelOS's where linked.
+- The dog profile's old Pedigree part (lists) is gone, with its four words; a layout that had it drops it.
+- Bundle section `registration_numbers`. Migration 0053 (not yet merged) also adds `dogs.show_pedigree` and
+  `dogs.registration_number`. The linked sample sends numbers.
+- New breeder wording: `ed.pedigree_needs`, and two labels in `manage/forms.js`. Checked in a browser (Harbor) at 320, 390,
+  900 and 1280 px, and in every scheme, light and dark. `APP_VERSION` 23 → 24, `ASSET_VERSION` 37 → 38 (the owner).

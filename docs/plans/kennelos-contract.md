@@ -250,6 +250,8 @@ rule that gives today's result by default.
 | C9 | `waitlist_facts` | Her waitlist's settings as values: `online_form`, `has_fee`, `fee_due_days`, `respond_days`, `max_passes` | The steps' and the fee card's wording become templates in `rules.words` with those values filled in; today's sentences are the defaults. `steps` and `payment` are still taken when the section is absent. **Modified (2026-11-13):** a step's wording only starts it: once on her site its heading, body and place are hers, so a template fills only a new step |
 | — | `bag_items` | Her go-home bag's items for the family portal: `[{ id, name, cost (dollars, 12.5), expense?, origin?, product_id? (a `products` id) }]`. Built 2026-11-21 | KennelPort's go-home bag ([`portal-go-home-bag.md`](done/portal-go-home-bag.md) 4a): name, cost, expense, origin and program are KennelOS's; her on/off, order and button words stay hers; one not sent again is hidden. What went home comes back in the family feed's facts (4b) |
 | — | `outside_dogs` | A dog that isn't hers (External, Leased in), not archived, while it is the sire or dam of a litter or pairing she shows, as her own dogs go, with `outside: true` and `owner_name`, `owner_url` (its kennel, only when she ticked Name this kennel on my website). Built 2026-12-30 | An outside dog, KennelOS's to change: linked as the litter's parent, with its own page, in none of her groups, off the site when KennelOS stops sending it. One she added by hand is offered as a match. `kennelos_origin` marks it (4) and its owner (8) |
+| — | `not_home` | A dog of hers that isn't home yet (KennelOS's Lives with, Not home yet): `not_home_yet`, yes or no; never who has it or when it's expected | `dogs.not_home`; **Lives** = Not home yet |
+| — | `registration_numbers` | `registration_number` on a dog; `registry` and `registration_number` on each C7 ancestor, other people's dogs included (the owner, 2027-01-01) | `dogs.registration_number`, `dogs.ancestors`; shown only on a pedigree page (`done/pedigree-page.md`) |
 
 Left as they are: a heat's month only; which records are sent (her Show on website
 marks, and the outside dogs that go with them); prices only with Use my KennelOS prices.
@@ -297,7 +299,7 @@ A tag is a field like any other: a condition, a grouping, a card item.
 - Every new field is the breeder's to send: it rides the same Show on website mark, and
   KennelOS's Update website lists what will change before it sends.
 - C7 names dogs that aren't on her site, some not hers. They go by call name,
-  registered name and titles only: never an owner, a kennel she hasn't ticked, or a date
+  registered name, titles and registration (`registration_numbers`) only: never an owner, a kennel she hasn't ticked, or a date
   of birth for a dog that isn't hers.
 - The one exception is an outside dog that is a parent of a litter or pairing she shows
   (`outside_dogs`; the owner, 2026-12-30): it goes in full, date of birth and health
@@ -398,7 +400,7 @@ Each step is its own branch and merge, with at most one migration.
    `dam.`, `sire.`, `a_parent.` of each), so the import tags are the owner's tag rows
    (Part D), not a build. The owner's generations: Dogs, Import-descended (3 by default,
    `rules.dogs.import_generations`). The Origin card item (dog, light and Featured cards;
-   on none by default), its words on the owner's Dogs screen. The **Pedigree** part of a
+   on none by default), its words on the owner's Dogs screen. (Since replaced by the pedigree page, [`done/pedigree-page.md`](done/pedigree-page.md):) the **Pedigree** part of a
    dog's page (`pedigree` in the dog profile, off by default): four generations, each
    ancestor by place with its titles, linked where it is a dog on the site; from
    KennelOS's ancestors where sent, else from her records, so a hand-kept site has it

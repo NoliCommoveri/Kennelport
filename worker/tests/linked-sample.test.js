@@ -114,13 +114,14 @@ test('the sample lands on a linked site with the portal on', async () => {
   const today = new Date().toISOString().slice(0, 10);
   await send('/v1/bundle', bundle(1, today));
   // expect-1.md
-  assert.equal(row("SELECT COUNT(*) AS n FROM dogs WHERE site_id = ? AND source = 'kennelos'", site.id).n, 11);
+  assert.equal(row("SELECT COUNT(*) AS n FROM dogs WHERE site_id = ? AND source = 'kennelos'", site.id).n, 12);
   // Moose, another kennel's stud, with Wren's litter (outside_dogs).
   assert.equal(row("SELECT outside FROM dogs WHERE site_id = ? AND kennelos_id = 'dog-moose'", site.id).outside, 1);
   assert.equal(row("SELECT COUNT(*) AS n FROM puppies WHERE site_id = ? AND source = 'kennelos'", site.id).n, 11);
   assert.equal(row("SELECT COUNT(*) AS n FROM partner_kennels WHERE site_id = ?", site.id).n, 3);
   assert.equal(row("SELECT status FROM puppies WHERE site_id = ? AND kennelos_id = 'dog-topaz'", site.id).status, 'coming_soon');
   assert.equal(row("SELECT status, upcoming FROM dogs WHERE site_id = ? AND kennelos_id = 'dog-pippa'", site.id).upcoming, 1);
+  assert.equal(row("SELECT not_home FROM dogs WHERE site_id = ? AND kennelos_id = 'dog-sage'", site.id).not_home, 1);
   assert.equal(row("SELECT status FROM dogs WHERE site_id = ? AND kennelos_id = 'dog-ginger'", site.id).status, 'remembered');
   assert.equal(row("SELECT lives_away FROM dogs WHERE site_id = ? AND kennelos_id = 'dog-bishop'", site.id).lives_away, 1);
   await send('/v1/portal', feed(1, today));

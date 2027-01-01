@@ -889,3 +889,62 @@ a.zoom:hover .zoom-ic { background: rgba(0, 0, 0, .75); }
 .own-cards.a-center .own-card .tags, .own-cards.a-center .own-card .go { justify-content: center; }
 .own-cards.a-right .own-card > .body { justify-items: end; text-align: right; }
 .own-cards.a-right .own-card .tags, .own-cards.a-right .own-card .go { justify-content: flex-end; }
+
+/* Pedigree (render/pages/pedigree.js; docs/reference/pedigree-mockup.html): nested lists,
+   a column a generation, each as wide as the page has room for. */
+.mores { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.back .mores { margin-top: auto; }
+.back .mores .more { margin-top: 0; }
+.ped-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.ped-acts .share-row { margin-top: 0; }
+.ped-head { margin-bottom: 22px; }
+.ped-head h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.ped-head .reg { color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+.ped-wrap { container-type: inline-size; overflow-x: auto; }
+.ped { --cols: 5; --gap: 22px; --row: 40px; --col: min(240px, calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols))); margin: 0 auto; padding: 0; list-style: none; width: max-content; }
+.ped.gens-1 { --cols: 2; }
+.ped.gens-2 { --cols: 3; }
+.ped.gens-3 { --cols: 4; }
+.ped ul { margin: 0; padding: 0 0 0 var(--gap); list-style: none; position: relative; }
+.ped li { display: flex; align-items: center; position: relative; padding-block: 2px; }
+.ped .g3, .ped .g4 { padding-block: 1.5px; }
+.ped-box { width: var(--col); min-height: var(--row); display: grid; align-content: center; text-align: left; padding: 3px 9px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); font: .8rem/1.2 var(--f-body); }
+button.ped-box { cursor: pointer; }
+button.ped-box:hover { border-color: var(--accent); }
+.ped-box.dam, button.ped-box.dam:hover { border-left-color: var(--brass); }
+.ped-box b, .ped-box span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ped-box span { color: var(--muted); font-size: .7rem; font-style: italic; }
+.ped-box.none { color: var(--muted); border: 1px dashed var(--line); }
+.ped .g4 .ped-box { min-height: 27px; }
+.ped .g4 .ped-box span { display: none; }
+.ped ul > li::before { content: ""; position: absolute; left: calc(var(--gap) / -2); width: calc(var(--gap) / 2); top: 50%; border-top: 1.5px solid var(--line); }
+.ped ul > li::after { content: ""; position: absolute; left: calc(var(--gap) / -2); height: 50%; border-left: 1.5px solid var(--line); }
+.ped ul > li:first-child::after { top: 50%; }
+.ped ul > li:last-child::after { bottom: 50%; }
+.ped li > ul::before { content: ""; position: absolute; left: 0; top: 50%; width: calc(var(--gap) / 2); border-top: 1.5px solid var(--line); }
+.ped-more { display: none; }
+@media (max-width: 1100px) { .ped { --gap: 14px; } }
+@media (max-width: 700px) {
+  /* The dog is the heading; three generations fill the width, the fourth on a tap. */
+  .ped { --gap: 12px; --row: 44px; }
+  .ped.gens-1 { --cols: 1; }
+  .ped.gens-2 { --cols: 2; }
+  .ped.gens-3, .ped.gens-4 { --cols: 3; }
+  .ped .g0 > .ped-box, .ped:not(.all) .g3 > ul { display: none; }
+  .ped .g0 > ul { padding-left: 0; }
+  .ped .g0 > ul::before, .ped .g1::before, .ped .g1::after { display: none; }
+  .ped-box { padding: 3px 7px; }
+  .ped-box span { display: none; }
+  .ped-box b { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .ped .g4 .ped-box { min-height: 44px; }
+  .ped-more { display: block; text-align: center; margin-top: 18px; }
+  .ped-more[hidden] { display: none; }
+}
+dialog.ped-card { border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: var(--r); background: var(--surface); color: var(--ink); padding: 22px; width: min(92vw, 380px); max-height: 90dvh; overflow-y: auto; box-shadow: var(--shadow); }
+dialog.ped-card::backdrop { background: rgba(0, 0, 0, .6); }
+.ped-card h3 { padding-right: 34px; overflow-wrap: anywhere; }
+.ped-card .reg { color: var(--muted); font-style: italic; margin-top: 2px; overflow-wrap: anywhere; }
+.ped-card .kv { margin-top: 14px; }
+.ped-card .kv dd { overflow-wrap: anywhere; }
+.ped-card .btn { width: 100%; margin-top: 18px; }
+.ped-card .x { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; background: none; border: 0; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer; }

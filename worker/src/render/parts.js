@@ -3,6 +3,7 @@
 import { SHOW_DEFAULT, isCustom, hersOn, BLOCK_TYPES, defaultMenu, MENU_PLACES, PAGE_DEFAULTS, recordsOf, pageBlocks, DOGS_ALL } from '../content/blocks.js';
 import { shownBreed } from '../content/breeds.js';
 import { dogFlags, originTag } from './flags.js';
+import { pedigreeLink } from './pages/pedigree.js';
 import { BLOCK_KIND, matches, ordered, grouped, GENERATIONS, tagsOf, originOf, outsideAsked, isOutside } from '../content/fields.js';
 import { applyPicks } from '../content/picks.js';
 import { escapeHtml as esc } from '../lib/html.js';
@@ -465,12 +466,13 @@ export function litterPriceRows(snap, l) {
 export function dogGroups(snap) {
   // An outside dog (another kennel's) is in none of her groups, only `outside`.
   const active = snap.dogs.filter((d) => d.status === 'active' && !d.outside);
-  const home = active.filter((d) => !d.lives_away);
+  // A dog not home yet is in none of them either: a Dog cards block of its own asks for it.
+  const home = active.filter((d) => !d.lives_away && !d.not_home);
   return {
     breeding: home.filter((d) => !d.upcoming && !d.for_sale),
     upcoming: home.filter((d) => d.upcoming && !d.for_sale),
     for_sale: home.filter((d) => d.for_sale),
-    away: active.filter((d) => d.lives_away),
+    away: active.filter((d) => d.lives_away && !d.not_home),
     outside: snap.dogs.filter((d) => d.status === 'active' && d.outside),
   };
 }
@@ -667,7 +669,11 @@ function dogItems(snap, d, { sale = null, link = true } = {}) {
     tests,
     bio: () => (d.bio ? `<p class="bio">${esc(d.bio)}</p>` : ''),
     ask: () => (sale ? `${sale.price ? `<p class="small">${esc(sale.price)}</p>` : ''}<a class="more" href="${attr(sale.ask)}">${esc(word(snap, 'ask_dog', { name: d.call_name }))}</a>` : ''),
-    profile: () => `<a class="more" href="/dogs/${attr(d.slug)}">View profile</a>`,
+    // With its pedigree's link beside it, for a dog that shows one.
+    profile: () => {
+      const a = `<a class="more" href="/dogs/${attr(d.slug)}">View profile</a>`, ped = pedigreeLink(snap, d);
+      return ped ? `<span class="mores">${a}${ped}</span>` : a;
+    },
     where: () => whereLine(snap, d, link),
     tags: () => tagPills(snap, 'dog', d),
     origin: () => originRow(snap, d),

@@ -30,7 +30,7 @@ export const EDITED = { dogs: 'dog', litters: 'litter', puppies: 'pup' };
 const COLS = {
   dogs: { call: 'call_name', sex: 'sex', reg: 'registered_name', born: 'date_of_birth', color: 'color', weight: 'weight', registry: 'registry', titles: 'titles', breed: 'breed', photo: 'photo_id', bio: 'bio',
     price: 'price', coWith: 'co_owned_with_ids', livesWith: 'lives_with_kennel_id', owner: 'owner_name', ownerUrl: 'owner_url', importFrom: 'import_country', country: 'country_of_origin',
-    offImport: 'import_descended_off', offChamp: 'champion_descended_off', sireName: 'sire_name', damName: 'dam_name', healthShow: 'health_display', tags: 'tags', show: 'show_on_site', slug: 'slug' },
+    offImport: 'import_descended_off', offChamp: 'champion_descended_off', pedShow: 'show_pedigree', regNo: 'registration_number', sireName: 'sire_name', damName: 'dam_name', healthShow: 'health_display', tags: 'tags', show: 'show_on_site', slug: 'slug' },
   litters: { name: 'name', stage: 'stage', breeder: 'outside_name', breederUrl: 'outside_url', waitlist: 'outside_waitlist_url', line: 'summary', breed: 'breed', sireName: 'sire_name', damName: 'dam_name',
     born: 'born_on', ready: 'ready_on', deposits: 'deposits_on', planLabel: 'plan_label', expected: 'expected_label', goingHome: 'ready_label', priceF: 'price_female', priceM: 'price_male', fullF: 'full_reg_female', fullM: 'full_reg_male',
     depF: 'deposit_female', depM: 'deposit_male', priceNote: 'price_note', showPrices: 'show_prices', showPlaced: 'show_placed', askFull: 'ask_full_reg', tagged: 'show_puppy_photos', show: 'show_on_site', slug: 'slug' },
@@ -62,6 +62,7 @@ export function toEditor(kind, row, home = '') {
   if (kind === 'dogs') {
     out.stage = lifeStage(row);
     out.whose = row.outside ? 'other' : row.co_owned ? (row.lives_away ? 'coaway' : 'co') : row.id || 'outside' in row ? 'mine' : '';
+    out.notHome = Boolean(row.not_home);
     out.from = row.imported ? 'import' : home && row.country_of_origin && !sameCountry(row.country_of_origin, home) ? 'abroad' : 'here';
     out.healthShow ||= 'normal_only';
   }

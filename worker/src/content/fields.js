@@ -59,10 +59,10 @@ export function lifeStage(d) {
   if (d.status === 'retired' || d.status === 'remembered') return d.status;
   return d.for_sale ? 'for_sale' : d.upcoming ? 'upcoming' : 'breeding';
 }
-// Where a dog lives: with her (her own, or co-owned and living with her), with a
-// co-owner, or not hers at all (an outside dog: a stud, a featured offspring she sold).
-export const RESIDENCE = { home: 'With me', co_owner: 'With a co-owner', not_mine: 'Not my dog' };
-export const residence = (d) => (d.outside ? 'not_mine' : d.lives_away ? 'co_owner' : 'home');
+// Where a dog lives: with her (her own, or co-owned and living with her), not home yet
+// (hers, still with its breeder or a trainer), with a co-owner, or not hers at all (an outside dog: a stud, a featured offspring she sold).
+export const RESIDENCE = { home: 'With me', not_home: 'Not home yet', co_owner: 'With a co-owner', not_mine: 'Not my dog' };
+export const residence = (d) => (d.outside ? 'not_mine' : d.not_home ? 'not_home' : d.lives_away ? 'co_owner' : 'home');
 // How far back a dog's line is followed on the site (descends_from, offspring on a page).
 export const GENERATIONS = 4;
 // A pup's status as the site reads it: its status row (content/rules.js STATUS_ROWS).
@@ -124,7 +124,7 @@ export const IMPORT_GENERATIONS = 3;
 const depthOf = (a) => a.path.length;
 const titleList = (t) => (Array.isArray(t) ? t : String(t ?? '').split(/[\s,;/]+/)).map((x) => String(x).trim()).filter(Boolean);
 // One ancestor as the pedigree shows it: from a dog on the site, else by name.
-const fromDog = (path, p) => ({ path, dog: p, call_name: p.call_name, registered_name: p.registered_name ?? null, titles: titlesOf(p), imported: Boolean(p.imported), import_country: p.import_country ?? null, country_of_origin: p.country_of_origin ?? null });
+const fromDog = (path, p) => ({ path, dog: p, call_name: p.call_name, registered_name: p.registered_name ?? null, titles: titlesOf(p), imported: Boolean(p.imported), import_country: p.import_country ?? null, country_of_origin: p.country_of_origin ?? null, registry: p.registry ?? null, registration_number: p.registration_number ?? null });
 
 // A dog's pedigree, nearest first, `gens` generations back: [{ path: ['sire', 'dam'],
 // dog (a dog on the site, or null), call_name, registered_name, titles, imported,
@@ -148,6 +148,9 @@ export function pedigreeOf(d, rc, gens = GENERATIONS) {
             titles: titleList(a.titles?.length ? a.titles : p ? p.titles : []),
             imported: a.imported ?? (p ? Boolean(p.imported) : false), import_country: a.import_country ?? p?.import_country ?? null,
             country_of_origin: a.country_of_origin ?? p?.country_of_origin ?? null,
+            registry: a.registry ?? p?.registry ?? null,
+            // Its own record's number only beside that record's registry.
+            registration_number: a.registration_number ?? (!a.registry || a.registry === p?.registry ? p?.registration_number : null) ?? null,
           });
         }
         continue;
@@ -355,10 +358,12 @@ export const FIELDS = Object.freeze({ dog: Object.freeze(DOG), puppy: Object.fre
 export const NOT_FOR_BLOCKS = Object.freeze({
   // status, upcoming and for_sale are read as life_stage; lives_away and outside as
   // residence; a dog's sire and dam through sire.call_name, dam.call_name and parent.
-  dog: ['slug', 'bio', 'photo_id', 'died_on', 'health_display', 'show_on_site', 'owner_url', 'status', 'upcoming', 'for_sale', 'lives_away', 'outside',
+  dog: ['slug', 'bio', 'photo_id', 'died_on', 'health_display', 'show_on_site', 'owner_url', 'status', 'upcoming', 'for_sale', 'lives_away', 'not_home', 'outside',
     'sire', 'dam', 'sire_name', 'dam_name',
     // imported is read as import; her Leave out of Import-descended through import_descended.
-    'imported', 'import_descended_off', 'champion_descended_off'],
+    'imported', 'import_descended_off', 'champion_descended_off',
+    // Its pedigree page's.
+    'show_pedigree', 'registration_number'],
   puppy: ['slug', 'bio', 'photo_id', 'more_photos_url'],
   litter: ['slug', 'dam', 'sire', 'dam_name', 'sire_name', 'expected_label', 'ready_label', 'summary', 'price_female', 'price_male',
     'full_reg_female', 'full_reg_male', 'deposit_female', 'deposit_male', 'price_note', 'show_placed', 'ask_full_reg', 'show_puppy_photos', 'show_on_site',
