@@ -3837,3 +3837,19 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   `dogs.registration_number`. The linked sample sends numbers.
 - New breeder wording: `ed.pedigree_needs`, and two labels in `manage/forms.js`. Checked in a browser (Harbor) at 320, 390,
   900 and 1280 px, and in every scheme, light and dark. `APP_VERSION` 23 → 24, `ASSET_VERSION` 37 → 38 (the owner).
+
+## 2027-01-01: Pedigree page: five generations, titled dogs highlighted
+
+- Up to five generations of ancestors. On a phone three show, and **Show two more generations** adds the rest, moving one
+  column on. KennelOS sends the fifth to a Worker that lists `lineage_five`; `MAX.ancestors` 30 → 62, `MAX_BUNDLE_BYTES`
+  1 → 6 MB to hold it. The snapshot keeps the fifth only for a dog with Show its pedigree on. Conditions, tags, offspring
+  and the Site Manager's own pedigree stay at four (`GENERATIONS`).
+- A dog with any title has the scheme's second colour (`--brass`), faint, behind its box and around it. A key under the chart
+  when one is drawn: new site word `pedigree_key` (Origin and pedigree), emptied to hide it.
+- Checked in a browser at 390, 800 and 1280 px, and in seven schemes. `ASSET_VERSION` 38 → 39 (the owner): `site.css` and `site.js`
+  changed. No migration.
+
+## 2027-01-01: Registries up to 80 letters
+
+- KennelOS's pedigree import now keeps a registry by name (Kinoloski Savez Republike Srbije, not KSS), longer than the 30
+  letters taken here. `registry` is up to 80 on a dog, puppy and ancestor; new section `registry_names` says so. No migration.

@@ -3,6 +3,9 @@
 Status: **built 2027-01-01** on both sides, for the next merge. Look: [`../../reference/pedigree-mockup.html`](../../reference/pedigree-mockup.html)
 (the site's own stylesheet with the proposed `.ped` rules; change its scheme link to see another scheme).
 
+**Modified 2027-01-01** (the owner): up to five generations, not four (a phone still shows three, the rest on a tap); a dog
+with any title is highlighted in the scheme's second colour, with a key under the chart. The mockup shows neither.
+
 ## What was asked
 
 - A link to a dog's pedigree, drawn almost exactly as KennelOS draws it, but smaller and with less scrolling.

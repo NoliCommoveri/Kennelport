@@ -91,6 +91,7 @@ export const WORDS = [
     ['origin_foreign', 'Foreign', 'For a dog that lives in another country (then • and the country)'],
     ['origin_ancestry', 'Import Ancestry', 'For a dog with an imported ancestor (then • and their countries)'],
     ['pedigree_heading', 'Pedigree', 'The link to a dog\'s pedigree, and over it'],
+    ['pedigree_key', 'Highlighted dogs have titled or championed in their country', 'The key under a pedigree with a titled dog in it'],
   ]],
   ['dogs', 'Featured', [
     ['featured_meet', 'Meet {name}', 'A Featured block\'s button to the dog\'s or pup\'s own page ({name} is its name)'],
