@@ -3861,4 +3861,4 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   conditions, tags and Origin still use it all; a generation shows by itself once it's filled in.
 - A dog with one parent known has no pedigree page or link. In the dog editor, **Show its pedigree** appears once both are there.
 - Wording changed: `ed.pedigree_needs` ("a sire and dam"), and the switch's hint in `manage/forms.js`.
-- No migration. `public/_kp/m/editor.js` changed: `APP_VERSION` waits on the owner. `.ped-box.none` in `site.css` is now unused.
+- No migration. `public/_kp/m/editor.js` changed: `APP_VERSION` 24 → 25 (the owner). `.ped-box.none` in `site.css` is now unused.
