@@ -760,8 +760,11 @@ export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs } = {})
   // under them (the owner, 2027-01-01: a registered name shouldn't wrap for it).
   const names = flags ? front.slice(0, front.findIndex((k) => k !== 'call' && k !== 'reg') >>> 0) : [];
   const top = over && names[0] === 'call' ? ['call'] : [];
+  // Tags that head the caption share that line, at its left: the pills alone, as site.css
+  // sends a .tags in .captop to the right.
+  const lead = over && front[0] === 'tags' ? item.tags().replace(/^<span class="line1 tags">(.*)<\/span>$/, '$1') : null;
   // Tags that end the caption go under the flag, the card's full width.
-  const under = flags && front.at(-1) === 'tags' ? ['tags'] : [];
+  const under = flags && lead === null && front.at(-1) === 'tags' ? ['tags'] : [];
   const back = show.back.filter((k) => k !== 'photo');
   // On the back, the name heads it; the rest starts on its own line.
   const head = back.findIndex((k) => k !== 'call' && k !== 'reg');
@@ -769,7 +772,7 @@ export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs } = {})
   return `<div class="flip" tabindex="0" role="button" aria-label="${attr(d.call_name)}: turn the card over">
     <div class="flip-in">
       <div class="face front">${rib ? `<span class="ribbon">${esc(rib.words)}</span>` : ''}${show.front.includes('photo') ? photo : ''}<span class="turn" aria-hidden="true">↻</span>
-        ${flags ? `<div class="cap flagged">${over ? `<div class="captop">${face(top)}${over}</div>` : ''}${face(names.slice(top.length))}<div class="capin">${face(front.slice(names.length, front.length - under.length))}</div>${flags}${face(under)}</div>` : `<div class="cap">${face(front)}</div>`}</div>
+        ${flags ? `<div class="cap flagged">${over ? `<div class="captop">${lead ?? ''}${face(top)}${over}</div>` : ''}${face(names.slice(top.length))}<div class="capin">${face(front.slice(lead !== null ? 1 : names.length, front.length - under.length))}</div>${flags}${face(under)}</div>` : `<div class="cap">${face(front)}</div>`}</div>
       <div class="face back">${show.back.includes('photo') || show.front.includes('photo') ? bg : ''}${backHtml}</div>
     </div></div>`;
 }

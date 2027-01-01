@@ -228,6 +228,14 @@ test('the Import tag sits over the flag, level with the call name; other tags, a
   assert.match(card({ registered_name: 'A Long Name' }), /<\/div><span class="reg">A Long Name<\/span><div class="capin"><\/div><span class="flags"/, 'the registered name has its own line, the flag under it');
   assert.match(card(), /<\/span><\/span><span class="line1 tags">.*Second.*Lovely.*<\/div>/);
   assert.doesNotMatch(top(card({}, ['photo', 'reg', 'tags'])), /call/);
+  // Tags that head the caption: all on the one line, the rest first, and none of them again below.
+  const first = card({}, ['photo', 'tags', 'call', 'reg']);
+  assert.match(top(first), /^<span class="status[^>]+>Second<\/span><span class="status[^>]+>Lovely<\/span><span class="line1 tags"><span class="status c-brass">From afar<\/span><\/span>$/);
+  assert.match(first, /<div class="capin"><span class="call">/);
+  for (const w of ['From afar', 'Second', 'Lovely']) assert.equal(first.split(`>${w}<`).length, 2, w);
+  const only = card({}, ['photo', 'tags'], [rules[0]]);
+  assert.match(only, /<div class="captop"><span class="line1 tags">.*?<\/div><div class="capin"><\/div><span class="flags"/);
+  assert.equal(only.match(/From afar/g).length, 1);
   assert.equal(top(card({ import_country: null })), null, 'no flag');
   assert.match(card({ import_country: null }), /From afar<\/span><span class="status c-brass">Second/);
   assert.doesNotMatch(card({}, ['photo', 'call']), /From afar|captop/, 'tags not shown on this front');
