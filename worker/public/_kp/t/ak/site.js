@@ -42,19 +42,18 @@
   // side taller than its other side and its least height, or the words beside a photo
   // (or under it, on a phone) longer than the photo. The longest list first, then the
   // next, while it still grows. A row too long for half the width takes the whole line,
-  // before the short ones (site.css), and so does an odd short one left over; a list
-  // with fewer than two short rows stays as it is; and if the words would then fill
+  // before the short ones (site.css); an odd short one left over keeps to the left
+  // column, blank beside it; a list with no two short rows to pair stays as it is; and if the words would then fill
   // under 30% of the card's height (the photo's, or the flip card's other side), they go
   // back to one per line rather than leave it looking empty. Health results keep each
   // kind together (twoCols), unless that alone would keep the card growing.
-  const oneCol = (ul) => { ul.classList.toggle('cols', false); for (const li of ul.children) { li.classList.remove('wide', 'l', 'end'); li.style.order = ''; } };
+  const oneCol = (ul) => { ul.classList.toggle('cols', false); for (const li of ul.children) { li.classList.remove('wide', 'l', 'end', 'odd'); li.style.order = ''; } };
   // Two columns for one list. Health results come grouped by kind (data-kind, no
   // headings); with `kinds`, each kind keeps to its own rows: its long rows first, then
-  // its short ones in pairs, its odd one out on a whole line, so no pair mixes two kinds.
+  // its short ones in pairs, its odd one out last with a blank beside it, so no pair mixes two kinds.
   const twoCols = (ul, kinds) => {
     oneCol(ul);
     ul.classList.toggle('cols', true);
-    const len = (li) => [...li.children].reduce((n, x) => n + x.offsetWidth, 0);
     const runs = [];
     for (const li of ul.children) {
       const k = kinds ? li.dataset.kind ?? '' : '';
@@ -63,20 +62,20 @@
     }
     const shorts = runs.map((run, g) => {
       const short = run.rows.filter((li) => !(li.scrollWidth > li.clientWidth + 1 && li.classList.toggle('wide', true)));
-      // An odd one out takes the whole line too, rather than half a line beside nothing:
-      // the longest of them, which fills a whole line best.
-      if (short.length % 2) {
-        const odd = short.reduce((a, b) => (len(b) > len(a) ? b : a));
-        odd.classList.toggle('wide', true);
-        short.splice(short.indexOf(odd), 1);
-      }
       if (runs.length > 1) for (const li of run.rows) li.style.order = String(2 * g + (li.classList.contains('wide') ? 0 : 1));
       return short;
     });
-    if (shorts.flat().length < 2) { oneCol(ul); return; }
+    if (!shorts.some((short) => short.length > 1)) { oneCol(ul); return; }
     // The left column's rows, for the dotted line between the columns (site.css), down to
-    // each run's last pair.
-    for (const short of shorts) short.forEach((li, i) => { if (i % 2 === 0) li.classList.add('l'); if (i === short.length - 2) li.classList.add('end'); });
+    // each run's last pair. An odd one out (.odd) has no line: nothing is beside it.
+    for (const short of shorts) {
+      const paired = short.length - (short.length % 2);
+      short.forEach((li, i) => {
+        if (i === paired) li.classList.add('odd');
+        else if (i % 2 === 0) li.classList.add('l');
+        if (i === paired - 2) li.classList.add('end');
+      });
+    }
   };
   const fitCols = () => {
     for (const card of $$('.flip, .dogrow, .story')) {
