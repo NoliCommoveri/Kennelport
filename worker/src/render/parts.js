@@ -213,9 +213,10 @@ export const pillClass = (key) => `status c-${pillKey(key)}`;
 // none. `rc`: the record context, else one for the snapshot made once.
 const ctxMemo = new WeakMap();
 export const snapCtx = (snap) => ctxMemo.get(snap) ?? ctxMemo.set(snap, recordCtx(snap)).get(snap);
-export function tagPills(snap, kind, rec, rc = null) {
+// `skip`: the id of one to leave out.
+export function tagPills(snap, kind, rec, rc = null, skip = null) {
   const c = rc ?? snapCtx(snap);
-  const tags = tagsOf(kind, rec, c);
+  const tags = tagsOf(kind, rec, c).filter((t) => t.id !== skip);
   return tags.length ? `<span class="line1 tags">${tags.map((t) => `<span class="${pillClass(t.pill)}">${esc(t.words)}</span>`).join('')}</span>` : '';
 }
 
@@ -733,19 +734,21 @@ function faceOf(item, items) {
 export const dogFace = (snap, d, items, { sale = null } = {}) => faceOf(dogItems(snap, d, { sale }), items);
 
 // show: what each face shows, in order (content/blocks.js SHOW_DEFAULT.dogs is today's card).
-export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs } = {}) {
+// tagOnce: a tag running as the photo's ribbon isn't among its pills too.
+export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs, tagOnce = false } = {}) {
   const photo = img(snap, d.photo_id, { alt: d.call_name }) ?? '<div class="ph-photo">Photos coming soon</div>';
   const bg = img(snap, d.photo_id, { alt: '', cls: 'bg', thumb: true }) ?? '';
   const item = dogItems(snap, d, { sale });
+  // The first of its tags the owner set as a ribbon runs across its photo, as a pup's
+  // status does (content/tags.js), whether or not the card shows its tags.
+  const rib = show.front.includes('photo') ? tagsOf('dog', d, snapCtx(snap)).find((t) => t.ribbon) : null;
+  if (rib && tagOnce) item.tags = () => tagPills(snap, 'dog', d, null, rib.id);
   const face = (items) => faceOf(item, items);
   const front = show.front.filter((k) => k !== 'photo');
   const back = show.back.filter((k) => k !== 'photo');
   // On the back, the name heads it; the rest starts on its own line.
   const head = back.findIndex((k) => k !== 'call' && k !== 'reg');
   const backHtml = head < 0 ? face(back) : `${face(back.slice(0, head))}\n        ${face(back.slice(head))}`;
-  // The first of its tags the owner set as a ribbon runs across its photo, as a pup's
-  // status does (content/tags.js), whether or not the card shows its tags.
-  const rib = show.front.includes('photo') ? tagsOf('dog', d, snapCtx(snap)).find((t) => t.ribbon) : null;
   return `<div class="flip" tabindex="0" role="button" aria-label="${attr(d.call_name)}: turn the card over">
     <div class="flip-in">
       <div class="face front">${rib ? `<span class="ribbon">${esc(rib.words)}</span>` : ''}${show.front.includes('photo') ? photo : ''}<span class="turn" aria-hidden="true">↻</span>

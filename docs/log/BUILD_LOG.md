@@ -3707,3 +3707,16 @@ it. And families should be able to add to the shots and deworming the breeder st
 - No prototype screen for the box: built from the portal's forms and buttons. Nothing under
   `public/` changed, so no version bump. Checked at 390px in Classic (light and dark), Forest and
   Cream; the vet card and Today too. Real phones not tried. `tests/portal-shots.test.js` is new.
+
+## 2027-01-01: Tags on the Dogs page's built-in sections
+
+The owner wanted an Import tag as a wavy ribbon on Up and coming, whose card was fixed. Branch
+`claude/focused-planck-fduhn2`.
+
+- Up and coming and Looking for a home (flip cards) and Shared with friends (light cards) now show a
+  dog's tags, last in the caption, in the site's pill style (`render/pages.js` `SECTION_SHOW`).
+  A dog with no tags has the same card as before.
+- On the flip card, a tag set to run as the photo's ribbon isn't repeated as a pill (`dogCard`
+  `tagOnce`). Dog cards blocks, Girls and boys among them, are unchanged: Tags is ticked there.
+- No migration, and nothing under `public/` changed, so no version bump. Checked at 390px in the
+  wavy and dot styles and at 1200px in satin.

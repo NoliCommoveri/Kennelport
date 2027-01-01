@@ -158,3 +158,29 @@ test("a dog's tag as the ribbon across its card's photo; tags and Origin on its 
   assert.match(html, /<span class="line1 tags"><span class="status c-held">Import<\/span><\/span>/);
   assert.match(html, /<dt>Origin<\/dt><dd>Import • Romania<\/dd>/);
 });
+
+test("the Dogs page's built-in sections show a dog's tags, on the flip card and the light one; one on its photo's ribbon isn't repeated", async () => {
+  const { env, site } = await setUp();
+  const snap = await buildSnapshot(env, site.id);
+  const base = snap.dogs.find((d) => d.slug === 'boone');
+  const dog = (slug, more) => ({ ...base, id: slug, slug, call_name: slug, status: 'active', upcoming: 0, for_sale: 0, lives_away: 0, outside: 0, imported: 1, ...more });
+  const html = (ribbon, tagged = true) => renderPage({
+    ...snap, layout: { ...snap.layout, dogs: undefined },
+    dogs: [dog('young', { upcoming: 1 }), dog('sale', { for_sale: 1 }), dog('away', { lives_away: 1, co_owned: 1 }), dog('home', {})],
+    tags: cleanTags({ rules: tagged ? [{ kind: 'dog', words: 'Import', pill: 'brass', ribbon, where: [{ field: 'import', op: 'yes' }] }] : [] }),
+  }, { path: '/dogs', origin: 'https://x', today: TODAY, preview: true }).html;
+  const section = (h, id) => h.match(new RegExp(`<section[^>]* id="${id}"[\\s\\S]*?</section>`))[0];
+  const PILL = /<span class="line1 tags"><span class="status c-brass">Import<\/span><\/span>/g;
+  const count = (h, id) => (section(h, id).match(PILL) ?? []).length;
+
+  const plain = html(false);
+  for (const id of ['up-and-coming', 'looking-for-a-home', 'co-owned']) assert.equal(count(plain, id), 1, id);
+  // Girls and boys is a Dog cards block: its own ticks decide, and Tags isn't one to start.
+  assert.equal(plain.match(PILL).length, 3);
+  assert.doesNotMatch(html(false, false), /line1 tags/);
+
+  const ribboned = html(true);
+  assert.match(section(ribboned, 'up-and-coming'), /<span class="ribbon">Import<\/span>/);
+  assert.equal(count(ribboned, 'up-and-coming'), 0);
+  assert.equal(count(ribboned, 'co-owned'), 1, 'the light card has no ribbon');
+});
