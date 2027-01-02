@@ -3886,4 +3886,4 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   fifth generation is now published. Foreign bloodlines can too; its default stays 3. A site with its own number saved keeps it.
 - Colours are one set for light and one for dark, checked for colour-blind readers and on all seven schemes' cards.
 - Checked in a browser at 390 and 1100 px, five schemes, light and dark, ring and filled. `site.css` and `site.js` changed:
-  `ASSET_VERSION` 39 is live, so a bump waits for the owner, and `versions.test.js` fails until then.
+  `ASSET_VERSION` 39 → 40 (the owner).
