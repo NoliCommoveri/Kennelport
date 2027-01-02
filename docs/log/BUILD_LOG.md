@@ -3887,3 +3887,16 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
 - Colours are one set for light and one for dark, checked for colour-blind readers and on all seven schemes' cards.
 - Checked in a browser at 390 and 1100 px, five schemes, light and dark, ring and filled. `site.css` and `site.js` changed:
   `ASSET_VERSION` 39 → 40 (the owner).
+
+## 2027-01-02: Confirm blank countries of origin all at once
+
+- Reported by the owner: only one dog had See breakdown, and it had no flag though its sire is from Romania. KennelOS never has a
+  country on a dog born in the US, so American ancestors read as not known: no flag with one parent blank, no breakdown with
+  over half a generation blank. The owner had expected one button that confirms every blank as the US.
+- **Country of origin** (`/dogs/countries`, `manage/screens/countries.js`, from Needs you and Dogs): one button confirms every
+  ancestor with no country as the breeder's own (Kennel details), with the list, and an Undo. `content/homeBorn.js`.
+- Kept by KennelOS id in `sites.home_born` (**migration 0055**), so dogs a later pedigree brings are asked about, not assumed.
+  A country KennelOS sends wins. `publish.js` fills the rest in; nothing that reads a pedigree changed.
+- Left out of the button, and listed: dogs in another country's registry (MEO, KCSB...), whose country was never said. For a US
+  kennel, any registry but AKC and UKC; for one elsewhere, AKC and UKC. This is ours, not yet confirmed by the owner. An import with no country isn't asked about.
+- No prototype has this screen: built from the Site Manager's cards. Nothing under `public/` changed, so no version bump.

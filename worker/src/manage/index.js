@@ -15,6 +15,7 @@ import { withCookie } from '../signin.js';
 import { makePreviewToken } from '../site.js';
 import { siteLink } from '../ops/sites.js';
 import { createScreens, matchesWaiting } from './screens.js';
+import { needsCountries } from './screens/countries.js';
 import { unpublished, changesLine, changesList, needsPhotos } from './unpublished.js';
 import { kennelosState } from '../feed.js';
 import { handlePortalAdmin, portalNeedsYou } from '../portal/admin.js';
@@ -196,7 +197,7 @@ async function siteHome(env, user, site, view = 'today', page = plainPage, say =
   // The puppy portal, on sites that have it: what its families need from her.
   const portalOn = await env.DB.prepare('SELECT portal_on FROM sites WHERE id = ?').bind(site.id).first('portal_on');
   const portal = portalOn ? await portalNeedsYou(env, site.id, new Date(), say) : [];
-  const photosFor = await needsPhotos(env, site.id, say);
+  const photosFor = [...await needsPhotos(env, site.id, say), ...await needsCountries(env, site.id, say)];
   // Needs you: what came in and is waiting, shown only while something is.
   const waiting = [
     ...portal.map((x) => item(x.href, x.label, x.note)),

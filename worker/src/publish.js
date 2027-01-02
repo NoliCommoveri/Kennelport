@@ -12,6 +12,7 @@
 // points the site at it, and records redirects for any address that changed. If
 // the R2 write fails nothing in D1 changes, so the old snapshot stays live.
 // The last KEEP snapshots are kept; older ones are deleted from D1 and R2.
+import { homeBornFill } from './content/homeBorn.js';
 import { HOME_BLOCK_ORDER, PAGES, PAYMENT_KINDS, ALBUM_PHOTOS_MAX } from './content/model.js';
 import { kennelosOrigin } from './feed.js';
 import { chunks, placeholders } from './lib/sql.js';
@@ -108,13 +109,15 @@ export async function buildSnapshot(env, siteId) {
   // stay here.
   const byKos = new Map();
   for (const d of dogsRaw) for (const k of [d.kennelos_ancestor_id, d.kennelos_id]) if (k) byKos.set(k, d.id);
+  // A blank country she confirmed is her own (content/homeBorn.js).
+  const homeBorn = homeBornFill(site, await all('SELECT * FROM dogs WHERE site_id = ?'));
   const ancestorsOf = (d) => {
     const list = json(d.ancestors, null);
     if (!Array.isArray(list)) return null;
     // All five generations for every dog: Descended from an import, or a champion, reads them.
     return list.map(({ id, ...a }) => {
       const dogId = byKos.get(id);
-      return { ...a, ...(dogId && dogId !== d.id ? { dog_id: dogId } : {}) };
+      return { ...a, ...homeBorn({ id, ...a }), ...(dogId && dogId !== d.id ? { dog_id: dogId } : {}) };
     });
   };
   const dogs = dogsRaw.map((d) => ({

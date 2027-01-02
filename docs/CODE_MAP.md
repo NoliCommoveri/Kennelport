@@ -62,6 +62,8 @@ read that before the rest. Update this map when you add, move or split a file.
   Origin (`pedigreeOf`, `originOf`; C4, C7), which the site's Pedigree part and the
   Origin card item draw. `render/parts.js` `recordCtx` gives it the day,
   a litter's stage and a pup's status row.
+- `src/content/homeBorn.js`: ancestors with no country of origin, confirmed as the breeder's own; the
+  screen is `src/manage/screens/countries.js`.
 - `src/content/champions.js`: whether a title is a championship, of any registry or level.
 - `src/content/descoped/`: what the owner took off a screen but may want back (tag conditions, the
   champion titles list); its README says how.

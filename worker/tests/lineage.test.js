@@ -431,3 +431,44 @@ test('Link, whose line is pedigree-only dogs: champion- and import-descended fro
   assert.ok(last.holds('descends_from', 'includes', 'hill duke') && !last.holds('descends_from', 'includes', 'link'));
   assert.equal(siteValues('dog', 'descends_from', last.snap.dogs, recordCtx(last.snap, TODAY))['hill duke'], 'Hill Duke');
 });
+
+test('blank countries: one button confirms them as the breeder\'s, never a foreign registry\'s, a later one or one KennelOS names', async () => {
+  const { env, site, get, post, send } = await linkedSite();
+  const { homeBornLists } = await import('../src/content/homeBorn.js');
+  const { dogFlags } = await import('../src/render/flags.js');
+  const anc = (path, id, registry, country = null, more = {}) => ({ path, id, call_name: id, registered_name: `${id} reg`, titles: [], registry, country_of_origin: country, imported: false, ...more });
+  const base = [anc('sire', 'Rom', 'AKC', 'Romania'), anc('dam', 'Penny', 'AKC'), anc('dam.sire', 'Hun', 'MEO'), anc('dam.dam', 'Imp', 'AKC', null, { imported: true })];
+  const linc = (ancestors) => ({ ...WREN, ancestors });
+  const ids = async (k) => (await homeBornLists(env, site.id))[k].map((a) => a.id);
+  const shown = async () => { forgetSnapshots(); const snap = await buildSnapshot(env, site.id); const d = snap.dogs.find((x) => x.call_name === WREN.call_name); return { snap, d, of: (p) => d.ancestors.find((a) => a.path === p).country_of_origin }; };
+  const flag = ({ snap, d }) => dogFlags(d, recordCtx(snap), '');
+  const press = async () => post('/dogs/countries', { ids: (await get('/dogs/countries')).match(/name="ids" value="([^"]*)"/)[1] });
+
+  await send([linc(base)]);
+  assert.deepEqual([await ids('ask'), await ids('abroad')], [['Penny'], ['Hun']], 'not the import, nor one with a country');
+  assert.equal(flag(await shown()), '', 'not assumed before she says');
+  assert.match(await get(''), /href="\/s\/akbostons\/dogs\/countries"/, 'in Needs you');
+  assert.match(await get('/dogs/countries'), /Confirm all as United States/);
+
+  assert.match((await press()).headers.get('location'), /note=origin_confirmed/);
+  let s = await shown();
+  assert.deepEqual(['sire', 'dam', 'dam.sire', 'dam.dam'].map(s.of), ['Romania', 'United States', null, null]);
+  assert.match(flag(s), /Father: Romania\. Mother: United States/);
+  assert.doesNotMatch(await get(''), /dogs\/countries/, 'gone from Needs you');
+
+  // A dog a later pedigree brings is asked about; a country KennelOS sends wins.
+  await send([linc([base[0], { ...base[1], country_of_origin: 'Canada' }, ...base.slice(2), anc('sire.sire', 'New', 'AKC')])]);
+  s = await shown();
+  assert.deepEqual([s.of('dam'), s.of('sire.sire'), await ids('ask')], ['Canada', null, ['New']]);
+
+  // Undo, and a list posted without a dog leaves it blank.
+  await send([linc(base)]);
+  await post('/dogs/countries', { undo: '1' });
+  assert.deepEqual([(await shown()).of('dam'), await ids('ask')], [null, ['Penny']]);
+  await post('/dogs/countries', { ids: 'Hun' });
+  assert.deepEqual([await ids('ask'), await ids('abroad')], [['Penny'], ['Hun']]);
+  // Her country changed: what she confirmed was the old one.
+  await press();
+  env.DB.raw.prepare("UPDATE sites SET country = 'Canada' WHERE id = ?").run(site.id);
+  assert.equal((await shown()).of('dam'), null);
+});
