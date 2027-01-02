@@ -35,6 +35,7 @@ export const LABELS = {
     dark_mode: ['Dark mode', 'Follow each visitor\'s phone or computer setting, or always show the light version.'],
     show_other_prices: ['Show prices of extras and adults', 'Extras, and dogs looking for a home. Off: visitors see "Contact us for pricing". Litter prices have their own switch on each litter.'],
     pill_style: ['Pill style', 'How small labels are drawn across your site: a puppy\'s status, tags, and a dog looking for a home.'],
+    show_flags: ['Show flags on dog cards', 'Each dog\'s card shows where its parents were born: one flag, or half of each if they\'re from two countries. No flag if both were born in your country.'],
     group_health: ['Group health results by kind', 'On each dog\'s page: genetic tests, OFA / PennHIP and other tests each under their own heading. Off: one list.'],
   },
   dogs: {

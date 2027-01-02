@@ -22,7 +22,7 @@ function canon(v) {
 const same = (a, b) => (blank(a) && blank(b)) || JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 const strip = (o, keys) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => !keys.includes(k)));
 // The kennel details the list names, each by its publish.diff.site.* line.
-const SITE_NAMES = ['kennel_name', 'tagline', 'blurb', 'breed', 'country', 'monogram', 'logo_photo_id', 'town', 'region', 'contact_email', 'contact_phone', 'facebook_url', 'facebook_label', 'instagram_url', 'dark_mode', 'show_other_prices', 'group_health', 'pill_style'];
+const SITE_NAMES = ['kennel_name', 'tagline', 'blurb', 'breed', 'country', 'monogram', 'logo_photo_id', 'town', 'region', 'contact_email', 'contact_phone', 'facebook_url', 'facebook_label', 'instagram_url', 'dark_mode', 'show_other_prices', 'group_health', 'show_flags', 'pill_style'];
 
 // A dog as its page reads: its breed and, for an import or a foreign dog, where it's
 // from. A live site from before dogs had their own (content/breeds.js) read as the
@@ -65,7 +65,8 @@ export function changes(live, draft, say = defaultSay) {
   const at = (key) => addressOf(draft, key);
 
   // Her country was the owner's to set before it was hers (rules.dogs.home_country).
-  const was = live.site.own_breeds ? live.site : { ...live.site, country: draft.site.country };
+  // A site published before her flags switch had them on.
+  const was = { show_flags: true, ...live.site, ...(live.site.own_breeds ? {} : { country: draft.site.country }) };
   const siteChanged = SITE_NAMES.filter((k) => !same(was[k], draft.site[k]));
   if (siteChanged.length) lines.push({ text: line(part('site'), w('fields_edited', { fields: [...new Set(siteChanged.map((k) => say(`publish.diff.site.${k}`)))].join(', ') })), path: at('contact') });
 

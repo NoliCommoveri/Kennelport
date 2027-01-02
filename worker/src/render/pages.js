@@ -23,6 +23,7 @@ import { kennelosForm } from './pages/applicationForm.js';
 import { dataBlock, saleOf } from './pages/blocks.js';
 import { descriptionOf } from './pages/extras.js';
 import { pedigreeLink } from './pages/pedigree.js';
+import { breakdownLink } from './breakdown.js';
 import { docUrl } from '../documents.js';
 import { cardsBlock } from './pages/cards.js';
 import { homeBlocks, pageBlocks, BREEDER_SWITCH, PAGE_PARTS, PAGE_HEADS, headFor, BLOCK_TYPES, cleanProfile, DOGS_ALL, SHOW_DEFAULT } from '../content/blocks.js';
@@ -525,10 +526,12 @@ export function dog(snap, ctx, slug) {
   if (d.outside && d.owner_name) fact.owner = [word(snap, 'outside_fact'), d.owner_url ? `<a href="${attr(d.owner_url)}" rel="noopener">${esc(d.owner_name)}</a>` : esc(d.owner_name)];
   // Its Origin, in the words its cards use ("Import • Romania").
   const origin = originText(snap, d);
-  if (origin) fact.origin = [word(snap, 'origin_label'), esc(origin)];
+  // See breakdown beside it, for a dog with Show its pedigree on.
+  const breakdown = breakdownLink(snap, d);
+  if (origin || breakdown) fact.origin = [word(snap, 'origin_label'), `${esc(origin)}${origin && breakdown ? ' &nbsp;' : ''}${breakdown}`];
   // An imported or foreign dog always says so on its own page (the owner, 2026-12-30);
-  // Import Ancestry only where the owner ticks Origin.
-  const own = snap.site.own_breeds && ['import', 'foreign'].includes(originOf(d, snapCtx(snap))?.kind);
+  // Import Ancestry only where the owner ticks Origin, or beside the breakdown.
+  const own = breakdown || (snap.site.own_breeds && ['import', 'foreign'].includes(originOf(d, snapCtx(snap))?.kind));
   const facts = [...pr.facts, ...(own && !pr.facts.includes('origin') ? ['origin'] : [])].map((k) => fact[k]).filter(Boolean);
   const breed = shownBreed(snap, d);
   const tests = healthLists(snap, d.health);

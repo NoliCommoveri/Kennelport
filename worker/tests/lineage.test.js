@@ -220,17 +220,29 @@ test('only whole generations are shown: a few dogs of the next one back stay off
   assert.equal(pedigreeOf(by(r.snap, 'Pippa'), recordCtx(r.snap, TODAY)).length, 7);
 });
 
-test('five generations on its pedigree page, four elsewhere; a titled dog is highlighted, with a key', async () => {
+test('five generations on its pedigree page; a titled dog is highlighted, with a key', async () => {
   const { send, env, site, dog } = await linkedSite();
   // Every dog of five generations; the sire line's dog of generation `titled` has a title.
   const sent = (titled) => ({ ...PIPPA, dam_id: 'k-dam', sire_id: 'k-sire', ancestors: places(5).map((path) => ({ ...ancestorAt(path), titles: path === Array(titled).fill('sire').join('.') ? ['CH'] : [] })) });
   const pippa = async () => by(await buildSnapshot(env, site.id), 'Pippa');
   const draw = async () => renderPage(await buildSnapshot(env, site.id), { path: '/dogs/pippa/pedigree', origin: 'https://x', today: TODAY, preview: true }).html;
   await send([sent(5)]);
-  assert.equal((await pippa()).ancestors.length, 30, 'the fifth only where a pedigree page draws it');
+  // The fifth goes out for every dog, its pedigree page on or not: these two rules read it.
+  assert.equal((await pippa()).ancestors.length, 62);
+  const holds = async (field) => { const s = await buildSnapshot(env, site.id); return matches('dog', by(s, 'Pippa'), [{ field, op: 'yes' }], recordCtx(s, TODAY)); };
+  assert.ok(await holds('champion_descended'), 'a champion five generations back');
+  assert.ok(!(await holds('import_descended')));
+  await send([{ ...sent(0), ancestors: sent(0).ancestors.map((a) => (a.path === 'dam.dam.sire.dam.dam' ? { ...a, imported: true, import_country: 'Peru' } : a)) }]);
+  assert.ok(await holds('import_descended'), 'an import five generations back');
+  assert.ok(!(await holds('champion_descended')));
+  const build = await loadBuild(env, site.id);
+  await saveBuild(env, site.id, { ...build, rules: { dogs: { import_generations: 4 } } });
+  assert.ok(!(await holds('import_descended')), 'the owner\'s own number still holds');
+  await saveBuild(env, site.id, { ...build, rules: { dogs: {} } });
+  await send([sent(5)]);
   env.DB.raw.prepare('UPDATE dogs SET show_pedigree = 1 WHERE id = ?').run(dog('k-pippa').id);
   const snap = await buildSnapshot(env, site.id);
-  assert.equal(pedigreeOf(by(snap, 'Pippa'), recordCtx(snap, TODAY)).length, 30, 'conditions still go four back');
+  assert.equal(pedigreeOf(by(snap, 'Pippa'), recordCtx(snap, TODAY)).length, 30, 'Ancestry still goes four back');
   let html = await draw();
   assert.match(html, /class="ped gens-5"/);
   assert.match(html, /<li class="g5"><button[^>]*class="ped-box sire titled"[^>]*><b>At sire\.sire\.sire\.sire\.sire</);
@@ -410,7 +422,7 @@ test('Link, whose line is pedigree-only dogs: champion- and import-descended fro
   assert.ok(first.holds('champion_descended'));
   assert.ok(first.holds('ancestor_title', 'includes', 'ch') && first.holds('ancestor_title', 'includes', 'ro ch'));
   assert.equal(originText(first.snap, first.d), 'Import Ancestry • Romania');
-  assert.match(dogCard(first.snap, first.d), /class="flag split"><img src="\/_kp\/t\/ak\/flags\/us\.webp[^>]*><img class="from" src="\/_kp\/t\/ak\/flags\/ro\.webp/);
+  assert.doesNotMatch(dogCard(first.snap, first.d), /class="flag/, 'its dam\'s country isn\'t known');
   for (const t of ['CH', 'CH PL', 'INT CH', 'CAN GCHB', 'GCHP2', 'JR CH', 'JCH', 'C.I.B.']) assert.ok((await read([t])).holds('champion_descended'), t);
   for (const t of ['CGC', 'TKN', 'BISS', 'RATCHX']) assert.ok(!(await read([t])).holds('champion_descended'), t);
   // Ancestry: a dog known only from the pedigree, by either name.

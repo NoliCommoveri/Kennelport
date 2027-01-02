@@ -122,6 +122,22 @@ test('Kennel details: her Group health results by kind switch shows, saves, and 
   assert.equal(b.env.DB.raw.prepare('SELECT group_health FROM sites').get().group_health, 0, 'unticked: off');
 });
 
+test('Kennel details: her Show flags on dog cards switch is on at first, and hers to turn off', async () => {
+  const b = await breeder();
+  await b.post('/publish');
+  assert.match(await (await b.get('/details')).text(), /<input[^>]*name="show_flags"[^>]*checked/);
+  // A site published before the switch had them on: nothing to say of it.
+  const { r2_key: key } = b.env.DB.raw.prepare('SELECT r2_key FROM snapshots ORDER BY published_at DESC').get();
+  const live = JSON.parse(new TextDecoder().decode(await (await b.env.FILES.get(key)).arrayBuffer()));
+  delete live.site.show_flags;
+  await b.env.FILES.put(key, JSON.stringify(live));
+  forgetSnapshots();
+  assert.doesNotMatch(await (await b.get('/publish')).text(), /flags on dog cards/);
+  await b.post('/details', { kennel_name: 'AK Boston Terriers', dark_mode: 'auto' });
+  assert.equal(b.env.DB.raw.prepare('SELECT show_flags FROM sites').get().show_flags, 0);
+  assert.match(await (await b.get('/publish')).text(), /flags on dog cards/);
+});
+
 test('lists: add an extra with a checklist, reorder, remove', async () => {
   const b = await breeder();
   assert.equal((await b.post('/lists/extras/new', { kind: 'item', name: 'Puppy pack', price_from: '150', checklist: 'Blanket\nToy\n\nFood' })).status, 303);

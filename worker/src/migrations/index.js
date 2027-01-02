@@ -61,6 +61,7 @@ import familyAlbums from './0050_family_albums.sql';
 import ownBreedsCountry from './0051_own_breeds_country.sql';
 import vetSettledShots from './0052_vet_settled_family_shots.sql';
 import notHomeYet from './0053_not_home_yet.sql';
+import showFlags from './0054_show_flags.sql';
 
 export const MIGRATIONS = [
   { id: '0001', name: 'schema', sql: schema },
@@ -116,4 +117,5 @@ export const MIGRATIONS = [
   { id: '0051', name: 'own_breeds_country', sql: ownBreedsCountry },
   { id: '0052', name: 'vet_settled_family_shots', sql: vetSettledShots },
   { id: '0053', name: 'not_home_yet', sql: notHomeYet },
+  { id: '0054', name: 'show_flags', sql: showFlags },
 ];
