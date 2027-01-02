@@ -40,6 +40,7 @@ import { shareScreens } from './screens/share.js';
 import { when, redirect, day } from './screens/parts.js';
 import { inboxScreens } from './screens/inbox.js';
 import { queueScreens } from './screens/queue.js';
+import { countriesScreens } from './screens/countries.js';
 import { accountScreens } from './screens/account.js';
 import { pagesScreens } from './screens/pages.js';
 import { picksScreens, isPicksPath } from './screens/picks.js';
@@ -207,6 +208,7 @@ export function createScreens({ env, request, url, site, user, page, say = defau
   // Dogs that wait in the draft (5.3): never deleted by a clock; removing is hers.
   // Co-owned dogs (docs/plans/done/co-owned-dogs.md): her partner kennels, from Dogs.
   const partnersLink = () => `<p><a class="button" href="${base}/lists/partners">${esc(say('litterlist.partner_kennels'))}</a> <span class="muted small">${esc(say('litterlist.the_kennels_your_co'))}</span></p>`;
+  const countriesLink = () => `<p><a class="button" href="${base}/dogs/countries">${esc(say('origin.title'))}</a> <span class="muted small">${esc(say('origin.link'))}</span></p>`;
   const partnersIntro = async () => `<p class="muted">The kennels your co-owned dogs are shared with. Your Dogs page shows co-owned dogs living with one of them under Co-owned, with that kennel's logo; each co-owned dog's page names its kennels.${(await kos()).linked ? ' The kennels you tick "Name this kennel on my website" for in KennelOS come from there, by name and website: add their logo here.' : ''}</p>`;
 
   async function offSiteDogsCard(rows) {
@@ -427,7 +429,7 @@ export function createScreens({ env, request, url, site, user, page, say = defau
       const items = rows.map((r, i) => `<li class="item"><a href="${esc(`${path}/${r.id}`)}">${face(r)}<b>${esc(L.name(r))}</b><span>${esc(L.sub(r, say, where) ?? '')}</span></a>
         <span class="order">${i ? `<form method="post" action="${esc(`${path}/${r.id}/up`)}"><button aria-label="Move ${esc(L.name(r))} up">↑</button></form>` : '<span></span>'}${i < rows.length - 1 ? `<form method="post" action="${esc(`${path}/${r.id}/down`)}"><button aria-label="Move ${esc(L.name(r))} down">↓</button></form>` : '<span></span>'}</span></li>`).join('');
       const intro = kind === 'questions' ? `${(await kos()).online ? `<p class="error">${esc(say('lists.not_used_right_now'))}</p>` : ''}<p class="muted">${esc(say('lists.the_application_form_on'))}</p>` : '';
-      const extra = kind === 'policies' ? await waitlistPoliciesCard() : kind === 'litters' ? await leavingCard() : kind === 'dogs' ? `${await offSiteDogsCard(rows)}${partnersLink()}` : kind === 'partners' ? await partnersIntro() : kind === 'reviews' ? '<p><a class="button" href="' + base + '/reviews-queue">Reviews families sent</a></p>' : '';
+      const extra = kind === 'policies' ? await waitlistPoliciesCard() : kind === 'litters' ? await leavingCard() : kind === 'dogs' ? `${await offSiteDogsCard(rows)}${partnersLink()}${countriesLink()}` : kind === 'partners' ? await partnersIntro() : kind === 'reviews' ? '<p><a class="button" href="' + base + '/reviews-queue">Reviews families sent</a></p>' : '';
       return { title: parentTitle ? `${parentTitle}: ${listTitle(kind)}` : listTitle(kind), back: back ?? base, body: `${note(url)}${intro}${extra}<ul class="items">${items || `<li class="muted">${esc(say('list.empty'))}</li>`}</ul><p><a class="button primary" href="${esc(`${path}/new`)}">${esc(say('list.add', { one: oneOf(kind) }))}</a></p>` };
     }
     if (rest === 'new') {
@@ -944,6 +946,7 @@ export function createScreens({ env, request, url, site, user, page, say = defau
     };
   }
 
+  const { countries } = countriesScreens({ base, env, note, request, say, site, url });
   const { queue } = queueScreens({ base, env, note, photoUrl, request, say, site, url });
 
   const { usageLine, exportManifest, account } = accountScreens({ base, env, errorBox, request, say, site, tags, url, user });
@@ -985,6 +988,7 @@ export function createScreens({ env, request, url, site, user, page, say = defau
       await env.DB.prepare('UPDATE sites SET draft_changed_at = ? WHERE id = ?').bind(new Date().toISOString(), site.id).run();
       return redirect(`${base}/litters?note=litterremoved`);
     }
+    else if (p === '/dogs/countries') view = await countries();
     else if (p.startsWith('/dogs')) {
       const hm = p.match(/^\/dogs\/([0-9a-f-]{36})\/health/);
       if (hm) {
