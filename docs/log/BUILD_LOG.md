@@ -3905,3 +3905,8 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
 
 - Asked for by the owner: each dog in the screen's lists has "Ancestor of Linc, Remy" under it (`homeBornLists` `of`, wording `origin.of`).
 - No migration, nothing under `public/`, no version bump.
+- **Foreign registries, a group at a time:** dogs Confirm all leaves out are grouped by the country their registry suggests (MEO:
+  Hungary; KCR, KCSB, TKB: United Kingdom; FKK: Finland; CCC: Colombia), in a box to change, with one button a group. CKC and HKSZ
+  aren't sure enough to suggest, so she fills those in. The list is `SUGGESTED` in `content/homeBorn.js`; from the initials and the
+  kennels' other dogs, not from the clubs. Kept in `sites.home_born` beside the rest (`others`); Undo is by country.
+- Needs you counts the suggested ones too.
