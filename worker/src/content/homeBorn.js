@@ -43,22 +43,24 @@ export function homeBornFill(site, dogs) {
 }
 
 // { country, ask, abroad, confirmed }: the blanks the button confirms, those it leaves out
-// for their registry, and those already confirmed, each once: [{ id, name, registry }].
+// for their registry, and those already confirmed, each once: [{ id, name, registry, of }]. `of`: her dogs it is an ancestor of.
 export async function homeBornLists(env, siteId) {
   const [s, d] = await env.DB.batch([
     env.DB.prepare('SELECT country, home_born FROM sites WHERE id = ?').bind(siteId),
-    env.DB.prepare('SELECT kennelos_id, kennelos_ancestor_id, country_of_origin, imported, outside, show_on_site, hidden_by_kennelos, ancestors FROM dogs WHERE site_id = ?').bind(siteId),
+    env.DB.prepare('SELECT call_name, kennelos_id, kennelos_ancestor_id, country_of_origin, imported, outside, show_on_site, hidden_by_kennelos, ancestors FROM dogs WHERE site_id = ? ORDER BY sort, call_name').bind(siteId),
   ]);
   const site = s.results[0], dogs = d.results;
   const out = { country: site?.country ?? '', ask: [], abroad: [], confirmed: [] };
   if (!out.country) return out;
-  const done = confirmedIds(site), by = byKennelosId(dogs), seen = new Set();
+  const done = confirmedIds(site), by = byKennelosId(dogs), seen = new Map();
   for (const dog of dogs) {
     if (!dog.show_on_site || dog.hidden_by_kennelos) continue;
     for (const a of json(dog.ancestors) ?? []) {
-      if (seen.has(a.id) || !isBlank(a, by.get(a.id))) continue;
-      seen.add(a.id);
-      const row = { id: a.id, name: a.registered_name ?? a.call_name, registry: a.registry ?? '' };
+      if (!isBlank(a, by.get(a.id))) continue;
+      const had = seen.get(a.id);
+      if (had) { if (!had.of.includes(dog.call_name)) had.of.push(dog.call_name); continue; }
+      const row = { id: a.id, name: a.registered_name ?? a.call_name, registry: a.registry ?? '', of: [dog.call_name] };
+      seen.set(a.id, row);
       out[done.has(a.id) ? 'confirmed' : abroadRegistry(a.registry, out.country) ? 'abroad' : 'ask'].push(row);
     }
   }

@@ -449,6 +449,12 @@ test('blank countries: one button confirms them as the breeder\'s, never a forei
   assert.equal(flag(await shown()), '', 'not assumed before she says');
   assert.match(await get(''), /href="\/s\/akbostons\/dogs\/countries"/, 'in Needs you');
   assert.match(await get('/dogs/countries'), /Confirm all as United States/);
+  // Each says whose ancestor it is, once a dog however often it's there.
+  await send([linc([...base, anc('sire.dam', 'Hun', 'MEO')]), { ...PIPPA, ancestors: [anc('sire', 'Hun', 'MEO')] }]);
+  const { abroad } = await homeBornLists(env, site.id);
+  assert.deepEqual(abroad.map((a) => [a.id, [...a.of].sort()]), [['Hun', [PIPPA.call_name, WREN.call_name].sort()]]);
+  assert.match(await get('/dogs/countries'), new RegExp(`Ancestor of ${abroad[0].of.join(', ')}<`));
+  await send([linc(base)]);
 
   assert.match((await press()).headers.get('location'), /note=origin_confirmed/);
   let s = await shown();

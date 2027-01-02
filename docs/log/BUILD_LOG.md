@@ -3900,3 +3900,8 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
 - Left out of the button, and listed: dogs in another country's registry (MEO, KCSB...), whose country was never said. For a US
   kennel, any registry but AKC and UKC; for one elsewhere, AKC and UKC. This is ours, not yet confirmed by the owner. An import with no country isn't asked about.
 - No prototype has this screen: built from the Site Manager's cards. Nothing under `public/` changed, so no version bump.
+
+## 2027-01-02: Country of origin says whose ancestor each dog is
+
+- Asked for by the owner: each dog in the screen's lists has "Ancestor of Linc, Remy" under it (`homeBornLists` `of`, wording `origin.of`).
+- No migration, nothing under `public/`, no version bump.

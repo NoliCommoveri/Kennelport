@@ -7,7 +7,7 @@ import { redirect } from './parts.js';
 
 export function countriesScreens({ base, env, note, request, say, site, url }) {
   const here = `${base}/dogs/countries`;
-  const names = (rows, registry = false) => `<ul class="small">${rows.map((a) => `<li>${esc(a.name)}${registry ? ` <span class="muted">${esc(a.registry)}</span>` : ''}</li>`).join('')}</ul>`;
+  const names = (rows, registry = false) => `<ul class="small">${rows.map((a) => `<li>${esc(a.name)}${registry ? ` <span class="muted">${esc(a.registry)}</span>` : ''}<br><span class="muted">${esc(say('origin.of', { names: a.of.join(', ') }))}</span></li>`).join('')}</ul>`;
 
   async function countries() {
     if (request.method === 'POST') {

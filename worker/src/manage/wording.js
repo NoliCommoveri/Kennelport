@@ -472,6 +472,7 @@ const SCREEN_LINES = {
   "origin.ask.many": ["doglist", "Country of origin: heading, dogs with none ({n})", "{n} dogs have no country of origin"],
   "origin.help": ["doglist", "Country of origin: help line ({country}: the breeder's)", "These are ancestors in your dogs' pedigrees. Confirm them all as {country} and they count in the flags on your dog cards and in See breakdown. If one was born somewhere else, add its country in KennelOS first."],
   "origin.list": ["doglist", "Country of origin: opens the list of dogs", "See the list"],
+  "origin.of": ["doglist", "Country of origin: under each dog in a list, whose ancestor it is ({names}: the breeder's dogs)", "Ancestor of {names}"],
   "origin.confirm": ["doglist", "Country of origin: the button ({country})", "Confirm all as {country}"],
   "origin.none": ["doglist", "Country of origin: nothing to confirm", "No dogs to confirm."],
   "origin.abroad.one": ["doglist", "Country of origin: heading, one dog in another country's registry", "{n} dog has a foreign registry"],
