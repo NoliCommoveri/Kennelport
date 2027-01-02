@@ -1,13 +1,13 @@
-// Flags on a dog's card (the owner, 2027-01-01): an imported dog has its country's; an
-// import-descended one has a flag cut corner to corner, half the imported ancestor's
-// country and half its own. Countries are names, as KennelOS and the editor write them
+// The flag on a dog's card: one at most, showing where its parents were born (the owner,
+// 2027-01-02; dogFlags below). Where the dog or its parents live now, or whether the dog was
+// imported, doesn't change it. Countries are names, as KennelOS and the editor write them
 // (public/_kp/m/editor.js COUNTRIES; any other can be typed), so a name is looked up here,
 // with the other ways people write it. A country not here has no flag.
 //
 // The pictures are public/_kp/t/ak/flags/<code>.webp, 288 by 216, made from flag-icons
 // (MIT, github.com/lipis/flag-icons). To add a country, add its picture and its line.
 import { ASSET_VERSION } from './version.js';
-import { norm, originOf } from '../content/fields.js';
+import { bornIn, importedFrom, norm, pedigreeOf } from '../content/fields.js';
 import { escapeHtml as esc } from '../lib/html.js';
 
 export const FLAGS = Object.freeze({
@@ -33,23 +33,32 @@ export const flagOf = (country) => CODE.get(norm(country)) ?? null;
 const ORIGIN_FIELDS = ['import', 'import_descended'];
 export const originTag = (tags, id) => Boolean(tags?.rules.find((t) => t.id === id)?.where.some((c) => ORIGIN_FIELDS.includes(c.field) && c.op === 'yes'));
 
-// At most this many flags on a card: a dog with imported ancestors from two countries
-// has one for each, the nearest ancestor's first.
-export const FLAGS_MAX = 2;
-const pic = (code, cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="/_kp/t/ak/flags/${code}.webp?v=${ASSET_VERSION}" alt="" width="72" height="54" loading="lazy">`;
+// One country, however it is written: its code, or for one with no flag here its name.
+export const countryKey = (country) => flagOf(country) ?? norm(country);
+export const flagSrc = (code) => `/_kp/t/ak/flags/${code}.webp?v=${ASSET_VERSION}`;
+const pic = (code, cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="${flagSrc(code)}" alt="" width="72" height="54" loading="lazy">`;
+const show = (inner, label, split = false) => `<span class="flags" role="img" aria-label="${esc(label)}"><span class="flag${split ? ' split' : ''}">${inner}</span></span>`;
 
-// A dog's flags, or ''. `label`: its Origin in words, for someone who can't see them.
-// The half that's its own is its country of origin, else the breeder's country; with
-// neither known there's no split flag, as a whole one would say the dog was imported.
-// A dog that lives abroad and was never imported has none.
+// A dog's flag, or ''. `label`: its Origin in words.
+//   both parents born here: none (its tag and its breakdown tell of anything further back);
+//   both in the same other country: that flag, whole;
+//   in two countries: one flag in halves, the father's on the left, the mother's the right.
+// A parent's country not known: an import has the flag it came from, any other dog none. A
+// country with no picture here can't be drawn, so neither can its half.
 export function dogFlags(d, rc, label) {
-  const o = originOf(d, rc);
-  if (!o || o.kind === 'foreign') return '';
-  const codes = [...new Set(o.countries.map(flagOf).filter(Boolean))];
-  let flags = codes.map((c) => `<span class="flag">${pic(c)}</span>`);
-  if (o.kind === 'ancestry') {
-    const own = flagOf(d.country_of_origin) ?? flagOf(rc.homeCountry);
-    flags = own ? codes.filter((c) => c !== own).map((c) => `<span class="flag split">${pic(own)}${pic(c, 'from')}</span>`) : [];
+  const parents = pedigreeOf(d, rc, 1);
+  const [father, mother] = ['sire', 'dam'].map((role) => {
+    const p = parents.find((a) => a.path[0] === role);
+    return p ? bornIn(p, rc) : null;
+  });
+  if (!father || !mother) {
+    const code = d.imported ? flagOf(importedFrom(d, rc)) : null;
+    return code ? show(pic(code), label) : '';
   }
-  return flags.length ? `<span class="flags" role="img" aria-label="${esc(label)}">${flags.slice(0, FLAGS_MAX).join('')}</span>` : '';
+  const [f, m] = [father, mother].map(countryKey);
+  const home = countryKey(rc.homeCountry);
+  // With no country set for the breeder, only an imported parent is surely from abroad.
+  if (f === m && (home ? f === home : !parents.some((p) => p.imported))) return '';
+  if (!FLAGS[f] || !FLAGS[m]) return '';
+  return f === m ? show(pic(f), `Both parents: ${FLAGS[f][0]}`) : show(`${pic(m)}${pic(f, 'from')}`, `Father: ${FLAGS[f][0]}. Mother: ${FLAGS[m][0]}`, true);
 }

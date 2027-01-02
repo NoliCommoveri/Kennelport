@@ -50,6 +50,8 @@ export const SITE_FIELDS = {
   show_other_prices: BOOL,
   // A dog's health results grouped by kind on its page (KennelOS's test type).
   group_health: BOOL,
+  // The flag on a dog's card (render/flags.js): on unless she turns it off (migration 0054).
+  show_flags: BOOL,
   // How her site draws its pills (PILL_STYLES); the owner sets it in the build tools.
   pill_style: ENUM(...Object.keys(PILL_STYLES)),
 };

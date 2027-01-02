@@ -5,7 +5,7 @@ is. When a step is built, change its line here and add the detail to the build l
 ([`log/BUILD_LOG.md`](log/BUILD_LOG.md)); the plans describe intent, not progress.
 
 Last updated 2026-11-26. Released on `main`: Site Manager (`APP_VERSION`) 19 (20 on the Family Home branch: the owner's admin nav on a phone, a More menu), site
-template (`ASSET_VERSION`) 34 (the application's code pop-up, 2026-11-29).
+template (`ASSET_VERSION`) 40 (the pedigree breakdown, 2027-01-02).
 
 ## Platform
 
@@ -143,6 +143,7 @@ anyone outside the family.
 
 - Co-owned dogs: KennelPort's half built 2026-11-04 ([`plans/done/co-owned-dogs.md`](plans/done/co-owned-dogs.md)).
 - A dog's pedigree page, turned on dog by dog, up to five generations (whole ones only) with titled dogs highlighted: built 2027-01-01 ([`plans/done/pedigree-page.md`](plans/done/pedigree-page.md)).
+- See breakdown (the countries behind a pedigree, a ring or a filled chart), one flag per dog card for where its parents were born, with the breeder's own switch, and import/champion descent to five generations: built 2027-01-02. Migration 0054. `ASSET_VERSION` 40.
 - Dogs not home yet: built 2027-01-01 (bundle section `not_home`, migration 0053; in `plans/kennelos-contract.md` Part C).
 - Linked sample and the demo site: built ([`plans/done/linked-sample.md`](plans/done/linked-sample.md)).
 - Seeing a family's portal as they see it: built 2026-11-13 ([`plans/done/family-view.md`](plans/done/family-view.md)).

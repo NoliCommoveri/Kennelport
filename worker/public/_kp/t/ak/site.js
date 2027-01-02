@@ -259,6 +259,64 @@
     $('[data-ped-more]')?.addEventListener('click', (e) => { $('.ped').classList.add('all'); e.target.closest('.ped-more').hidden = true; $('.ped-wrap').scrollLeft = $('.ped .g1 > .ped-box').offsetWidth + 12; });
   }
 
+  // Where a pedigree comes from (render/breakdown.js): See breakdown opens it, from the
+  // template beside the button, in a pop-up made the first time. A tapped piece of the chart
+  // pops out, its country and share in a bubble beside it with a line between; tapped
+  // again, or anywhere else, it goes back.
+  if (window.HTMLDialogElement?.prototype.showModal) {
+    let bd = null;
+    const pick = (ring, el) => {
+      const on = el && !el.classList.contains('on') ? el : null;
+      const bub = $('.bd-bub', ring), lead = $('.bd-lead', ring);
+      ring.classList.toggle('picked', Boolean(on));
+      for (const p of $$('[data-bd-piece]', ring)) { p.classList.toggle('on', p === on); p.setAttribute('aria-pressed', String(p === on)); }
+      bub.hidden = !on;
+      lead.toggleAttribute('hidden', !on);
+      if (!on) return;
+      const a0 = Number(on.dataset.from), a1 = Number(on.dataset.to), mid = (a0 + a1) / 2;
+      const sx = Math.sin(mid), sy = -Math.cos(mid), pop = on.tagName === 'circle' ? 0 : 5, right = sx >= -1e-6;
+      on.style.setProperty('--px', `${pop * sx}px`);
+      on.style.setProperty('--py', `${pop * sy}px`);
+      $('strong', bub).textContent = on.dataset.name;
+      $('em', bub).textContent = on.dataset.share;
+      // The drawing is 208 wide, from 6 to 214, its middle at 110.
+      const k = ring.clientWidth / 208, box = ring.getBoundingClientRect(), card = bd.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight;
+      const x = Math.max(card.left - box.left + 6, Math.min(right ? ring.clientWidth + 10 : -10 - w, card.right - box.left - 6 - w));
+      const y = Math.max(0, Math.min((104 + (104 + pop) * sy) * k - h / 2, ring.clientHeight - h));
+      bub.style.left = `${x}px`;
+      bub.style.top = `${y}px`;
+      // The line meets the piece at its nearest point, so it never crosses it.
+      const x2 = (right ? x : x + w) / k + 6, y2 = (y + h / 2) / k + 6;
+      const far = ([px, py]) => Math.hypot(px - x2, py - y2);
+      const [x1, y1] = Array.from({ length: 41 }, (_, i) => { const t = a0 + (a1 - a0) * (0.04 + (0.92 * i) / 40); return [110 + 106 * Math.sin(t) + pop * sx, 110 - 106 * Math.cos(t) + pop * sy]; })
+        .reduce((p, q) => (far(q) < far(p) ? q : p));
+      for (const [n, v] of Object.entries({ x1, y1, x2, y2 })) lead.setAttribute(n, v);
+    };
+    const open = (from) => {
+      if (!bd) {
+        bd = document.createElement('dialog');
+        bd.className = 'ped-card bd';
+        bd.setAttribute('aria-labelledby', 'bd-title');
+        bd.innerHTML = '<button type="button" class="x" aria-label="Close">×</button><div></div>';
+        document.body.append(bd);
+        $('.x', bd).addEventListener('click', () => bd.close());
+        bd.addEventListener('click', (e) => {
+          const r = bd.getBoundingClientRect();
+          if (e.target === bd && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) { bd.close(); return; }
+          pick($('.bd-ring', bd), e.target.closest('[data-bd-piece]'));
+        });
+        bd.addEventListener('keydown', (e) => {
+          const p = e.target.closest('[data-bd-piece]');
+          if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick($('.bd-ring', bd), p); }
+        });
+      }
+      bd.lastElementChild.replaceChildren(from.content.cloneNode(true));
+      bd.showModal();
+      bd.scrollTop = 0;
+    };
+    document.addEventListener('click', (e) => { const b = e.target.closest('[data-bd]'); if (b) open(b.nextElementSibling); });
+  }
+
   // An album's viewer: a tap on a photo opens it full size; previous and next by
   // buttons, arrow keys or a swipe; Escape, × or a tap outside the photo closes it.
   // Previous and next stay among the photos of the same set (data-gallery's value:

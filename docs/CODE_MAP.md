@@ -27,7 +27,7 @@ read that before the rest. Update this map when you add, move or split a file.
   `contact.js`, `albums.js`, `privacy.js`, `puppy.js`) and pieces `pages.js` uses
   (`blocks.js` the data blocks, `featured.js` the Featured block, `extras.js` the Extras block, `cards.js` the Cards block,
   `albumLists.js`, `formParts.js` the visitor forms, `applicationForm.js` KennelOS's form);
-  `parts.js` shared cards, photos, menu; `flags.js` the country flags on a dog's card; `layout.js` head, header, footer; `schemes.js` the
+  `parts.js` shared cards, photos, menu; `flags.js` the flag on a dog's card (where its parents were born); `layout.js` head, header, footer; `schemes.js` the
   colour schemes (source for `scripts/schemes.mjs`); `version.js` `ASSET_VERSION`.
 - `public/_kp/t/ak/`: the template's CSS, JS, scheme CSS and ornaments; `public/_kp/fonts/`.
   A change here needs an `ASSET_VERSION` bump (ask first: CLAUDE.md).
@@ -54,6 +54,7 @@ read that before the rest. Update this map when you add, move or split a file.
   (build.forms): the list of fields, today's forms as the default, `formOf` (a form as a
   snapshot shows it). `render/pages/formParts.js` draws them; `siteforms.js` checks them.
 - `src/render/pages/pedigree.js`: a dog's pedigree page and its links (Show its pedigree, dog by dog).
+- `src/render/breakdown.js`: See breakdown, the countries a dog's pedigree comes from (beside Origin).
 - `src/content/rules.js`: display and timing rules, set per site by the owner.
 - `src/content/fields.js`: every field a data block can choose by, order by or group by
   (dog, pup, litter), with the conditions, order and groups themselves

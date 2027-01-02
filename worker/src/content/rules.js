@@ -90,6 +90,12 @@ export const WORDS = [
     ['origin_import', 'Import', 'Its words for an imported dog (then • and the country)'],
     ['origin_foreign', 'Foreign', 'For a dog that lives in another country (then • and the country)'],
     ['origin_ancestry', 'Import Ancestry', 'For a dog with an imported ancestor (then • and their countries)'],
+    ['breakdown_link', 'See breakdown', 'Beside a dog\'s Origin: opens the countries its pedigree comes from'],
+    ['breakdown_heading', 'Where {name}\'s pedigree comes from', 'Over that breakdown ({name} is the dog\'s)'],
+    ['breakdown_based', 'Based on {name}\'s {count} ancestors {generations} generations back.', 'Under it ({count} and {generations} are filled in: 32, five)'],
+    ['breakdown_parents', 'Based on {name}\'s parents.', 'Under it, where only the parents are known'],
+    ['breakdown_also', 'Also in the pedigree', 'In it, before a country found only among nearer ancestors'],
+    ['breakdown_unknown', 'Not known', 'In it, for ancestors whose country isn\'t known'],
     ['pedigree_heading', 'Pedigree', 'The link to a dog\'s pedigree, and over it'],
     ['pedigree_key', 'Highlighted dogs have titled or championed in their country', 'The key under a pedigree with a titled dog in it'],
   ]],
@@ -182,10 +188,11 @@ export const DEFAULT_RULES = {
   // (sites.group_health): four places, each one of HEALTH_KINDS, each used once.
   // sale_pill: the colour of a dog's "Looking for a home" pill on its page.
   // import_generations: how many generations back an imported ancestor makes a dog
-  // import-descended (contract C4; at most the four KennelOS sends).
+  // import-descended (contract C4; at most the five KennelOS sends).
   // champion_generations: likewise for a champion ancestor (content/champions.js).
-  dogs: { sale_price: 'site', sale_pill: 'ok', health_kind_1: 'other', health_kind_2: 'genetic', health_kind_3: 'ofa', health_kind_4: 'breed', import_generations: 3,
-    champion_generations: 3,
+  // breakdown_chart: See breakdown's chart, a ring with words in the middle or filled.
+  dogs: { sale_price: 'site', sale_pill: 'ok', health_kind_1: 'other', health_kind_2: 'genetic', health_kind_3: 'ofa', health_kind_4: 'breed', import_generations: 5,
+    champion_generations: 5, breakdown_chart: 'ring',
     // How far back a foreign ancestor counts. home_country was the breeder's country, set
     // here by the owner until it became hers (sites.country, migration 0051): read only
     // from a snapshot published before that.
@@ -248,9 +255,10 @@ const DOG_FIELDS = {
   sale_price: { t: 'enum', values: ['site', 'always', 'never'] },
   sale_pill: { t: 'enum', values: PILL_KEYS },
   ...Object.fromEntries(HEALTH_KIND_PLACES.map((k) => [k, { t: 'enum', values: Object.keys(HEALTH_KINDS) }])),
-  import_generations: { t: 'int', min: 1, max: 4 },
-  champion_generations: { t: 'int', min: 1, max: 4 },
-  home_country: TEXT(60), foreign_generations: { t: 'int', min: 1, max: 4 },
+  import_generations: { t: 'int', min: 1, max: 5 },
+  champion_generations: { t: 'int', min: 1, max: 5 },
+  breakdown_chart: { t: 'enum', values: ['ring', 'pie'] },
+  home_country: TEXT(60), foreign_generations: { t: 'int', min: 1, max: 5 },
 };
 // A litter card's line by KennelOS status may be empty: the usual line then.
 const WORD_FIELDS = Object.fromEntries(WORD_LIST.map(([k, d]) => [k, { t: 'text', max: k === 'safe_notice' ? 400 : 120, req: !k.startsWith('litter_kos_'),

@@ -3869,3 +3869,21 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
   Import-descended tag goes on a line of its own over the flag; only the call name joined it there. Now the other tags do
   too, at its left, when Tags come first (`dogCard`, `render/parts.js`). Too long for the line, they wrap.
 - No change under `public/`, so no version bump. No migration.
+
+## 2027-01-02: See breakdown, one flag a card, and five generations for imports and champions
+
+- Agreed with the owner over a mock. **See breakdown** (`render/breakdown.js`), beside Origin on a dog's page and on a card whose
+  Origin line shows, for a dog with Show its pedigree on: a pop-up with a chart and a row per country. It counts the furthest whole
+  generation only, each dog an equal share; a row opens to relationships (Grandmother (2)), never names. A tapped piece pops out
+  with a bubble. A country found only nearer the dog goes under the list. Not shown where over half that generation's countries
+  aren't known (the cutoff is ours, not yet confirmed), or all are the breeder's own.
+- The owner's choice per site, `rules.dogs.breakdown_chart`: Ring (number in the middle) or Filled. Site words: `breakdown_*`.
+- **One flag a card** (`flags.js`): where the parents were born, halves for two countries, none when both were born here. An
+  import counts as the country it came from. A parent with no country is the breeder's own country if it's one of her dogs, else
+  not known, and gives no flag. An imported dog with parents not known keeps its import's flag.
+- **Show flags on dog cards**, the breeder's own switch in Kennel details, on for every site: `sites.show_flags`, **migration 0054**.
+- Descended from an import, and from a champion, can go five generations back, and do by default (were 3, at most 4). Every dog's
+  fifth generation is now published. Foreign bloodlines can too; its default stays 3. A site with its own number saved keeps it.
+- Colours are one set for light and one for dark, checked for colour-blind readers and on all seven schemes' cards.
+- Checked in a browser at 390 and 1100 px, five schemes, light and dark, ring and filled. `site.css` and `site.js` changed:
+  `ASSET_VERSION` 39 → 40 (the owner).

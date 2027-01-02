@@ -954,6 +954,7 @@ const DIFF = {
   'publish.diff.site.facebook_label': ['A kennel detail in {fields}: the Facebook link\'s name', 'Facebook'],
   'publish.diff.site.instagram_url': ['A kennel detail in {fields}: the Instagram link', 'Instagram'],
   'publish.diff.site.dark_mode': ['A kennel detail in {fields}: dark mode', 'dark mode'],
+  'publish.diff.site.show_flags': ['A kennel detail in {fields}: flags on dog cards', 'flags on dog cards'],
   'publish.diff.site.show_other_prices': ['A kennel detail in {fields}: showing prices', 'showing prices'],
   'publish.diff.site.group_health': ['A kennel detail in {fields}: health results by kind', 'health results by kind'],
   'publish.diff.site.pill_style': ['A kennel detail in {fields}: pill style', 'pill style'],

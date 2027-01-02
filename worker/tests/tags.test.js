@@ -185,7 +185,7 @@ test("the Dogs page's built-in sections show a dog's tags, on the flip card and 
   assert.equal(count(ribboned, 'co-owned'), 1, 'the light card has no ribbon');
 });
 
-test("a dog card's flag: an import's whole, an import-descended dog's split with its own country's, none where it would mislead", async () => {
+test("a dog card's flag: where its parents were born, one at most; her switch turns it off", async () => {
   const { env, site } = await setUp();
   const { dogCard } = await import('../src/render/parts.js');
   const { FLAGS, flagOf } = await import('../src/render/flags.js');
@@ -197,20 +197,41 @@ test("a dog card's flag: an import's whole, an import-descended dog's split with
 
   const snap = await buildSnapshot(env, site.id);
   const dog = { ...snap.dogs[0], id: 'd', sire_id: null, dam_id: null, sire_name: null, dam_name: null, imported: 0, import_country: null, country_of_origin: null, outside: 0 };
-  const from = (path, country) => ({ path, call_name: path, imported: true, import_country: country });
-  const card = (d, country = 'United States') => dogCard({ ...snap, site: { ...snap.site, country, own_breeds: true }, dogs: [] }, { ...dog, ...d });
-  const flags = (...a) => [...card(...a).matchAll(/<span class="flag( split)?">(.*?)<\/span>/g)].map((m) => [m[1] ? 'split' : 'whole', ...[...m[2].matchAll(/flags\/([a-z-]+)\.webp/g)].map((x) => x[1])]);
+  const par = (path, country, imported = false) => ({ path, call_name: path, imported, [imported ? 'import_country' : 'country_of_origin']: country });
+  const both = (a, c) => [par('sire', a), par('dam', c)];
+  const card = (d, site_ = {}, dogs = []) => dogCard({ ...snap, site: { ...snap.site, country: 'United States', own_breeds: true, ...site_ }, dogs }, { ...dog, ...d });
+  // ['whole', code], or ['split', the father's, the mother's].
+  const flags = (...a) => [...card(...a).matchAll(/<span class="flag( split)?">(.*?)<\/span>/g)].map((m) => [m[1] ? 'split' : 'whole', ...[...m[2].matchAll(/flags\/([a-z-]+)\.webp/g)].map((x) => x[1]).reverse()]);
 
+  // Imported, or still there: the same flag. Two countries share it, the father's half first.
+  assert.deepEqual(flags({ ancestors: [par('sire', 'Romania', true), par('dam', 'United States')] }), [['split', 'ro', 'us']]);
+  assert.deepEqual(flags({ ancestors: both('Romania', 'USA') }), [['split', 'ro', 'us']]);
+  assert.match(card({ ancestors: both('Romania', 'USA') }), /role="img" aria-label="Father: Romania\. Mother: United States"/);
+  assert.deepEqual(flags({ ancestors: both('Serbia', 'Hungary') }), [['split', 'rs', 'hu']]);
+  assert.deepEqual(flags({ ancestors: both('Serbia', ' serbia') }), [['whole', 'rs']]);
+  // Both born here: none, whatever is further back, and for an import too.
+  const far = { ...par('sire.sire', 'Serbia', true) };
+  assert.deepEqual(flags({ ancestors: [...both('United States', 'USA'), far] }), []);
+  assert.deepEqual(flags({ imported: 1, import_country: 'Serbia', ancestors: both('United States', 'United States') }), []);
+  // An import's own country only where its parents' aren't known.
+  assert.deepEqual(flags({ imported: 1, import_country: 'Serbia', ancestors: both('United States', 'Serbia') }), [['split', 'us', 'rs']]);
   assert.deepEqual(flags({ imported: 1, import_country: 'Romania' }), [['whole', 'ro']]);
   assert.match(card({ imported: 1, import_country: 'Romania' }), /role="img" aria-label="Import • Romania"/);
-  assert.deepEqual(flags({ ancestors: [from('sire', 'Serbia')] }), [['split', 'us', 'rs']]);
-  assert.deepEqual(flags({ ancestors: [from('sire', 'Serbia'), from('dam', 'Poland'), from('dam.sire', 'Germany')] }), [['split', 'us', 'rs'], ['split', 'us', 'pl']]);
-  assert.deepEqual(flags({ country_of_origin: 'Canada', ancestors: [from('sire', 'Serbia')] }, null), [['split', 'ca', 'rs']]);
-  // Her country not known: a whole flag would say it was imported. No country, or not an import: none.
-  assert.deepEqual(flags({ ancestors: [from('sire', 'Serbia')] }, null), []);
   assert.deepEqual(flags({ imported: 1 }), []);
-  assert.deepEqual(flags({ country_of_origin: 'Romania' }), [], 'lives abroad, never imported');
-  assert.doesNotMatch(card({}), /flag/);
+  // A parent not known, or with no country: none. One of her own dogs with none was born here.
+  assert.deepEqual(flags({ ancestors: [par('sire', 'Serbia')] }), []);
+  assert.deepEqual(flags({ ancestors: both('Serbia', null) }), []);
+  const dam = (outside) => [{ ...dog, id: 'm', call_name: 'Mabel', outside }];
+  assert.deepEqual(flags({ dam_id: 'm', ancestors: [par('sire', 'Serbia')] }, {}, dam(false)), [['split', 'rs', 'us']]);
+  assert.deepEqual(flags({ dam_id: 'm', ancestors: [par('sire', 'Serbia')] }, {}, dam(true)), []);
+  assert.deepEqual(flags({ country_of_origin: 'Romania' }), []);
+  assert.deepEqual(flags({ ancestors: both('United States', 'United States') }, { country: null }), []);
+  assert.deepEqual(flags({ ancestors: both('Canada', 'Canada') }, { country: 'Canada' }), []);
+  // Her switch; a site published before it has them on.
+  assert.deepEqual(flags({ ancestors: both('Serbia', 'Hungary') }, { show_flags: false }), []);
+  assert.deepEqual(flags({ ancestors: both('Serbia', 'Hungary') }, { show_flags: undefined }), [['split', 'rs', 'hu']]);
+  assert.equal(snap.site.show_flags, true, 'on for every site at first');
+  assert.doesNotMatch(card({}), /class="flag/);
 });
 
 test('the Import tag sits over the flag, level with the call name; other tags, and a dog with no flag, as before', async () => {

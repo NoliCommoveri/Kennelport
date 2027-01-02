@@ -121,8 +121,9 @@ const own = (k) => (r) => r[k] ?? null;
 // ---------- origin and lineage (docs/plans/kennelos-contract.md C4, C7) ----------
 
 // How many generations back an imported ancestor makes a dog import-descended, by
-// default (the owner's rule: rules.dogs.import_generations, 1 to GENERATIONS).
-export const IMPORT_GENERATIONS = 3;
+// default (the owner's rule: rules.dogs.import_generations, 1 to PEDIGREE_GENERATIONS;
+// all five since 2027-01-02).
+export const IMPORT_GENERATIONS = 5;
 const depthOf = (a) => a.path.length;
 const titleList = (t) => (Array.isArray(t) ? t : String(t ?? '').split(/[\s,;/]+/)).map((x) => String(x).trim()).filter(Boolean);
 // One ancestor as the pedigree shows it: from a dog on the site, else by name.
@@ -177,7 +178,7 @@ export const sameCountry = (a, b) => norm(a) === norm(b);
 export function importedAncestors(d, rc) {
   if (d.import_descended_off || d.imported) return [];
   if (rc.homeCountry && d.country_of_origin && !sameCountry(d.country_of_origin, rc.homeCountry)) return [];
-  const gens = Math.min(GENERATIONS, Math.max(1, Number(rc.importGens) || IMPORT_GENERATIONS));
+  const gens = Math.min(PEDIGREE_GENERATIONS, Math.max(1, Number(rc.importGens) || IMPORT_GENERATIONS));
   return pedigreeOf(d, rc, gens).filter((a) => a.imported);
 }
 export const importDescended = (d, rc) => importedAncestors(d, rc).length > 0;
@@ -188,7 +189,7 @@ export const importDescended = (d, rc) => importedAncestors(d, rc).length > 0;
 export const FOREIGN_GENERATIONS = 3;
 export function foreignAncestors(d, rc) {
   if (!rc.homeCountry) return [];
-  const gens = Math.min(GENERATIONS, Math.max(1, Number(rc.foreignGens) || FOREIGN_GENERATIONS));
+  const gens = Math.min(PEDIGREE_GENERATIONS, Math.max(1, Number(rc.foreignGens) || FOREIGN_GENERATIONS));
   return pedigreeOf(d, rc, gens).filter((a) => a.country_of_origin && !sameCountry(a.country_of_origin, rc.homeCountry));
 }
 export const foreignBloodlines = (d, rc) => foreignAncestors(d, rc).length > 0;
@@ -196,12 +197,12 @@ export const foreignBloodlines = (d, rc) => foreignAncestors(d, rc).length > 0;
 // Descended from a champion: an ancestor within the owner's generations with any
 // championship (content/champions.js). Its titles are KennelOS's on each ancestor
 // (lineage), else a dog record's.
-export const CHAMPION_GENERATIONS = 3;
+export const CHAMPION_GENERATIONS = 5;
 const titleKey = (t) => String(t).toUpperCase().replace(/\./g, '').trim();
 // A title and, for one of several words ("RO CH"), its CH too, as a dog record's titles are
 // read word by word; a repeat number doesn't change a title (GCHP2 is a GCHP).
 const titleKeys = (t) => [titleKey(t), ...titleKey(t).split(/\s+/).filter(isChampionship).map((w) => w.replace(/(?<=[A-Z])\d{1,2}$/, ''))];
-const championGens = (rc) => Math.min(GENERATIONS, Math.max(1, Number(rc.championGens) || CHAMPION_GENERATIONS));
+const championGens = (rc) => Math.min(PEDIGREE_GENERATIONS, Math.max(1, Number(rc.championGens) || CHAMPION_GENERATIONS));
 // Every title its ancestors hold, as far back as the Descended from a champion setting.
 export const ancestorTitles = (d, rc) => [...new Set(pedigreeOf(d, rc, championGens(rc)).flatMap((a) => a.titles.flatMap(titleKeys)))];
 export function championAncestors(d, rc) {
@@ -216,7 +217,14 @@ export const championDescended = (d, rc) => championAncestors(d, rc).length > 0;
 const foreign = (d, rc) => Boolean(!d.imported && rc.homeCountry && d.country_of_origin && !sameCountry(d.country_of_origin, rc.homeCountry));
 // Where an import came from: its import country, else its country of origin when that's
 // abroad (KennelOS can send the one without the other).
-const importedFrom = (a, rc) => a.import_country || (a.country_of_origin && !sameCountry(a.country_of_origin, rc.homeCountry) ? a.country_of_origin : null);
+export const importedFrom = (a, rc) => a.import_country || (a.country_of_origin && !sameCountry(a.country_of_origin, rc.homeCountry) ? a.country_of_origin : null);
+// Where an ancestor (a pedigreeOf row) came from, or null where that isn't known: an import,
+// the country it was imported from; any other, where it was born. A dog of the breeder's own with
+// no country written was born in hers: her form asks for a country only if it's different.
+export function bornIn(a, rc) {
+  if (a.imported) return importedFrom(a, rc);
+  return a.country_of_origin || (a.dog && !a.dog.outside ? rc.homeCountry : null) || null;
+}
 export function originOf(d, rc) {
   if (d.imported) return { kind: 'import', countries: [importedFrom(d, rc)].filter(Boolean) };
   if (foreign(d, rc)) return { kind: 'foreign', countries: [d.country_of_origin] };
@@ -271,7 +279,7 @@ const DOG = {
   import_descended: f('Descended from an import', 'bool', importDescended, { no: 'Not descended from an import', groups: { yes: 'Import-descended', no: 'Not import-descended' } }),
   country_of_origin: f('Country of origin', 'text', own('country_of_origin')),
   foreign_bloodlines: f('Foreign bloodlines', 'bool', foreignBloodlines, { no: 'No foreign bloodlines' }),
-  ancestor_country: f("An ancestor's country of origin", 'list', (d, rc) => [...new Set(pedigreeOf(d, rc, Math.min(GENERATIONS, Number(rc.foreignGens) || FOREIGN_GENERATIONS)).map((a) => a.country_of_origin).filter(Boolean))]),
+  ancestor_country: f("An ancestor's country of origin", 'list', (d, rc) => [...new Set(pedigreeOf(d, rc, Math.min(PEDIGREE_GENERATIONS, Number(rc.foreignGens) || FOREIGN_GENERATIONS)).map((a) => a.country_of_origin).filter(Boolean))]),
   breed: f('Breed', 'text', own('breed')),
   ancestor_title: f("An ancestor's title (as far back as Descended from a champion counts)", 'list', ancestorTitles),
   champion_descended: f('Descended from a champion', 'bool', championDescended, { no: 'Not descended from a champion', groups: { yes: 'Champion-descended', no: 'Not champion-descended' } }),

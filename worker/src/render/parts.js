@@ -4,6 +4,7 @@ import { SHOW_DEFAULT, isCustom, hersOn, BLOCK_TYPES, defaultMenu, MENU_PLACES, 
 import { shownBreed } from '../content/breeds.js';
 import { dogFlags, originTag } from './flags.js';
 import { pedigreeLink } from './pages/pedigree.js';
+import { breakdownLink } from './breakdown.js';
 import { BLOCK_KIND, matches, ordered, grouped, GENERATIONS, tagsOf, originOf, outsideAsked, isOutside } from '../content/fields.js';
 import { applyPicks } from '../content/picks.js';
 import { escapeHtml as esc } from '../lib/html.js';
@@ -684,7 +685,7 @@ function dogItems(snap, d, { sale = null, link = true } = {}) {
 // A dog's Origin (docs/plans/kennelos-contract.md C4, the owner's words of 2026-11-13):
 // "Import • Romania" for an imported dog, "Foreign • Romania" for one that lives abroad, "Import Ancestry • Romania, Hungary" for an
 // import-descended one, the word alone with no country; '' for neither. In the card's
-// details rows, as its registry and weight are.
+// details rows, as its registry and weight are, with See breakdown under it.
 export function originText(snap, d, rc = null) {
   const o = originOf(d, rc ?? snapCtx(snap));
   if (!o) return '';
@@ -695,7 +696,7 @@ export function originText(snap, d, rc = null) {
 }
 function originLi(snap, d) {
   const t = originText(snap, d);
-  return t ? `<li><span>${esc(word(snap, 'origin_label'))}</span><span>${esc(t)}</span></li>` : '';
+  return t ? `<li><span>${esc(word(snap, 'origin_label'))}</span><span>${esc(t)}${breakdownLink(snap, d)}</span></li>` : '';
 }
 function originRow(snap, d) {
   const li = originLi(snap, d);
@@ -747,10 +748,11 @@ export function dogCard(snap, d, { sale = null, show = SHOW_DEFAULT.dogs } = {})
   // The first of its tags the owner set as a ribbon runs across its photo, as a pup's
   // status does (content/tags.js), whether or not the card shows its tags.
   const rib = show.front.includes('photo') ? tagsOf('dog', d, snapCtx(snap)).find((t) => t.ribbon) : null;
-  // Beside its caption, the flag of where it, or its imported ancestor, came from. The
+  // Beside its caption, the flag of where its parents were born. The
   // Import tag (or Import-descended) goes over it, level with the call name, where the
   // front shows its tags (the owner, 2027-01-01); the rest stay in their place.
-  const flags = dogFlags(d, snapCtx(snap), originText(snap, d));
+  // The breeder's own switch; a site published before it has them on.
+  const flags = snap.site.show_flags === false ? '' : dogFlags(d, snapCtx(snap), originText(snap, d));
   const overId = flags && show.front.includes('tags') ? tagsOf('dog', d, snapCtx(snap)).find((t) => originTag(snap.tags, t.id))?.id : null;
   const over = overId ? tagPills(snap, 'dog', d, null, (t) => t.id === overId) : '';
   item.tags = () => tagPills(snap, 'dog', d, null, (t) => t.id !== overId);
