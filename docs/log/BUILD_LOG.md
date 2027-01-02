@@ -3862,3 +3862,10 @@ The owner found the Tags screen's conditions overlapping and pared them to five.
 - A dog with one parent known has no pedigree page or link. In the dog editor, **Show its pedigree** appears once both are there.
 - Wording changed: `ed.pedigree_needs` ("a sire and dam"), and the switch's hint in `manage/forms.js`.
 - No migration. `public/_kp/m/editor.js` changed: `APP_VERSION` 24 → 25 (the owner). `.ped-box.none` in `site.css` is now unused.
+
+## 2027-01-01: Tags that head a dog's card share the flag tag's line
+
+- Reported by the owner (Heather, Tags first on the card's front): "CH lines" sat a line under "Foreign lines". The Import or
+  Import-descended tag goes on a line of its own over the flag; only the call name joined it there. Now the other tags do
+  too, at its left, when Tags come first (`dogCard`, `render/parts.js`). Too long for the line, they wrap.
+- No change under `public/`, so no version bump. No migration.
