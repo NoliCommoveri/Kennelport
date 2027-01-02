@@ -439,7 +439,7 @@ test('blank countries: one button confirms them as the breeder\'s, never a forei
   const anc = (path, id, registry, country = null, more = {}) => ({ path, id, call_name: id, registered_name: `${id} reg`, titles: [], registry, country_of_origin: country, imported: false, ...more });
   const base = [anc('sire', 'Rom', 'AKC', 'Romania'), anc('dam', 'Penny', 'AKC'), anc('dam.sire', 'Hun', 'MEO'), anc('dam.dam', 'Imp', 'AKC', null, { imported: true })];
   const linc = (ancestors) => ({ ...WREN, ancestors });
-  const ids = async (k) => (await homeBornLists(env, site.id))[k].map((a) => a.id);
+  const ids = async (k) => (await homeBornLists(env, site.id))[k].flatMap((x) => x.rows ?? [x]).map((a) => a.id);
   const shown = async () => { forgetSnapshots(); const snap = await buildSnapshot(env, site.id); const d = snap.dogs.find((x) => x.call_name === WREN.call_name); return { snap, d, of: (p) => d.ancestors.find((a) => a.path === p).country_of_origin }; };
   const flag = ({ snap, d }) => dogFlags(d, recordCtx(snap), '');
   const press = async () => post('/dogs/countries', { ids: (await get('/dogs/countries')).match(/name="ids" value="([^"]*)"/)[1] });
@@ -449,12 +449,27 @@ test('blank countries: one button confirms them as the breeder\'s, never a forei
   assert.equal(flag(await shown()), '', 'not assumed before she says');
   assert.match(await get(''), /href="\/s\/akbostons\/dogs\/countries"/, 'in Needs you');
   assert.match(await get('/dogs/countries'), /Confirm all as United States/);
+  // Each says whose ancestor it is, once a dog however often it's there.
+  await send([linc([...base, anc('sire.dam', 'Hun', 'MEO')]), { ...PIPPA, ancestors: [anc('sire', 'Hun', 'MEO')] }]);
+  const abroad = (await homeBornLists(env, site.id)).abroad.flatMap((g) => g.rows);
+  assert.deepEqual(abroad.map((a) => [a.id, [...a.of].sort()]), [['Hun', [PIPPA.call_name, WREN.call_name].sort()]]);
+  assert.match(await get('/dogs/countries'), new RegExp(`Ancestor of ${abroad[0].of.join(', ')}<`));
+  await send([linc(base)]);
 
   assert.match((await press()).headers.get('location'), /note=origin_confirmed/);
   let s = await shown();
   assert.deepEqual(['sire', 'dam', 'dam.sire', 'dam.dam'].map(s.of), ['Romania', 'United States', null, null]);
   assert.match(flag(s), /Father: Romania\. Mother: United States/);
+
+  // The foreign registry's: its country suggested, hers to change, confirmed on its own.
+  assert.match(await get(''), /dogs\/countries/, 'still in Needs you');
+  assert.match(await get('/dogs/countries'), /1 dog registered with MEO[\s\S]*name="country" value="Hungary"/);
+  assert.match((await post('/dogs/countries', { ids: 'Hun', country: ' ' })).headers.get('location'), /note=origin_which/);
+  await post('/dogs/countries', { ids: 'Hun\nImp', country: 'UK' });
+  assert.deepEqual(['dam', 'dam.sire', 'dam.dam'].map((await shown()).of), ['United States', 'United Kingdom', null], 'one spelling; only the ones listed');
   assert.doesNotMatch(await get(''), /dogs\/countries/, 'gone from Needs you');
+  await post('/dogs/countries', { undo: 'United Kingdom' });
+  assert.deepEqual([await ids('abroad'), await ids('confirmed')], [['Hun'], ['Penny']], 'undone by country');
 
   // A dog a later pedigree brings is asked about; a country KennelOS sends wins.
   await send([linc([base[0], { ...base[1], country_of_origin: 'Canada' }, ...base.slice(2), anc('sire.sire', 'New', 'AKC')])]);
@@ -463,7 +478,7 @@ test('blank countries: one button confirms them as the breeder\'s, never a forei
 
   // Undo, and a list posted without a dog leaves it blank.
   await send([linc(base)]);
-  await post('/dogs/countries', { undo: '1' });
+  await post('/dogs/countries', { undo: 'United States' });
   assert.deepEqual([(await shown()).of('dam'), await ids('ask')], [null, ['Penny']]);
   await post('/dogs/countries', { ids: 'Hun' });
   assert.deepEqual([await ids('ask'), await ids('abroad')], [['Penny'], ['Hun']]);
@@ -471,4 +486,9 @@ test('blank countries: one button confirms them as the breeder\'s, never a forei
   await press();
   env.DB.raw.prepare("UPDATE sites SET country = 'Canada' WHERE id = ?").run(site.id);
   assert.equal((await shown()).of('dam'), null);
+  // A registry with no country to suggest asks for one, and isn't in Needs you by itself.
+  env.DB.raw.prepare("UPDATE sites SET country = 'United States' WHERE id = ?").run(site.id);
+  await send([linc([base[0], base[1], anc('sire.sire', 'Maybe', 'CKC')])]);
+  assert.match(await get('/dogs/countries'), /registered with CKC[\s\S]*name="country" value=""/);
+  assert.doesNotMatch(await get(''), /dogs\/countries/);
 });
